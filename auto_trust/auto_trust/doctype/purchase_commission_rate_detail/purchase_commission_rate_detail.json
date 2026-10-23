@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "creation": "2026-10-13 10:00:00.000000",
+ "modified": "2026-10-13 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified_by": "Administrator",
+ "module": "Auto Trust",
+ "owner": "Administrator",
+ "states": [],
+ "name": "Purchase Commission Rate Detail",
+ "istable": 1,
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "amount_start",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "Amount Start"
+  },
+  {
+   "fieldname": "amount_end",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "Amount End",
+   "description": "Empty: no upper limit"
+  },
+  {
+   "fieldname": "target_start",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "Start Target Achievement (%)"
+  },
+  {
+   "fieldname": "target_end",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "End Target Achievement (%)",
+   "description": "Empty: no upper limit"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "Rate (Rp)"
+  },
+  {
+   "fieldname": "rate_percentage",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "columns": 2,
+   "label": "Rate (%)"
+  }
+ ],
+ "field_order": [
+  "amount_start",
+  "amount_end",
+  "target_start",
+  "target_end",
+  "rate",
+  "rate_percentage"
+ ],
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "ASC"
+}

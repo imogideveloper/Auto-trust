@@ -1,0 +1,40 @@
+{
+ "actions": [],
+ "creation": "2026-10-13 14:00:00.000000",
+ "modified": "2026-10-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "module": "Auto Trust",
+ "name": "Purchase Team Member",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "label": "Employee",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "fetch_from": "employee.employee_name",
+   "read_only": 1
+  }
+ ],
+ "field_order": [
+  "employee",
+  "employee_name"
+ ],
+ "permissions": [],
+ "links": [],
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "index_web_pages_for_search": 0
+}

@@ -1,0 +1,80 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:city_name",
+ "creation": "2026-10-12 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "city_name",
+  "province",
+  "country",
+  "code"
+ ],
+ "fields": [
+  {
+   "fieldname": "city_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "City / Regency Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "province",
+   "fieldtype": "Link",
+   "options": "Province",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Province",
+   "reqd": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "options": "Country",
+   "label": "Country",
+   "fetch_from": "province.country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "label": "Code",
+   "description": "Kemendagri region code"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-10-12 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Auto Trust",
+ "name": "City",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "quick_entry": 1,
+ "search_fields": "province",
+ "show_title_field_in_link": 0,
+ "sort_field": "city_name",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}

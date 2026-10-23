@@ -1,0 +1,146 @@
+{
+ "actions": [],
+ "creation": "2026-10-13 10:00:00.000000",
+ "modified": "2026-10-13 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified_by": "Administrator",
+ "module": "Auto Trust",
+ "owner": "Administrator",
+ "states": [],
+ "name": "Purchase Commission Rate",
+ "autoname": "field:job_title",
+ "naming_rule": "By fieldname",
+ "allow_rename": 1,
+ "fields": [
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Link",
+   "options": "Designation",
+   "in_list_view": 0,
+   "label": "Job Title",
+   "reqd": 1,
+   "unique": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "based_on",
+   "fieldtype": "Select",
+   "options": "Amount\nTarget Achievement",
+   "default": "Amount",
+   "reqd": 1,
+   "label": "Based On",
+   "in_standard_filter": 1,
+   "description": "Tiers by the purchase amount (Rp) or by the target achieved (%)"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "default": "0",
+   "in_list_view": 0,
+   "label": "Disabled",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "rates_section",
+   "fieldtype": "Section Break",
+   "label": "Rate"
+  },
+  {
+   "fieldname": "rates",
+   "fieldtype": "Table",
+   "options": "Purchase Commission Rate Detail",
+   "label": "Rate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "Summary"
+  },
+  {
+   "fieldname": "tiers",
+   "fieldtype": "Int",
+   "label": "Tiers",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amount_range",
+   "fieldtype": "Data",
+   "label": "Range",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "rate_range",
+   "fieldtype": "Data",
+   "label": "Rate",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  }
+ ],
+ "field_order": [
+  "job_title",
+  "based_on",
+  "disabled",
+  "column_break_main",
+  "description",
+  "rates_section",
+  "rates",
+  "summary_section",
+  "tiers",
+  "amount_range",
+  "rate_range"
+ ],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Purchase User"
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "title_field": "job_title"
+}

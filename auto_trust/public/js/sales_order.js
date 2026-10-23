@@ -1,0 +1,39 @@
+frappe.ui.form.on("Sales Order", {
+	...auto_trust.selling.operating_unit_events,
+	// Create menu entries ERPNext adds that Auto Trust doesn't use from a Sales Order (purchases are made
+	// from Buying, not from the order; no manufacturing or projects). ERPNext adds its buttons on refresh,
+	// some after a server call, so they are skipped as they are added.
+	setup(frm) {
+		// [label, group] as given to add_custom_button
+		const hidden_buttons = [
+			["Purchase Order", "Create"],
+			["Work Order", "Create"],
+			["Production Plan", "Create"],
+			["Request for Raw Materials", "Create"],
+			["Project", "Create"],
+		];
+		const add_custom_button = frm.add_custom_button.bind(frm);
+		frm.add_custom_button = function (label, click, group) {
+			const hidden = hidden_buttons.some(([l, g]) => label === __(l) && group === __(g));
+			return hidden ? null : add_custom_button(label, click, group);
+		};
+	},
+	refresh(frm) {
+		auto_trust.show_when_empty(frm, [
+			...auto_trust.selling.MORE_INFO_FIELDS,
+			...auto_trust.selling.COMMISSION_FIELDS,
+			...auto_trust.selling.OTHER_SETTINGS_FIELDS,
+			...auto_trust.selling.SAM_FIELDS,
+			...auto_trust.selling.TAX_FIELDS,
+		]);
+	},
+});
+
+// Items' Delivery Date is hidden and filled on save (see sales_order.py), so ERPNext
+// must stop marking it mandatory in the items grid.
+if (erpnext.selling?.SalesOrderController) {
+	erpnext.selling.SalesOrderController.prototype.toggle_delivery_date = function () {
+		this.frm.fields_dict.items.grid.toggle_reqd("delivery_date", false);
+	};
+	auto_trust.selling.keep_series_visible(erpnext.selling.SalesOrderController);
+}
