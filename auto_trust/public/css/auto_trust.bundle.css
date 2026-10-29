@@ -224,7 +224,7 @@ body.at-capturing * {
 	/* Payment Entry / Supplier / Address / Item Price / Request for Quotation header sections (and the Bank Transaction /
 	   Bank Account / Bank Statement Import forms): one label column for the whole form (width measured by auto_trust.align_label_column),
 	   so the inputs of every section and of both columns start at the same x */
-	:is([data-page-route="Payment Entry"], [data-page-route="Supplier"], [data-page-route="Address"], [data-page-route="Item Price"], [data-page-route="Designation"], [data-page-route="Purchase Team"], [data-page-route="Employee"], [data-page-route="Branch"], [data-page-route="Tax Invoice OCR Upload"], [data-page-route="Tax Invoice OCR Settings"], [data-page-route="Tax Payment Batch"], [data-page-route="Tax Period Closing"], [data-page-route="Approval Setting"], [data-page-route="Expense Request"] .form-section:not(.at-totals-under), [data-page-route="Purchase Invoice"] .form-section:not(.at-totals-under), [data-page-route="Administrative Payment Voucher"] .form-section:not(.at-totals-under), [data-page-route="Additional Budget Request"], [data-page-route="Budget Reclass Request"], [data-page-route="Internal Charge"], [data-page-route="Cash Bank Daily Report"], [data-page-route="Cash Bank Settings"], [data-page-route="Bank Transaction"], [data-page-route="Bank Account"], [data-page-route="Bank Statement Import"], [data-page-route="Bank Reconciliation Tool"] .form-section:not([data-fieldname="section_break_1"]), [data-page-route="Budget"] .form-section:not([data-fieldname="section_break_wkqb"])) .form-column > form,
+	:is([data-page-route="Sales Invoice"] .tab-pane[id$="-more_info_tab"] .form-section:not(.at-totals-under, [data-fieldname="section_break_30"], [data-fieldname="section_break_43"]), :is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section:is([data-fieldname="series_status_section"], [data-fieldname="customer_section"]), [data-page-route="Payment Entry"], [data-page-route="Supplier"], [data-page-route="Address"], [data-page-route="Item Price"], [data-page-route="Designation"], [data-page-route="Purchase Team"], [data-page-route="Employee"], [data-page-route="Branch"], [data-page-route="Company"], [data-page-route="Tax Invoice OCR Upload"], [data-page-route="Tax Invoice OCR Settings"], [data-page-route="Tax Payment Batch"], [data-page-route="Tax Period Closing"], [data-page-route="Approval Setting"], [data-page-route="Expense Request"] .form-section:not(.at-totals-under), [data-page-route="Purchase Invoice"] .form-section:not(.at-totals-under), [data-page-route="Administrative Payment Voucher"] .form-section:not(.at-totals-under), [data-page-route="Additional Budget Request"], [data-page-route="Budget Reclass Request"], [data-page-route="Internal Charge"], [data-page-route="Cash Bank Daily Report"], [data-page-route="Cash Bank Settings"], [data-page-route="Bank Transaction"], [data-page-route="Bank Account"], [data-page-route="Bank Statement Import"], [data-page-route="Bank Reconciliation Tool"] .form-section:not([data-fieldname="section_break_1"]), [data-page-route="Budget"] .form-section:not([data-fieldname="section_break_wkqb"])) .form-column > form,
 	:is([data-page-route="Request for Quotation"] .form-section[data-fieldname^="rfq_"]:not([data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]), [data-page-route="Purchase Order"] .form-section:is([data-fieldname^="pur_"], [data-fieldname="taxes_section"]), :is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) .form-section:is([data-fieldname="other_info_section"], [data-fieldname="approval_section"], [data-fieldname^="level_"], [data-fieldname="rejection_section"])) .form-column > form {
 		grid-template-columns: var(--at-label-width, max-content) minmax(0, 1fr) !important;
 	}
@@ -287,39 +287,6 @@ body.at-capturing * {
 /* Delivery Note > Effective Date and SAM Sync Date: no "Asia/Jakarta" time zone line under them (every user is on it) */
 [data-page-route="Delivery Note"] .frappe-control:is([data-fieldname="effective_date"], [data-fieldname="sam_sync_date"]) .help-box {
 	display: none;
-}
-
-/* Delivery Note: the checkboxes in pairs, Is Cartype Updated | BSTK, BSTSK, OKK and Fully Paid | Is Return, each a
-   switch row (at-check-switch-row: the switch first, its label after): the left one at the column's left edge, the
-   right one from the inputs' left edge, so both pairs' switches line up. Field order puts each pair next to each
-   other. */
-@media (min-width: 768px) {
-	[data-page-route="Delivery Note"] .form-column > form > .frappe-control:is([data-fieldname="is_cartype_updated"], [data-fieldname="fully_paid"]):not(.hide-control) {
-		grid-column: 1 !important;
-	}
-
-	[data-page-route="Delivery Note"] .form-column > form > .frappe-control:is([data-fieldname="bstk_bstsk_okk"], [data-fieldname="is_return"]):not(.hide-control) {
-		grid-column: 2 !important;
-		justify-self: start;
-	}
-
-	[data-page-route="Delivery Note"] .form-column > form > .frappe-control:is([data-fieldname="is_cartype_updated"], [data-fieldname="fully_paid"], [data-fieldname="bstk_bstsk_okk"], [data-fieldname="is_return"]):not(.hide-control),
-	[data-page-route="Delivery Note"] .form-column > form > .frappe-control:is([data-fieldname="is_cartype_updated"], [data-fieldname="fully_paid"], [data-fieldname="bstk_bstsk_okk"], [data-fieldname="is_return"]) > .checkbox {
-		display: block !important;
-	}
-
-	/* (the left one's label on one line, in its label track and past it if longer, up to the right one) */
-	[data-page-route="Delivery Note"] .form-column > form > .frappe-control:is([data-fieldname="is_cartype_updated"], [data-fieldname="fully_paid"]) .label-area {
-		white-space: nowrap !important;
-	}
-}
-
-/* ...up to 1400px one switch row each, under each other: the column (~300px at 1280) has no room for two switches
-   and their labels side by side */
-@media (min-width: 768px) and (max-width: 1400px) {
-	[data-page-route="Delivery Note"] .form-column > form > .frappe-control:is([data-fieldname="is_cartype_updated"], [data-fieldname="fully_paid"], [data-fieldname="bstk_bstsk_okk"], [data-fieldname="is_return"]):not(.hide-control) {
-		grid-column: 1 / -1 !important;
-	}
 }
 
 /* Sales Order / Quotation > SAM Integration: labels on one line. The longest ("SAM SPK Sync Success")
@@ -442,6 +409,97 @@ body.at-capturing * {
 :is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > .col:last-child {
 	flex: 0 0 30px;
 	max-width: 30px;
+}
+
+/* ... the units by what they hold: the Item Code alone (form_utils.js) and its description beside it wide, on
+   one line (a car's full name), Qty / discount narrow, Rate and Amount in whole rupiahs */
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="item_code"] {
+	flex: 0 0 calc((100% - 101px) * 0.162);
+	max-width: calc((100% - 101px) * 0.162);
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] {
+	flex: 0 0 calc((100% - 101px) * 0.425);
+	max-width: calc((100% - 101px) * 0.425);
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="qty"] {
+	flex: 0 0 calc((100% - 101px) * 0.052);
+	max-width: calc((100% - 101px) * 0.052);
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="price_list_rate"] {
+	flex: 0 0 calc((100% - 101px) * 0.124);
+	max-width: calc((100% - 101px) * 0.124);
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="discount_value"] {
+	flex: 0 0 calc((100% - 101px) * 0.113);
+	max-width: calc((100% - 101px) * 0.113);
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="amount"] {
+	flex: 0 0 calc((100% - 101px) * 0.124);
+	max-width: calc((100% - 101px) * 0.124);
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] .static-area {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] .static-area :is(.ql-editor, p) {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	white-space: nowrap !important;
+}
+
+/* (the columns share the row exactly; a sub-pixel left over by the calc()s showed a horizontal scrollbar under the
+   grid) */
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .form-grid {
+	overflow-x: hidden;
+}
+
+/* (the number columns' headers, right-aligned, without their left padding: "Qty *" and "Disc. (%)" whole in their
+   narrow columns at 1280) */
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Sales Invoice"]) [data-fieldname="items"] .grid-heading-row .grid-static-col.text-right {
+	padding-left: 2px !important;
+}
+
+/* Disc. (sales_discount.js): its value in % or Rp, the unit a small button inside the input at its right while edited
+   (as the ≈ toggle of a filter), the number right-aligned as the other number columns */
+.at-discount-control .control-input {
+	position: relative;
+}
+
+.at-discount-control input.form-control {
+	padding-right: 30px !important;
+	text-align: right;
+}
+
+.at-discount-unit {
+	position: absolute;
+	top: 50%;
+	right: 3px;
+	min-width: 24px;
+	height: 20px;
+	padding: 0 4px;
+	transform: translateY(-50%);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-sm, 4px);
+	background: var(--fg-color, #fff);
+	color: var(--text-color);
+	font-size: var(--text-xs, 11px);
+	font-weight: 600;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+.at-discount-unit:hover {
+	border-color: var(--at-sidebar-active-bar);
+	color: var(--at-sidebar-active-text);
 }
 
 /* Disc. (%) is right-aligned when shown but its Percent input starts left while editing; match Rate */
@@ -606,30 +664,29 @@ body.at-capturing * {
 	display: none;
 }
 
-/* Item / Sales Order / Quotation / Delivery Note / Sales Invoice: date and time inputs sized to their content instead of the full column
-   (form fields only - `.form-column > form >` leaves child-table cells alone). */
-:is([data-page-route="Item"], [data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Delivery Note"], [data-page-route="Sales Invoice"], [data-page-route="Payment Entry"])
-	.form-column
-	> form
-	> .frappe-control[data-fieldtype="Date"]
-	.control-input-wrapper {
+/* Every form (user, 2026-10-28): an input as wide as what it holds, not the whole column: a date, a time, a date and
+   time and a number (Currency / Float / Int / Percent) at their own width; text, links and choices (names, accounts,
+   addresses) the column's width. Form fields only (`.form-column > form >`), not child-table cells; not the totals
+   under a table, which line up with its columns (at-totals-under and the selling / buying totals sections). */
+[data-page-route] .form-section:not(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control[data-fieldtype="Date"] .control-input-wrapper {
 	max-width: 150px;
 }
 
-:is([data-page-route="Item"], [data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Delivery Note"], [data-page-route="Sales Invoice"], [data-page-route="Payment Entry"])
-	.form-column
-	> form
-	> .frappe-control[data-fieldtype="Datetime"]
-	.control-input-wrapper {
+[data-page-route] .form-section:not(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control[data-fieldtype="Datetime"] .control-input-wrapper {
 	max-width: 210px;
 }
 
-:is([data-page-route="Item"], [data-page-route="Sales Order"], [data-page-route="Quotation"], [data-page-route="Delivery Note"], [data-page-route="Sales Invoice"], [data-page-route="Payment Entry"])
-	.form-column
-	> form
-	> .frappe-control[data-fieldtype="Time"]
-	.control-input-wrapper {
+[data-page-route] .form-section:not(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control[data-fieldtype="Time"] .control-input-wrapper {
 	max-width: 120px;
+}
+
+[data-page-route] .form-section:not(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control:is([data-fieldtype="Currency"], [data-fieldtype="Float"], [data-fieldtype="Int"], [data-fieldtype="Percent"]) .control-input-wrapper {
+	max-width: 210px;
+}
+
+/* (a field of several picks, e.g. Sales Order Tags: room for a few tags, not the whole column) */
+[data-page-route] .form-column > form > .frappe-control[data-fieldtype="Table MultiSelect"] .control-input-wrapper {
+	max-width: 320px;
 }
 
 /* Forms use the full page width (like Frappe's per-browser "Toggle Full Width") instead of
@@ -769,6 +826,23 @@ body .form-footer {
 	max-width: none;
 }
 
+/* Sales Order > More Info: Commission & Sales Team in the right column, beside Invoicing (user, 2026-10-28): its Sales
+   Team table half the page wide, so its three columns to fill in (Sales Person, Contribution (%), Incentives); the
+   amount and commission rate worked out from them stay in the row's form */
+[data-page-route="Sales Order"] .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col:is([data-fieldname="allocated_amount"], [data-fieldname="commission_rate"]) {
+	display: none !important;
+}
+
+[data-page-route="Sales Order"] .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col:is([data-fieldname="allocated_percentage"], [data-fieldname="incentives"]) {
+	flex: 1 1 0;
+	max-width: none;
+}
+
+[data-page-route="Sales Order"] .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col[data-fieldname="sales_person"] {
+	flex: 2 1 0;
+	max-width: none;
+}
+
 /* Sales Order / Quotation > Commission & Sales Team: commission fields in two columns, Sales Team table
    full width. Scoped: Delivery Note has a section of the same name, laid out by its own rule. */
 :is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section[data-fieldname="sales_team_section_break"] .form-column > form {
@@ -881,9 +955,10 @@ body .form-footer {
 	}
 }
 
-/* Sales Order / Quotation: line up Total / Net Total with the Amount column of the Items table.
-   Amount is 2 of the 10 data units ((table - 101px) / 5, see the Items grid rule) followed by the 30px
-   edit column; the totals live in the last of three section columns (table = 3 x (column + 20px)). */
+/* Sales Order / Quotation / Sales Invoice: line up Total / Net Total with the Amount column of the Items table.
+   Amount is 0.124 of the data width ((table - 101px) x 0.124, see the Items grid rule: keep the two in step)
+   followed by the 30px edit column; the totals live in the last of three section columns (table = 3 x (column +
+   20px)). */
 @media (min-width: 768px) {
 	:is(
 			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_31"],
@@ -891,7 +966,7 @@ body .form-footer {
 			[data-page-route="Quotation"] .form-section[data-fieldname="sec_break23"]
 		)
 		:is(.frappe-control[data-fieldname="total"], .frappe-control[data-fieldname="net_total"]) {
-		width: calc((300% + 60px - 101px) / 5);
+		width: calc((300% + 60px - 101px) * 0.124);
 		margin-left: auto;
 		margin-right: 30px;
 		text-align: right;
@@ -905,6 +980,56 @@ body .form-footer {
 		:is(.frappe-control[data-fieldname="total"], .frappe-control[data-fieldname="net_total"])
 		:is(.control-value, input) {
 		text-align: right;
+	}
+
+	/* (a value wider than the Amount column, "Rp 205.000.000,00": on one line, the box growing leftwards, its right
+	   edge still under Amount's) */
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_31"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_30"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="sec_break23"]
+		)
+		:is(.frappe-control[data-fieldname="total"], .frappe-control[data-fieldname="net_total"])
+		.form-group {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 16px;
+	}
+
+	/* (its label in the row, left of the box however wide it grows, not pinned to the column's edge) */
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_31"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_30"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="sec_break23"]
+		)
+		:is(.frappe-control[data-fieldname="total"], .frappe-control[data-fieldname="net_total"])
+		.form-group > .clearfix {
+		position: static !important;
+		flex: none;
+		margin: 0;
+	}
+
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_31"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_30"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="sec_break23"]
+		)
+		:is(.frappe-control[data-fieldname="total"], .frappe-control[data-fieldname="net_total"])
+		.control-input-wrapper {
+		flex: none;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_31"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_30"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="sec_break23"]
+		)
+		:is(.frappe-control[data-fieldname="total"], .frappe-control[data-fieldname="net_total"])
+		.control-value {
+		white-space: nowrap;
 	}
 }
 
@@ -950,6 +1075,93 @@ body .form-footer {
 		)
 		:is(.control-value, input) {
 		text-align: right;
+	}
+}
+
+/* ...and the totals under the taxes table the same: a value wider than the Total column ("Rp 249.750.000,00" at
+   1280) on one line, its box growing leftwards with its label, the right edge still under the column's */
+@media (min-width: 768px) {
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="section_break_39"]
+		)
+		:is(
+			.frappe-control[data-fieldname="total_taxes_and_charges"],
+			.frappe-control[data-fieldname="grand_total"],
+			.frappe-control[data-fieldname="rounding_adjustment"],
+			.frappe-control[data-fieldname="rounded_total"],
+			.frappe-control[data-fieldname="advance_paid"],
+			.frappe-control[data-fieldname="total_advance"],
+			.frappe-control[data-fieldname="total_paid"],
+			.frappe-control[data-fieldname="outstanding_amount"]
+		)
+		.form-group {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 16px;
+	}
+
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="section_break_39"]
+		)
+		:is(
+			.frappe-control[data-fieldname="total_taxes_and_charges"],
+			.frappe-control[data-fieldname="grand_total"],
+			.frappe-control[data-fieldname="rounding_adjustment"],
+			.frappe-control[data-fieldname="rounded_total"],
+			.frappe-control[data-fieldname="advance_paid"],
+			.frappe-control[data-fieldname="total_advance"],
+			.frappe-control[data-fieldname="total_paid"],
+			.frappe-control[data-fieldname="outstanding_amount"]
+		)
+		.form-group > .clearfix {
+		position: static !important;
+		flex: none;
+		margin: 0;
+	}
+
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="section_break_39"]
+		)
+		:is(
+			.frappe-control[data-fieldname="total_taxes_and_charges"],
+			.frappe-control[data-fieldname="grand_total"],
+			.frappe-control[data-fieldname="rounding_adjustment"],
+			.frappe-control[data-fieldname="rounded_total"],
+			.frappe-control[data-fieldname="advance_paid"],
+			.frappe-control[data-fieldname="total_advance"],
+			.frappe-control[data-fieldname="total_paid"],
+			.frappe-control[data-fieldname="outstanding_amount"]
+		)
+		.control-input-wrapper {
+		flex: none;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	:is(
+			[data-page-route="Sales Order"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Sales Invoice"] .form-section[data-fieldname="section_break_43"],
+			[data-page-route="Quotation"] .form-section[data-fieldname="section_break_39"]
+		)
+		:is(
+			.frappe-control[data-fieldname="total_taxes_and_charges"],
+			.frappe-control[data-fieldname="grand_total"],
+			.frappe-control[data-fieldname="rounding_adjustment"],
+			.frappe-control[data-fieldname="rounded_total"],
+			.frappe-control[data-fieldname="advance_paid"],
+			.frappe-control[data-fieldname="total_advance"],
+			.frappe-control[data-fieldname="total_paid"],
+			.frappe-control[data-fieldname="outstanding_amount"]
+		)
+		.control-value {
+		white-space: nowrap;
 	}
 }
 
@@ -1390,6 +1602,481 @@ button.at-gb-item:hover {
 	color: var(--red-600, #dc2626);
 	font-size: var(--text-sm, 12px);
 	text-align: left;
+}
+
+/* List views > the standard filters in the Filter button's popover (list_filter_popover.js), not above the list:
+   one column, each label on its left, as wide as the longest; above Frappe's own filter rows */
+.page-form > .standard-filter-section,
+.page-form .filter-toggle {
+	display: none !important;
+}
+
+.filter-popover {
+	min-width: 520px;
+}
+
+.at-filter-fields {
+	padding: 4px 4px 10px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.at-filter-fields > .standard-filter-section {
+	display: grid !important;
+	grid-template-columns: max-content minmax(0, 1fr);
+	column-gap: 12px;
+	row-gap: 6px;
+	max-height: 50vh;
+	overflow-y: auto;
+}
+
+.at-filter-fields > .standard-filter-section > .frappe-control {
+	display: grid !important;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	flex: none !important;
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.at-filter-fields .at-filter-label {
+	grid-column: 1;
+	margin: 0;
+	color: var(--text-muted);
+	font-size: var(--text-base, 13px);
+	font-weight: 400;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.at-filter-fields > .standard-filter-section > .frappe-control > :not(.at-filter-label) {
+	grid-column: 2;
+	min-width: 0;
+	margin: 0 !important;
+}
+
+.at-filter-fields > .standard-filter-section > .frappe-control :is(input.form-control, select.form-control) {
+	field-sizing: fixed;
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: none !important;
+}
+
+/* (an input with its Equals / Like toggle (≈) beside it, on one line) */
+.at-filter-fields > .standard-filter-section > .frappe-control .input-group {
+	flex-wrap: nowrap;
+}
+
+.at-filter-fields > .standard-filter-section > .frappe-control .input-group > input.form-control {
+	flex: 1 1 auto;
+	width: 1% !important;
+}
+
+/* (a Check filter: its own label as the others', on the left) */
+.at-filter-fields > .standard-filter-section > .frappe-control[data-fieldtype="Check"] .label-area {
+	display: none;
+}
+
+/* List views > search (list_search.js), as Odoo's: one box at the filter row's left, the search kept in it as
+   "Customer: abi" with its ×, the columns to search offered under it as one types */
+.page-form .at-search {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 6px;
+	max-width: 420px;
+	min-width: 160px;
+	align-self: center;
+	height: 28px;
+	margin: 0 auto 0 0;
+	padding: 0 8px;
+	border-radius: var(--border-radius, 6px);
+	background: var(--control-bg);
+	cursor: text;
+}
+
+.at-search:focus-within {
+	background: var(--fg-color, #fff);
+	box-shadow: 0 0 0 2px var(--at-sidebar-active-bg), inset 0 0 0 1px var(--border-color);
+}
+
+.at-search-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--text-muted);
+}
+
+.at-search-facet {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 2px;
+	max-width: 70%;
+	padding: 1px 2px 1px 8px;
+	border-radius: var(--border-radius-sm, 4px);
+	background: var(--at-sidebar-active-bg);
+	color: var(--at-sidebar-active-text);
+	font-size: var(--text-sm, 12px);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.at-search-facet[hidden] {
+	display: none;
+}
+
+.at-search-facet-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.at-search-clear {
+	display: inline-flex;
+	padding: 2px 4px;
+	border: 0;
+	background: none;
+	color: inherit;
+}
+
+.at-search-input {
+	flex: 1;
+	min-width: 40px;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: var(--text-color);
+	font-size: var(--text-base, 13px);
+}
+
+.at-search-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	z-index: 1050;
+	min-width: 260px;
+	padding: 6px;
+	background: var(--fg-color, #fff);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-lg, 10px);
+	box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.12));
+}
+
+.at-search-menu[hidden] {
+	display: none;
+}
+
+.at-search-option {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: var(--border-radius, 6px);
+	background: none;
+	color: var(--text-color);
+	font-size: var(--text-base, 13px);
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.at-search-option b {
+	font-weight: 600;
+}
+
+.at-search-option.at-on,
+.at-search-option:hover {
+	background: var(--at-sidebar-active-bg);
+}
+
+.at-search-option > svg {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	margin: 0 !important;
+}
+
+.at-search-menu {
+	max-height: min(70vh, 520px);
+	overflow-y: auto;
+}
+
+.at-search-group {
+	padding: 8px 10px 4px;
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.at-search-sep {
+	margin: 4px 0;
+	border-top: 1px solid var(--border-color);
+}
+
+/* a record: its ID, then a few of its columns (muted, cut short) */
+.at-search-option.at-search-record {
+	gap: 10px;
+}
+
+.at-search-record-id {
+	flex: none;
+	font-weight: 600;
+}
+
+.at-search-record-meta {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text-muted);
+	text-overflow: ellipsis;
+}
+
+.at-search-enter {
+	margin-left: auto;
+	padding: 0 6px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-sm, 4px);
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	line-height: 18px;
+}
+
+.at-search-option:not(.at-on) .at-search-enter {
+	visibility: hidden;
+}
+
+/* "/" puts the cursor in the box (shown while it is empty and not focused) */
+.at-search-kbd {
+	flex: none;
+	padding: 0 6px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-sm, 4px);
+	background: var(--fg-color, #fff);
+	color: var(--text-muted);
+	font-family: inherit;
+	font-size: var(--text-xs, 11px);
+	line-height: 16px;
+	box-shadow: none;
+}
+
+.at-search:focus-within .at-search-kbd,
+.at-search.at-has-facet .at-search-kbd {
+	display: none;
+}
+
+.at-search-pad {
+	display: inline-block;
+	width: 12px;
+	flex: none;
+}
+
+/* List views: Frappe's "Saved Filters" button hidden (user, 2026-10-28, global): Favorites (list_favorites.js) keeps
+   the filters too, with Group By and sort, and shares them from any user */
+.page-actions .inner-group-button[data-label="Saved%20Filters"] {
+	display: none !important;
+}
+
+/* List views > Favorites (list_favorites.js): beside Group By, its menu as Group By's (the saved views, then
+   "+ Simpan tampilan saat ini" opening a name, a share switch and Batal / Simpan) */
+.filter-section .at-favorites {
+	position: relative;
+	flex: none;
+	align-self: flex-start;
+	margin: var(--margin-xs, 4px) 0 var(--margin-xs, 4px) var(--margin-xs, 4px);
+}
+
+.at-fav-button.at-active {
+	color: var(--at-sidebar-active-text);
+}
+
+.at-fav-button.at-active .button-icon svg {
+	fill: currentColor;
+}
+
+.at-fav-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	z-index: 1050;
+	width: 300px;
+	padding: 6px;
+	background: var(--fg-color, #fff);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-lg, 10px);
+	box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.12));
+}
+
+.at-fav-items {
+	max-height: 50vh;
+	overflow-y: auto;
+}
+
+.at-fav-item {
+	display: flex;
+	align-items: center;
+	border-radius: var(--border-radius, 6px);
+}
+
+.at-fav-item:hover {
+	background: var(--at-sidebar-active-bg);
+}
+
+.at-fav-open {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 10px;
+	border: 0;
+	background: none;
+	color: var(--text-color);
+	font-size: var(--text-base, 13px);
+	text-align: left;
+}
+
+.at-fav-label {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.at-fav-item.at-on .at-fav-open {
+	color: var(--at-sidebar-active-text);
+	font-weight: 500;
+}
+
+.at-fav-shared {
+	display: inline-flex;
+	flex: none;
+	color: var(--text-muted);
+}
+
+.at-fav-delete {
+	display: inline-flex;
+	flex: none;
+	padding: 6px 10px;
+	border: 0;
+	background: none;
+	color: var(--text-muted);
+}
+
+.at-fav-delete:hover {
+	color: var(--red-600, #dc2626);
+}
+
+.at-fav-empty {
+	padding: 6px 10px 8px;
+	color: var(--text-muted);
+	font-size: var(--text-sm, 12px);
+}
+
+.at-fav-foot {
+	margin-top: 4px;
+	padding-top: 4px;
+	border-top: 1px solid var(--border-color);
+}
+
+.at-fav-new {
+	display: block;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	background: none;
+	color: var(--at-sidebar-active-text);
+	font-size: var(--text-base, 13px);
+	font-weight: 600;
+	text-align: left;
+}
+
+.at-fav-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 8px 10px 6px;
+}
+
+/* the share choice a switch, as every on/off choice (at-check-switch) */
+.at-fav-share {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	color: var(--text-color);
+	font-size: var(--text-sm, 12px);
+	font-weight: 400;
+	cursor: pointer;
+}
+
+.at-fav-share input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.at-fav-switch {
+	position: relative;
+	flex: none;
+	width: 40px;
+	height: 20px;
+	border: 1px solid var(--gray-600, #616161);
+	border-radius: 10px;
+	background: var(--fg-color, #fff);
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+.at-fav-switch::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--gray-600, #616161);
+	transition: left 0.15s, background-color 0.15s;
+}
+
+.at-fav-share input:checked + .at-fav-switch {
+	border-color: var(--at-sidebar-active-bar);
+	background: var(--at-sidebar-active-bar);
+}
+
+.at-fav-share input:checked + .at-fav-switch::after {
+	left: 23px;
+	background: #fff;
+}
+
+.at-fav-share input:focus-visible + .at-fav-switch {
+	outline: 2px solid var(--at-sidebar-active-bar);
+	outline-offset: 1px;
+}
+
+.at-fav-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.at-fav-actions .btn {
+	flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.at-fav-switch,
+	.at-fav-switch::after {
+		transition: none;
+	}
 }
 
 /* the records are fetched per group, so there is no paging */
@@ -2598,24 +3285,42 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	}
 }
 
-/* Request for Quotation > Items: fixed No. (40px) and edit-pencil (30px) columns like the Sales Order /
-   Delivery Note grids, the data columns sharing the rest by what they hold (names and descriptions wide,
-   dates / quantities narrow) instead of Frappe's 1/10 steps, which left no room for Rate. No Description column
-   (it repeats the item's name): the Item Code takes its room.
+/* Request for Quotation / Purchase Order > Items, one layout: fixed No. (40px) and edit-pencil (30px) columns like
+   the Sales Order / Delivery Note grids, the data columns sharing the rest by what they hold (the item's code and
+   its description wide, dates / quantities narrow) instead of Frappe's 1/10 steps, which left no room for Rate.
+   The Item Code shows the code alone (form_utils.js), its name in the Description beside it, on one line.
    101px = check 31 + index 40 + edit 30. */
-[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > .row-index {
+:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > .row-index {
 	flex: 0 0 40px;
 	max-width: 40px;
 }
 
-[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > .col:last-child {
+:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > .col:last-child {
 	flex: 0 0 30px;
 	max-width: 30px;
 }
 
+:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] .static-area {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] .static-area :is(.ql-editor, p) {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	white-space: nowrap !important;
+}
+
 [data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="item_code"] {
-	flex: 0 0 calc((100% - 101px) * 0.39);
-	max-width: calc((100% - 101px) * 0.39);
+	flex: 0 0 calc((100% - 101px) * 0.15);
+	max-width: calc((100% - 101px) * 0.15);
+}
+
+[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] {
+	flex: 0 0 calc((100% - 101px) * 0.24);
+	max-width: calc((100% - 101px) * 0.24);
 }
 
 [data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="handover_datetime"] {
@@ -2623,24 +3328,14 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	max-width: calc((100% - 101px) * 0.105);
 }
 
-[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="qty"] {
-	flex: 0 0 calc((100% - 101px) * 0.05);
-	max-width: calc((100% - 101px) * 0.05);
-}
-
-[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="uom"] {
-	flex: 0 0 calc((100% - 101px) * 0.055);
-	max-width: calc((100% - 101px) * 0.055);
-}
-
-[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="expected_rate"] {
-	flex: 0 0 calc((100% - 101px) * 0.14);
-	max-width: calc((100% - 101px) * 0.14);
-}
-
 [data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="cost_center"] {
 	flex: 0 0 calc((100% - 101px) * 0.125);
 	max-width: calc((100% - 101px) * 0.125);
+}
+
+[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="qty"] {
+	flex: 0 0 calc((100% - 101px) * 0.05);
+	max-width: calc((100% - 101px) * 0.05);
 }
 
 [data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="received_qty"] {
@@ -2653,38 +3348,49 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	max-width: calc((100% - 101px) * 0.06);
 }
 
-/* Purchase Order > Items, as the Request for Quotation's: fixed No. (40px) and edit-pencil (30px) columns like the Sales Order /
-   Delivery Note grids, the data columns sharing the rest by what they hold (names and descriptions wide,
-   dates / quantities narrow) instead of Frappe's 1/10 steps, which left no room for Rate.
-   101px = check 31 + index 40 + edit 30. */
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > .row-index {
-	flex: 0 0 40px;
-	max-width: 40px;
+[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="uom"] {
+	flex: 0 0 calc((100% - 101px) * 0.055);
+	max-width: calc((100% - 101px) * 0.055);
 }
 
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > .col:last-child {
-	flex: 0 0 30px;
-	max-width: 30px;
+[data-page-route="Request for Quotation"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="expected_rate"] {
+	flex: 0 0 calc((100% - 101px) * 0.14);
+	max-width: calc((100% - 101px) * 0.14);
 }
 
 [data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="item_code"] {
-	flex: 0 0 calc((100% - 101px) * 0.16);
-	max-width: calc((100% - 101px) * 0.16);
-}
-
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] {
-	flex: 0 0 calc((100% - 101px) * 0.11);
-	max-width: calc((100% - 101px) * 0.11);
-}
-
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="handover_datetime"] {
 	flex: 0 0 calc((100% - 101px) * 0.15);
 	max-width: calc((100% - 101px) * 0.15);
 }
 
+[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] {
+	flex: 0 0 calc((100% - 101px) * 0.24);
+	max-width: calc((100% - 101px) * 0.24);
+}
+
+[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="handover_datetime"] {
+	flex: 0 0 calc((100% - 101px) * 0.105);
+	max-width: calc((100% - 101px) * 0.105);
+}
+
+[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="cost_center"] {
+	flex: 0 0 calc((100% - 101px) * 0.125);
+	max-width: calc((100% - 101px) * 0.125);
+}
+
 [data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="qty"] {
+	flex: 0 0 calc((100% - 101px) * 0.05);
+	max-width: calc((100% - 101px) * 0.05);
+}
+
+[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="received_qty"] {
 	flex: 0 0 calc((100% - 101px) * 0.075);
 	max-width: calc((100% - 101px) * 0.075);
+}
+
+[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="billed_qty"] {
+	flex: 0 0 calc((100% - 101px) * 0.06);
+	max-width: calc((100% - 101px) * 0.06);
 }
 
 [data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="uom"] {
@@ -2697,19 +3403,53 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	max-width: calc((100% - 101px) * 0.14);
 }
 
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="cost_center"] {
-	flex: 0 0 calc((100% - 101px) * 0.13);
-	max-width: calc((100% - 101px) * 0.13);
-}
+/* ... below 1600px (nine data columns do not fit whole): no UOM column (Nos / Unit, in the row's form), the others
+   sized for their values with the cells' padding (the code with its stock dot, "Bintaro Marketing",
+   "Rp 435.000.000", "Received"), the Description the rest */
+@media (max-width: 1599px) {
+	:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="uom"] {
+		display: none !important;
+	}
 
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="received_qty"] {
-	flex: 0 0 calc((100% - 101px) * 0.1);
-	max-width: calc((100% - 101px) * 0.1);
-}
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="item_code"] {
+			flex: 0 0 calc((100% - 101px) * .1777);
+			max-width: calc((100% - 101px) * .1777);
+		}
 
-[data-page-route="Purchase Order"] [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="billed_qty"] {
-	flex: 0 0 calc((100% - 101px) * 0.08);
-	max-width: calc((100% - 101px) * 0.08);
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="description"] {
+			flex: 0 0 calc((100% - 101px) * .1576);
+			max-width: calc((100% - 101px) * .1576);
+		}
+
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="handover_datetime"] {
+			flex: 0 0 calc((100% - 101px) * .1185);
+			max-width: calc((100% - 101px) * .1185);
+		}
+
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="cost_center"] {
+			flex: 0 0 calc((100% - 101px) * .16);
+			max-width: calc((100% - 101px) * .16);
+		}
+
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="qty"] {
+			flex: 0 0 calc((100% - 101px) * .065);
+			max-width: calc((100% - 101px) * .065);
+		}
+
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="received_qty"] {
+			flex: 0 0 calc((100% - 101px) * .0972);
+			max-width: calc((100% - 101px) * .0972);
+		}
+
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > [data-fieldname="billed_qty"] {
+			flex: 0 0 calc((100% - 101px) * .0735);
+			max-width: calc((100% - 101px) * .0735);
+		}
+
+		:is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) [data-fieldname="items"] .grid-row > .data-row > :is([data-fieldname="expected_rate"], [data-fieldname="rate"]) {
+			flex: 0 0 calc((100% - 101px) * .1505);
+			max-width: calc((100% - 101px) * .1505);
+		}
 }
 
 /* Request for Quotation: no Connections block above the Details tab (it has no Connections tab of its own).
@@ -2720,10 +3460,10 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	display: none !important;
 }
 
-/* Request for Quotation list (request_for_quotation_list.js): every column at least as wide as its content, on
-   one line, so nothing is cut; the room left shared out to the Vendor and the Unit, the others fixed. Order: ID
-   (subject), tag (hidden), Vendor, No. Polisi, Unit, Purchase Type, Auto Trust Branch, Order Date, Grand Total,
-   status (Pending Approval the longest). */
+/* Request for Quotation list (request_for_quotation_list.js): every column as wide as its content, on one line;
+   the Items (the unit's / services' names, any length) take the room left, the whole name on hover. Order: ID
+   (subject), tag (hidden), Order Date, Vendor (its name), Purchase Type, No. Polisi, Items, Auto Trust Branch
+   (without "Toyota Trust"), Grand Total, status (Pending Approval the longest). */
 @media (min-width: 768px) {
 	[data-page-route="List/Request for Quotation/List"] .list-row-container {
 		width: 100% !important;
@@ -2746,82 +3486,76 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 		max-width: 200px !important;
 	}
 
-	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
-		flex: 160 1 160px !important;
+	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 0 0 160px !important;
 		min-width: 160px !important;
-		max-width: none !important;
+		max-width: 160px !important;
 	}
 
-	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 0 0 112px !important;
+		min-width: 112px !important;
+		max-width: 112px !important;
+	}
+
+	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
 		flex: 0 0 100px !important;
 		min-width: 100px !important;
 		max-width: 100px !important;
 	}
 
-	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
-		flex: 300 1 300px !important;
-		min-width: 300px !important;
+	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
-		flex: 0 0 110px !important;
-		min-width: 110px !important;
-		max-width: 110px !important;
-	}
-
-	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
-		flex: 0 0 130px !important;
-		min-width: 130px !important;
-		max-width: 130px !important;
-	}
-
 	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+		flex: 0 0 150px !important;
+		min-width: 150px !important;
+		max-width: 150px !important;
+	}
+
+	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
 		flex: 0 0 90px !important;
 		min-width: 90px !important;
 		max-width: 90px !important;
 	}
 
 	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
-		flex: 0 0 125px !important;
-		min-width: 125px !important;
-		max-width: 125px !important;
+		flex: 0 0 115px !important;
+		min-width: 115px !important;
+		max-width: 115px !important;
 	}
 
 	[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(10) {
-		flex: 0 0 156px !important;
-		min-width: 156px !important;
-		max-width: 156px !important;
+		flex: 0 0 132px !important;
+		min-width: 132px !important;
+		max-width: 132px !important;
 		/* apart from the amount (right-aligned, up to its column's end) */
-		padding-left: 16px !important;
+		padding-left: 12px !important;
 	}
 
-	/* less room: left out in turn the Purchase Type, the Auto Trust Branch, the Order Date, the No. Polisi */
-
-	/* the Purchase Type */
-	@media (max-width: 1866px) {
-		[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
-			display: none !important;
-		}
-	}
+	/* less room (the Items keeping a car's name whole): left out in turn the Auto Trust Branch, the No. Polisi;
+	   then the count and comments on the right, so the status is not covered. The Order Date always shown */
 
 	/* the Auto Trust Branch */
-	@media (max-width: 1751px) {
-		[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
-			display: none !important;
-		}
-	}
-
-	/* the Order Date */
-	@media (max-width: 1616px) {
+	@media (max-width: 1880px) {
 		[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
 			display: none !important;
 		}
 	}
 
 	/* the No. Polisi */
-	@media (max-width: 1521px) {
-		[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+	@media (max-width: 1724px) {
+		[data-page-route="List/Request for Quotation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+			display: none !important;
+		}
+	}
+
+	@media (max-width: 1629px) {
+		[data-page-route="List/Request for Quotation/List"] .list-row-container > .list-row > .level-right,
+		[data-page-route="List/Request for Quotation/List"] .list-row-head > .level-right {
 			display: none !important;
 		}
 	}
@@ -5397,10 +6131,18 @@ body.at-room-workspace .navbar-breadcrumbs li:has(.worksapce-breadcrumb) {
 	display: none;
 }
 
+/* inputs a shade lighter than Frappe's gray-100 (user, 2026-10-28, global; light theme): read-only ones lighter
+   still, so the two stay apart */
+html[data-theme="light"] {
+	--control-bg: #f6f6f6;
+	--disabled-control-bg: #fafafa;
+}
+
 /* the list's Group By button (list_group_by.js): on a narrower screen its icon (and level count) only, its label
    and levels in its tooltip (its "Group By" pushed the filter bar onto another line) */
 @media (max-width: 1400px) {
-	.at-group-by-button .at-group-by-text {
+	.at-group-by-button .at-group-by-text,
+	.at-fav-button .at-fav-text {
 		display: none;
 	}
 }
@@ -5982,24 +6724,24 @@ body.at-room-workspace .navbar-breadcrumbs li:has(.worksapce-breadcrumb) {
 	}
 }
 
-/* at-check-switch-row: a Check field in a label-left form as a switch row, the switch first and its label after it
-   (as the Reconcile dialog's switches, Fluent's switch with its label after): the switches at the column's left edge,
-   a long label ("Delete Accounting and Stock Ledger entries on deletion of transaction") the column's width for itself
-   instead of pushing its switch past the page's edge; its help under the label. Delivery Note's pairs too (each a
-   switch row, the right one from the inputs' left edge: at-checkbox-pairs) */
+/* at-check-switch-row: a Check field in a label-left form (user, 2026-10-28, global): its label in the column's label
+   track and the switch where the column's inputs start, so switches and inputs of one column line up ("simetris");
+   the label track as wide as the column's longest label only, so the switch stays as near its label as the column
+   allows. The row an input's height. A long label (ERPNext's settings worded as sentences) wraps at 280px instead of
+   widening the whole column; its help under the switch. */
 @media (min-width: 768px) {
 	[data-page-route] .form-column > form > .frappe-control[data-fieldtype="Check"]:not(.hide-control) > .checkbox > label {
-		display: flex !important;
+		display: grid !important;
 		grid-column: 1 / -1 !important;
+		grid-template-columns: subgrid !important;
 		align-items: center;
-		column-gap: 10px;
+		min-height: var(--input-height, 28px);
 	}
 
 	[data-page-route] .form-column > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > :is(.input-area, .disp-area) {
-		order: 0;
-		flex: none;
-		grid-column: auto !important;
-		grid-row: auto !important;
+		grid-column: 2 !important;
+		grid-row: 1 !important;
+		justify-self: start;
 		line-height: 0;
 	}
 
@@ -6007,21 +6749,40 @@ body.at-room-workspace .navbar-breadcrumbs li:has(.worksapce-breadcrumb) {
 		margin: 0 !important;
 	}
 
-	/* (a label longer than its column, ERPNext's settings worded as sentences: on a second line under itself, the
-	   column being full; not cut, not past the page) */
 	[data-page-route] .form-column > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > .label-area {
-		order: 1;
+		grid-column: 1 !important;
+		grid-row: 1 !important;
 		min-width: 0;
-		grid-column: auto !important;
-		grid-row: auto !important;
+		max-width: 280px;
 		line-height: 20px !important;
 		white-space: normal !important;
-		color: var(--text-color);
+		color: var(--text-muted);
 	}
 
-	/* (its help under its label, not under its switch: past Frappe's rule for it, the .form-layout .form-section) */
+	/* (its help under its switch, past Frappe's rule for it, the .form-layout .form-section) */
 	[data-page-route] .form-layout .form-section .form-column > form > .frappe-control[data-fieldtype="Check"]:not(.hide-control) > .checkbox > .help-box:not(:empty) {
-		padding-left: 50px !important;
+		grid-column: 2 !important;
+		padding-left: 0 !important;
+	}
+}
+
+/* ...but in a totals section (no label column: its totals line up with a table's columns, e.g. Sales Invoice's
+   "Disable Rounded Total" beside the totals under the taxes) a switch right after its label (12px), not pushed off */
+@media (min-width: 768px) {
+	[data-page-route] .form-section:is(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control[data-fieldtype="Check"]:not(.hide-control) > .checkbox > label {
+		display: flex !important;
+		align-items: center;
+		gap: 12px;
+	}
+
+	[data-page-route] .form-section:is(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > .label-area {
+		order: 0;
+		flex: 0 1 auto;
+	}
+
+	[data-page-route] .form-section:is(.at-totals-under, [data-fieldname="section_break_31"], [data-fieldname="section_break_30"], [data-fieldname="sec_break23"], [data-fieldname="section_break_43"], [data-fieldname="section_break_39"], [data-fieldname="sb_last_purchase"], [data-fieldname="totals"], [data-fieldname="totals_section"], [data-fieldname="section_break_tnkm"], [data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]) .form-column > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > :is(.input-area, .disp-area) {
+		order: 1;
+		flex: none;
 	}
 }
 
@@ -6124,4 +6885,261 @@ body.at-room-workspace .navbar-breadcrumbs li:has(.worksapce-breadcrumb) {
 	flex: 0 0 auto;
 	width: 220px;
 	max-width: none;
+}
+
+/* Financial statements (Balance Sheet, Profit and Loss, Cash Flow, Trial Balance; report_financial.js): the
+   filters as a form, label left | choice right, three to a row (two on a narrow desktop, one on a phone), the
+   labels' column as wide as the longest label (--at-fin-label); Project boxed like the others; the tree's
+   Level / Expand / Collapse in a cell among them. The table's amounts as a statement's (no "Rp", negatives in
+   brackets and red, totals under a line). */
+/* as many columns as fit with every value whole (no "PT. Astra A…"): two at 1280, three on a wide screen; a report
+   without switches (no right column, e.g. P&L per Cost Center) the same, on the form itself */
+@media (min-width: 992px) {
+	#page-query-report .page-form.at-fin-filters:is(.at-filter-split > .at-filter-fields, :not(.at-filter-split)),
+	#page-query-report .page-form.at-filter-split.at-fin-filters > .at-filter-fields {
+		display: grid;
+		/* (a column at least its labels' width and 200px of input: a long label, "Payment Terms Template", no
+		   longer squeezes its input into cutting what it shows) */
+		grid-template-columns: repeat(auto-fill, minmax(max(330px, calc(var(--at-fin-label, 110px) + 212px)), 1fr));
+		column-gap: 28px;
+		row-gap: 8px;
+	}
+
+	#page-query-report .page-form.at-fin-filters:not(.at-filter-split) > .frappe-control {
+		width: auto;
+		max-width: none;
+		flex: none;
+	}
+}
+
+/* (!important: Frappe sets display:flex inline on the last filter shown when it collapses the others, General
+   Ledger, to put its "more filters" chevron there) */
+#page-query-report .page-form.at-fin-filters .at-fin-field:not(.hide-control, .hidden) {
+	display: grid !important;
+	grid-template-columns: var(--at-fin-label, 110px) minmax(0, 1fr);
+	gap: 12px !important;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+}
+
+/* each choice in its box (report_financial.js wraps the input with its select arrow and placeholder), as wide
+   as the input column: Cost Center / Project (lists of several) the same width as the others */
+#page-query-report .page-form.at-fin-filters .at-fin-field {
+	min-width: 0;
+	padding-right: 0 !important;
+}
+
+#page-query-report .page-form.at-fin-filters .at-fin-input {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* the input takes the box; Frappe's "more filters" chevron beside it */
+#page-query-report .page-form.at-fin-filters .at-fin-input > :is(.link-field, .awesomplete, .multiselect-list, select, input) {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+#page-query-report .page-form.at-fin-filters .at-fin-input > :is(.link-field, .awesomplete, .multiselect-list, select, input),
+#page-query-report .page-form.at-fin-filters .at-fin-input :is(.awesomplete, .multiselect-list > .form-control) {
+	width: 100%;
+	max-width: none;
+}
+
+#page-query-report .page-form.at-fin-filters .at-fin-label {
+	margin: 0;
+	color: var(--text-color);
+	font-size: var(--text-sm);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+#page-query-report .page-form.at-fin-filters .frappe-control[data-fieldtype="MultiSelectList"] :is(.form-control, input) {
+	background: var(--control-bg);
+	border-radius: var(--border-radius);
+}
+
+/* the tree's controls: the level number, Set Level, Expand / Collapse All on one line */
+#page-query-report .page-form.at-fin-filters .at-fin-tree .tree-footer {
+	padding: 0;
+}
+
+#page-query-report .page-form.at-fin-filters .at-fin-tree .input-group {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: 6px;
+	align-items: center;
+}
+
+#page-query-report .page-form.at-fin-filters .at-fin-tree #tree-level {
+	flex: 0 0 56px;
+	max-width: 56px !important;
+	height: 28px;
+	border-radius: var(--border-radius) !important;
+	border-right: 0 !important;
+}
+
+#page-query-report .page-form.at-fin-filters .at-fin-tree .btn {
+	height: 28px;
+	border-radius: var(--border-radius) !important;
+	white-space: nowrap;
+}
+
+#page-query-report .at-fin-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+#page-query-report .at-fin-strong {
+	font-weight: 600;
+}
+
+#page-query-report .at-fin-neg {
+	color: var(--red-600, #dc2626);
+}
+
+#page-query-report .dt-cell:has(.at-fin-total) {
+	border-top: 1.5px solid var(--gray-500, #9ca3af);
+}
+
+#page-query-report .at-fin-total {
+	font-weight: 700;
+}
+
+/* financial statements: the rows' box as tall as the screen left (--at-fin-rows, report_financial.js), so the page
+   doesn't scroll and the filters, cards and the table's header stay; the footer's tips (now empty of the tree's
+   controls) don't push the page */
+#page-query-report .at-fin-report .dt-scrollable {
+	height: var(--at-fin-rows) !important;
+}
+
+#page-query-report:has(.at-fin-report) .report-footer {
+	display: none;
+}
+
+#page-query-report:has(.at-fin-report) .layout-main-section {
+	margin-bottom: 0;
+}
+
+/* financial statements: the cards one compact row (four amounts side by side, not two rows of large type), close
+   under the filters, so the table keeps most of the screen */
+#page-query-report:has(.at-fin-report) .report-summary {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 8px 16px;
+	margin: 8px 0 12px;
+	padding: 10px 16px;
+}
+
+#page-query-report:has(.at-fin-report) .report-summary .summary-item {
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	height: auto;
+}
+
+#page-query-report:has(.at-fin-report) .report-summary .summary-label {
+	margin: 0;
+	font-size: var(--text-sm);
+	white-space: nowrap;
+}
+
+#page-query-report:has(.at-fin-report) .report-summary .summary-value {
+	margin: 2px 0 0;
+	font-size: var(--text-xl, 18px);
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+#page-query-report:has(.at-fin-report) .page-form {
+	margin-bottom: 0;
+}
+
+/* financial statements: the header's grey only on its cells (the row runs past the columns, into the room kept
+   for the rows' scrollbar), so the header ends where the rows end */
+#page-query-report .at-fin-report .dt-row-header {
+	background: transparent;
+}
+
+/* financial statements: the switches (Accumulated Values...) a step away from the filters on their left */
+@media (min-width: 992px) {
+	#page-query-report .page-form.at-filter-split.at-fin-filters > .at-filter-checks {
+		margin-left: 28px;
+	}
+}
+
+/* every query report (user, 2026-10-29): the header in a block of the brand tint (as the Imogi tables' headers),
+   and the row under the mouse in a lighter one of it, so a line is followed across to its amounts; nothing in a
+   cell wraps (the columns are as wide as their content, report_financial.js) */
+#page-query-report .datatable .dt-row-header :is(.dt-cell, .dt-cell__content) {
+	background: var(--at-sidebar-active-bg);
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+#page-query-report .datatable .dt-scrollable .dt-row:hover :is(.dt-cell, .dt-cell__content) {
+	background: color-mix(in srgb, var(--at-sidebar-active-bar) 16%, var(--fg-color));
+}
+
+/* financial statements with many switches (Trial Balance): the switches a row of their own under the filters,
+   as many columns as fit with each label on one line (report_financial.js sets at-fin-checks-below) */
+@media (min-width: 992px) {
+	#page-query-report .page-form.at-filter-split.at-fin-filters.at-fin-checks-below {
+		flex-wrap: wrap;
+	}
+
+	#page-query-report .page-form.at-filter-split.at-fin-filters.at-fin-checks-below > .at-filter-fields {
+		flex: 1 1 100%;
+	}
+
+	#page-query-report .page-form.at-filter-split.at-fin-filters.at-fin-checks-below > .at-filter-checks {
+		display: grid;
+		flex: 1 1 100%;
+		grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+		gap: 6px 20px;
+		justify-content: start;
+		min-width: 0;
+		max-width: 100%;
+		margin: 0;
+		padding: 10px 4px 2px;
+	}
+
+	#page-query-report .page-form.at-fin-checks-below > .at-filter-checks .checkbox {
+		margin: 0;
+	}
+
+	#page-query-report .page-form.at-fin-checks-below > .at-filter-checks .label-area {
+		white-space: nowrap;
+		font-size: var(--text-sm, 12px) !important;
+	}
+
+	/* (Frappe's 16px on a control's right: the columns' gap is the space between them) */
+	#page-query-report .page-form.at-fin-checks-below > .at-filter-checks > .frappe-control {
+		padding-right: 0 !important;
+	}
+}
+
+#page-query-report .datatable .dt-cell__content {
+	white-space: nowrap;
+}
+
+/* query reports: the row numbers whole (Frappe sizes their column for its smaller type: "10" came out cut) */
+#page-query-report .datatable :is(.dt-cell__content--col-0, .dt-cell__content--header-0) {
+	padding-left: 2px;
+	padding-right: 2px;
+	font-size: var(--text-sm);
+	text-align: center;
+	text-overflow: clip;
+}
+
+/* query reports: a switch's label on one line in the right-hand column (a longer one sends the switches under
+   the filters, report_financial.js) */
+@media (min-width: 992px) {
+	#page-query-report .page-form.at-filter-split:not(.at-fin-checks-below) > .at-filter-checks .label-area {
+		white-space: nowrap;
+	}
 }

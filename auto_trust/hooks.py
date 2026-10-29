@@ -49,6 +49,7 @@ boot_session = "auto_trust.reset_data.boot_session"
 doctype_js = {
 	"Address": "public/js/address.js",
 	"Branch": "public/js/branch.js",
+	"Company": "public/js/company.js",
 	"Delivery Note": "public/js/delivery_note.js",
 	"Designation": "public/js/designation.js",
 	"Employee": "public/js/employee.js",
@@ -320,7 +321,7 @@ override_doctype_dashboards = {
 fixtures = [
 	{"dt": "Custom Field", "filters": [["module", "=", "Auto Trust"]]},
 	{"dt": "Property Setter", "filters": [["module", "=", "Auto Trust"]]},
-	{"dt": "Print Format", "filters": [["name", "in", ["Invoice Auto Trust", "Print out SPK", "OKK", "Bukti Penerimaan"]]]},
+	{"dt": "Print Format", "filters": [["name", "in", ["Invoice Auto Trust", "Print out SPK", "OKK", "Bukti Penerimaan", "Slip Gaji"]]]},
 ]
 
 doc_events = {
@@ -355,7 +356,10 @@ doc_events = {
 		"on_submit": "auto_trust.delivery_note.set_effective_date",
 	},
 	"Purchase Invoice": {
-		"before_validate": "auto_trust.cost_center.set_tax_cost_center",
+		"before_validate": [
+			"auto_trust.cost_center.set_tax_cost_center",
+			"auto_trust.purchase_invoice.set_purchase_details",
+		],
 	},
 	"Purchase Order": {
 		"before_insert": "auto_trust.request_for_quotation.set_operating_unit",
@@ -404,6 +408,7 @@ doc_events = {
 	"Sales Invoice": {
 		"before_validate": "auto_trust.sales_invoice.set_taxes_from_sales_order",
 		"validate": [
+			"auto_trust.selling_discount.sync_discount",
 			"auto_trust.sales_invoice.set_sales_order",
 			"auto_trust.cost_center.set_from_branch",
 			"auto_trust.sales_order.set_car_fields",
@@ -415,6 +420,7 @@ doc_events = {
 			"auto_trust.item.set_stnk_days",
 			"auto_trust.item.validate_vehicle_model",
 			"auto_trust.item.set_car_item_name",
+			"auto_trust.item.validate_chassis_in_stock",
 			"auto_trust.item.log_license_plate",
 			"auto_trust.item.set_total_commission",
 			"auto_trust.item.set_total_repair_cost",
@@ -422,7 +428,9 @@ doc_events = {
 	},
 	"Quotation": {
 		"validate": [
+			"auto_trust.selling_discount.sync_discount",
 			"auto_trust.sales_order.validate_salesperson",
+			"auto_trust.sales_order.clear_channel",
 			"auto_trust.sales_order.sync_operating_unit",
 			"auto_trust.quotation.set_customer_no",
 			"auto_trust.cost_center.set_from_branch",
@@ -438,6 +446,7 @@ doc_events = {
 	"Sales Order": {
 		"before_validate": "auto_trust.sales_order.set_item_delivery_dates",
 		"validate": [
+			"auto_trust.selling_discount.sync_discount",
 			"auto_trust.sales_order.validate_salesperson",
 			"auto_trust.sales_order.sync_operating_unit",
 			"auto_trust.sales_order.set_car_fields",

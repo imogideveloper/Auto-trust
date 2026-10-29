@@ -7,6 +7,9 @@ SIDEBAR_LINKS = [
 	("Selling", "Item Group", "Brand", "DocType", "Brand"),
 	("Selling", "Brand", "Vehicle Model", "DocType", "Vehicle Model"),
 	("Selling", "Vehicle Model", "Vehicle Type", "DocType", "Vehicle Type"),
+	# a Sales Order's type and, for B2B, its channel (Auto Trust's own masters), with the customer setup
+	("Selling", "Customer Group", "Sales Type", "DocType", "Sales Type"),
+	("Selling", "Sales Type", "Sales Channel", "DocType", "Sales Channel"),
 	("Buying", "Supplier Group", "Purchase Type", "DocType", "Purchase Type"),
 	("Buying", "Purchase Type", "Purchase Team", "DocType", "Purchase Team"),
 	("Buying", "Purchase Team", "Purchase Commission Rate", "DocType", "Purchase Commission Rate"),

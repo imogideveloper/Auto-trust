@@ -18,6 +18,7 @@ frappe.ui.form.on("Item", {
 	refresh(frm) {
 		frm.toggle_enable(["item_name", "item_code"], !frm.doc.is_car);
 		show_stnk_days(frm);
+		show_unit_history(frm);
 		auto_trust.show_when_empty(frm, [
 			"hybris_sync_date", "hybris_sync_message", "hybris_sync_log",
 			"m88_sync_date", "m88_sync_message", "m88_product_code", "m88_display_status", "m88_sync_log",
@@ -59,6 +60,22 @@ frappe.ui.form.on("Item", {
 		if (message?.vehicle_model) frm.set_value("vehicle_model", message.vehicle_model);
 	},
 });
+
+// a car's other stays in stock (the same Chassis Number: bought back, a new item each time), linked
+async function show_unit_history(frm) {
+	frm.set_intro("");
+	if (frm.is_new() || !frm.doc.is_car || !frm.doc.chassis_number) return;
+	const units = await frappe.xcall("auto_trust.item.get_unit_history", { item_code: frm.doc.name });
+	if (!units?.length || frm.doc.name !== cur_frm?.doc?.name) return;
+	const day = (value) => (value ? frappe.datetime.str_to_user(value) : null);
+	const lines = units.map((unit) => {
+		const when = unit.in_stock > 0
+			? __("in stock")
+			: [day(unit.bought) && __("bought {0}", [day(unit.bought)]), day(unit.sold) && __("sold {0}", [day(unit.sold)])].filter(Boolean).join(", ");
+		return `${frappe.utils.get_form_link("Item", unit.item_code, true)}${when ? ` (${when})` : ""}`;
+	});
+	frm.set_intro(__("The same car (Chassis Number) as: {0}", [lines.join("; ")]), "blue");
+}
 
 function show_stnk_days(frm) {
 	const days = frm.doc.stnk_term ? frappe.datetime.get_day_diff(frm.doc.stnk_term, frappe.datetime.get_today()) : 0;

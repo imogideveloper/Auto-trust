@@ -16,6 +16,7 @@ frappe.ui.form.on("Purchase Order", {
 		frm.set_query("purchase_team", () => ({ filters: { disabled: 0 } }));
 		frm.set_query("deliver_to", () => ({ filters: { operation: "Receipts", disabled: 0 } }));
 		frm.set_query("shipping_rule", () => ({ filters: { shipping_rule_type: "Buying", disabled: 0 } }));
+		auto_trust.purchase_grid_formatters(frm, "Purchase Order Item", "rate");
 	},
 	// Tax Category -> Tax Template, as on the RFQ: the Tax Rule for the vendor, else the purchase template of that
 	// category (ERPNext's own handler only looks for a Tax Rule)

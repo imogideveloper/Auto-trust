@@ -78,7 +78,7 @@ auto_trust.set_smart_buttons = function (frm, buttons) {
 // across the form (also on a tab not shown) and share it (--at-label-width, used by the form's CSS) so every
 // section, left and right column alike, lines up. per_tab: one column per tab instead (a long label on one tab,
 // e.g. the Purchase Invoice's Payment Terms Template, does not narrow the inputs of another). Re-measured on refresh and on edits (fields shown / hidden by depends_on).
-auto_trust.align_label_column = function (frm, { per_tab = false } = {}) {
+auto_trust.align_label_column = function (frm, { per_tab = false, sections = null, skip_checks = false } = {}) {
 	const measure = () => {
 		const wrapper = frm.layout?.wrapper?.get(0);
 		if (!wrapper) return;
@@ -97,6 +97,11 @@ auto_trust.align_label_column = function (frm, { per_tab = false } = {}) {
 				// a table's label is above it, not in the label column
 				if (label.closest(".form-section.at-totals-under")) return;
 				if (label.closest(".frappe-control")?.dataset.fieldtype === "Table") return;
+				// sections: only these sections' labels (fieldnames), the others keeping their own column
+				if (sections && !sections.includes(label.closest(".form-section")?.dataset.fieldname)) return;
+				// skip_checks: the checkboxes left out even when shown (settings worded as sentences, Company's "Book
+				// Advance Payments in Separate Party Account", would squeeze every input; they wrap in the column)
+				if (skip_checks && label.closest(".frappe-control")?.dataset.fieldtype === "Check") return;
 				let width;
 				if (label.offsetParent) {
 					// the text's own width: the label box itself is stretched to the current column width
@@ -456,26 +461,114 @@ auto_trust.PURCHASE_TAX_FIELDS = [
 
 // Request for Quotation / Purchase Order header: every field shown also empty on a submitted one, so the
 // layout stays the same (an empty Vendor Reference etc. disappeared on submit)
+// the purchase items' Item Code by its code alone ("SRV-SERVIS-10K", not ERPNext's "SRV-SERVIS-10K: Servis
+// Berkala 10.000 km"): the name has its own Description column next to it
+auto_trust.CODE_ONLY_ITEMS = ["Request for Quotation Item", "Purchase Order Item", "Quotation Item", "Sales Order Item", "Sales Invoice Item"];
+(() => {
+	const item_formatter = frappe.form.link_formatters["Item"];
+	frappe.form.link_formatters["Item"] = function (value, doc, df) {
+		if (auto_trust.CODE_ONLY_ITEMS.includes(doc?.doctype)) return value;
+		return item_formatter ? item_formatter(value, doc, df) : value;
+	};
+})();
+
+// the purchase items' grid (Request for Quotation / Purchase Order), its values as short as they read: the handover's
+// day (its time is when the line was made, not planned), the cost center without the company's abbreviation, a
+// car's description without its plate, the rate in whole rupiahs (the full values in the row's form)
+auto_trust.purchase_grid_formatters = function (frm, child_doctype, rate_field) {
+	const docfield = (fieldname) => frappe.meta.get_docfield(child_doctype, fieldname, frm.doc.name);
+	const handover = docfield("handover_datetime");
+	if (handover) handover.formatter = (value) => (value ? frappe.datetime.str_to_user(String(value).slice(0, 10)) : "");
+	const cost_center = docfield("cost_center");
+	if (cost_center) cost_center.formatter = (value) => frappe.utils.escape_html(String(value || "").replace(/ - [^-]+$/, ""));
+	auto_trust.description_without_code(frm, child_doctype);
+	auto_trust.whole_rupiah_columns(frm, child_doctype, [rate_field]);
+};
+
+// an items grid's amounts in whole rupiahs, right-aligned (the full values in the row's form); without_symbol: the
+// number alone (its header says the currency)
+auto_trust.whole_rupiah_columns = function (frm, child_doctype, fieldnames, { without_symbol = false } = {}) {
+	for (const fieldname of fieldnames) {
+		const df = frappe.meta.get_docfield(child_doctype, fieldname, frm.doc.name);
+		if (df) df.formatter = (value, df, options, doc) =>
+			`<div style="text-align: right">${
+				without_symbol
+					? format_number(value || 0, null, 0)
+					: format_currency(value || 0, doc?.currency || frappe.defaults.get_default("currency"), 0)
+			}</div>`;
+	}
+};
+
+// the selling items' grid (Quotation / Sales Order / Sales Invoice) as the purchase one: the Item Code alone, its
+// description beside it without the plate; Rate, Disc. (% or Rp, sales_discount.js) and Amount as numbers, whole
+// rupiahs without "Rp" (Auto Trust sells in Rupiah only): one look across the row
+auto_trust.sales_grid_formatters = function (frm, child_doctype) {
+	auto_trust.description_without_code(frm, child_doctype);
+	auto_trust.whole_rupiah_columns(frm, child_doctype, ["price_list_rate", "amount"], { without_symbol: true });
+	const discount = frappe.meta.get_docfield(child_doctype, "discount_value", frm.doc.name);
+	if (discount && auto_trust.discount_formatter) discount.formatter = auto_trust.discount_formatter;
+};
+
+// an items grid's Description without the Item Code it starts with (a car's plate), the Item Code beside it
+auto_trust.description_without_code = function (frm, child_doctype) {
+	const description = frappe.meta.get_docfield(child_doctype, "description", frm.doc.name);
+	if (description) description.formatter = (value, df, options, doc) => {
+		const text = frappe.utils.html2text(value || "").trim();
+		const code = doc?.item_code || "";
+		return frappe.utils.escape_html(code && text.startsWith(`${code} `) ? text.slice(code.length + 1) : text);
+	};
+};
+
+// a list's Items column without the car's plate (its own column beside it), the whole text on hover
+auto_trust.item_description_formatter = function (value, df, doc) {
+	let text = value || "";
+	if (doc.license_plate && text.startsWith(doc.license_plate)) text = text.slice(doc.license_plate.length).trim();
+	return `<span title="${frappe.utils.escape_html(value || "")}">${frappe.utils.escape_html(text)}</span>`;
+};
+
+// Every form (user, 2026-10-28): no "(IDR)" after the labels of amounts in the company's currency (Auto Trust works in
+// Rupiah; ERPNext adds the code to every amount and table column). Another currency still gets its code ("(USD)").
+(() => {
+	const Form = frappe.ui.form.Form;
+	if (!Form || Form.prototype._at_no_company_currency_label) return;
+	Form.prototype._at_no_company_currency_label = true;
+	const set_currency_labels = Form.prototype.set_currency_labels;
+	Form.prototype.set_currency_labels = function (fields, currency, parentfield) {
+		const company_currency =
+			(this.doc?.company && erpnext?.get_currency?.(this.doc.company)) || frappe.defaults.get_default("currency");
+		if (currency && currency === company_currency) return;
+		return set_currency_labels.apply(this, arguments);
+	};
+})();
+
 auto_trust.PURCHASE_HEADER_FIELDS = [
 	"purchase_type", "purchase_vendor", "supplier", "vendor_address", "supplier_address", "vendor_reference",
 	"operating_unit", "schedule_date", "appraiser", "tnt", "unit_kinto", "planned_unit_handover",
 	"planned_ssk_handover", "stnk_owner", "seller_name", "seller_id_no", "seller_phone", "seller_address",
 ];
 
-// Purchase masters kept by Auto Trust (module Auto Trust) shown within Buying: its sidebar and breadcrumb, also
-// when opened straight from a link (Frappe keeps a sidebar only of the doctype's own app, so these fell
-// back to the Auto Trust one)
-auto_trust.BUYING_DOCTYPES = ["Purchase Type", "Purchase Team", "Purchase Commission Rate"];
+// Masters kept by Auto Trust (module Auto Trust) shown within the module they serve: its sidebar and breadcrumb, also
+// when opened straight from a link (Frappe keeps a sidebar only of the doctype's own app, so these fell back to the
+// Auto Trust one). {doctype: workspace sidebar}
+auto_trust.MASTER_SIDEBARS = {
+	"Purchase Type": "Buying",
+	"Purchase Team": "Buying",
+	"Purchase Commission Rate": "Buying",
+	"Sales Type": "Selling",
+	"Sales Channel": "Selling",
+};
+auto_trust.BUYING_DOCTYPES = Object.keys(auto_trust.MASTER_SIDEBARS).filter((d) => auto_trust.MASTER_SIDEBARS[d] === "Buying");
 (() => {
-	for (const doctype of auto_trust.BUYING_DOCTYPES) frappe.breadcrumbs.preferred[doctype] = "Buying";
+	for (const [doctype, sidebar] of Object.entries(auto_trust.MASTER_SIDEBARS)) frappe.breadcrumbs.preferred[doctype] = sidebar;
 	const Sidebar = frappe.ui.Sidebar;
 	if (!Sidebar || Sidebar.prototype._at_buying_masters) return;
 	Sidebar.prototype._at_buying_masters = true;
 	const resolve_sidebar = Sidebar.prototype.resolve_sidebar;
 	Sidebar.prototype.resolve_sidebar = function (entity, module) {
-		if (auto_trust.BUYING_DOCTYPES.includes(entity) && frappe.boot.workspace_sidebar_item?.buying) {
-			this.preferred_sidebars = ["Buying"];
-			return "Buying";
+		const sidebar = auto_trust.MASTER_SIDEBARS[entity];
+		if (sidebar && frappe.boot.workspace_sidebar_item?.[sidebar.toLowerCase()]) {
+			this.preferred_sidebars = [sidebar];
+			return sidebar;
 		}
 		return resolve_sidebar.call(this, entity, module);
 	};

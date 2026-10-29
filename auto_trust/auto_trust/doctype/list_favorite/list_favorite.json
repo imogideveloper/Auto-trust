@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-10-28 15:00:00.000000",
+ "modified": "2026-10-28 15:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "name": "List Favorite",
+ "doctype": "DocType",
+ "module": "Auto Trust",
+ "engine": "InnoDB",
+ "custom": 0,
+ "links": [],
+ "field_order": [
+  "label",
+  "reference_doctype",
+  "for_user",
+  "state"
+ ],
+ "fields": [
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference DocType",
+   "options": "DocType",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "for_user",
+   "fieldtype": "Link",
+   "label": "For User",
+   "options": "User",
+   "in_list_view": 1,
+   "description": "Empty: shared with every user"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Code",
+   "label": "State",
+   "options": "JSON",
+   "description": "The list's filters, group levels and sort"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "label",
+ "track_changes": 0
+}

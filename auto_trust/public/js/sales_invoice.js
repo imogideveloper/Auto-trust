@@ -3,11 +3,14 @@ const SALES_ORDER_TAX_FIELDS = ["tax_category", "taxes_and_charges", "shipping_r
 
 frappe.ui.form.on("Sales Invoice", {
 	setup(frm) {
+		auto_trust.sales_grid_formatters(frm, "Sales Invoice Item");
 		// items come from the Sales Order / Delivery Note (Get Items From), not typed in: no Add row /
 		// Add multiple (Download / Upload are hidden in auto_trust.bundle.css)
 		frm.set_df_property("items", "cannot_add_rows", 1);
 	},
 	refresh(frm) {
+		// More Info: one label column for all its sections (their inputs in line; auto_trust.bundle.css)
+		auto_trust.align_label_column(frm, { per_tab: true });
 		// read-only, so hidden while empty unless told otherwise
 		auto_trust.show_when_empty(frm, ["sales_order", ...auto_trust.selling.TAX_FIELDS]);
 		if (frm.doc.docstatus === 0) set_sales_order(frm);
@@ -79,7 +82,7 @@ function lock_taxes(frm) {
 
 frappe.ui.form.on("Sales Invoice", {
 	refresh(frm) {
-		// Total Paid (virtual, see the custom field): "(IDR)" in its label like the other totals
+		// Total Paid (virtual, see the custom field): a foreign currency's code in its label like the other totals
 		if (frm.fields_dict.total_paid) frm.set_currency_labels(["total_paid"], frm.doc.currency);
 	},
 });

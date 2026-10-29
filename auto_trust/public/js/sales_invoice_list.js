@@ -41,7 +41,7 @@
 			sum_field: "outstanding_amount",
 		},
 
-		add_fields: [...new Set([...(settings.add_fields || []), "grand_total", "rounded_total", "outstanding_amount"])],
+		add_fields: [...new Set([...(settings.add_fields || []), "grand_total", "rounded_total", "outstanding_amount", "license_plate"])],
 
 		// ERPNext shows an overdue invoice as plain "Overdue" even when part of it was paid
 		get_indicator(doc) {
@@ -55,6 +55,8 @@
 			...(settings.formatters || {}),
 			// the ID without its "ACC-" (the column room for the others; whole on hover, as a link)
 			name: (value, df, doc) => String(doc.name || value || "").replace(/^ACC-/, ""),
+			// the car's name without its plate (its own column)
+			item_description: auto_trust.item_description_formatter,
 			// what is left to pay, in red when the invoice was underpaid
 			outstanding_amount(value, df, doc) {
 				const html = format_currency(value, doc.currency);

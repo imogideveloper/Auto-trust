@@ -57,8 +57,15 @@
 	function fit_controls(controls) {
 		for (const control of controls) {
 			if (control.dataset.fieldtype === "Check" || !control.offsetParent) continue;
+			// (the financial statements' filters are a form of equal columns, report_financial.js: not widened, a
+			// width set earlier taken off)
+			if (control.closest(".at-fin-filters")) {
+				Object.assign(control.style, { flex: "", maxWidth: "", minWidth: "" });
+				continue;
+			}
 			const field = control.querySelector("select, input:not([type=checkbox])");
-			if (!field) continue;
+			// (a list of several (MultiSelectList): its only input is the search box of its closed dropdown, 0 wide)
+			if (!field || !field.offsetParent || !field.clientWidth) continue;
 			const style = getComputedStyle(field);
 			canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
 			const texts = [field.getAttribute("placeholder") || "", field.value || ""];

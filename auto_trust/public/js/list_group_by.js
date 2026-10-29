@@ -24,6 +24,7 @@
 	const ListView = frappe.views.ListView;
 	if (!ListView || ListView.prototype._auto_trust_group_by) return;
 	ListView.prototype._auto_trust_group_by = true;
+	frappe.provide("auto_trust");
 
 	const MAX_LEVELS = 4;
 	const RECORD_LIMIT = 500;
@@ -121,6 +122,12 @@
 			return listview.refresh();
 		});
 	}
+
+	// (for list_favorites.js: a favorite keeps and brings back the levels)
+	auto_trust.list_group_by = {
+		get_levels: (listview) => (get_config(listview) ? get_levels(listview, get_config(listview)) : []),
+		set_levels: (listview, levels) => (get_config(listview) ? set_levels(listview, levels || []) : Promise.resolve()),
+	};
 
 	// a level taken off, or added as the last one
 	function toggle_level(listview, config, level) {
@@ -373,6 +380,8 @@
 				doctype: listview.doctype,
 				field,
 				filters: listview.get_filters_for_args(),
+				// (a search in all columns: list_search.js)
+				or_filters: listview.get_args().or_filters || null,
 				parents: parent.map((value, i) => [levels[i], value]),
 				sum_field: config.sum_field || null,
 				sum_fields: columns.map((df) => df.fieldname),

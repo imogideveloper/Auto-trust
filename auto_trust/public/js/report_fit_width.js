@@ -7,12 +7,8 @@
 	if (!QueryReport || QueryReport.prototype._auto_trust_fit_width) return;
 	QueryReport.prototype._auto_trust_fit_width = true;
 
-	const REPORTS = [
-		"Profit and Loss Statement",
-		"Balance Sheet",
-		"Cash Flow",
-		"Profit and Loss per Cost Center",
-	];
+	// (the financial statements: report_financial.js, which shares the page's width out)
+	const REPORTS = [];
 	const ROW_INDEX_WIDTH = 60; // row number column, plus some room for the borders / scrollbar
 	const MAX_ACCOUNT_WIDTH = 500;
 	const MAX_AMOUNT_WIDTH = 320;

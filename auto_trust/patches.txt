@@ -10,3 +10,4 @@ auto_trust.patches.sales_invoice_car_fields
 auto_trust.patches.indonesia_provinces_and_cities
 auto_trust.patches.enable_geolocation_tracking
 auto_trust.patches.create_ho_branch
+auto_trust.patches.create_sales_channels

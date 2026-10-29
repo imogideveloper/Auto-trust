@@ -31,7 +31,7 @@ auto_trust.selling.MORE_INFO_FIELDS = [
 
 // More Info > Commission & Sales Team: likewise.
 auto_trust.selling.COMMISSION_FIELDS = [
-	"sales_partner", "commission_rate", "amount_eligible_for_commission", "total_commission", "sales_team",
+	"commission_heading", "sales_partner", "commission_rate", "amount_eligible_for_commission", "total_commission", "sales_team",
 ];
 
 // More Info > Other Settings: likewise.

@@ -54,3 +54,9 @@ def set_car_fields(doc, method=None):
 	codes = [row.item_code for row in doc.get("items") or []]
 	doc.license_plate = car_values(codes, "license_plate")
 	doc.item_description = car_values(codes, "item_name")
+
+
+def clear_channel(doc, method=None):
+	"""Channel only for a B2B order (shown only then, see the custom field): dropped when the Sales Type is another."""
+	if doc.get("sales_type") != "B2B" and doc.get("sales_channel"):
+		doc.sales_channel = None

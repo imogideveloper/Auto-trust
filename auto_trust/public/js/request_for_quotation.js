@@ -37,10 +37,7 @@ frappe.ui.form.on("Request for Quotation", {
 			return add_custom_button(label, click, group);
 		};
 		frm.set_query("purchase_type", () => ({ filters: { disabled: 0 } }));
-		// the handover's day in the Items grid (its time is when the line was made, not planned)
-		const handover = frappe.meta.get_docfield("Request for Quotation Item", "handover_datetime", frm.doc.name);
-		if (handover)
-			handover.formatter = (value) => (value ? frappe.datetime.str_to_user(String(value).slice(0, 10)) : "");
+		auto_trust.purchase_grid_formatters(frm, "Request for Quotation Item", "expected_rate");
 		frm.set_query("purchase_team", () => ({ filters: { disabled: 0 } }));
 		frm.set_query("deliver_to", () => ({ filters: { operation: "Receipts", disabled: 0 } }));
 		// the chosen vendor's addresses only

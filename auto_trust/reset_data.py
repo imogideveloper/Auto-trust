@@ -1,5 +1,5 @@
 """Reset Data: delete the transactions of chosen categories (sales, purchases, stock, accounting, expenses &
-tax, HR), never the masters, to start a simulation over. For a System Manager, from the red button on every
+tax, HR), never the masters, to start a simulation over. For the Administrator user, from the red button on every
 screen (public/js/reset_data.js); off when the site config has "disable_reset_data": 1.
 
 A backup (database and files) is made first and copied out of the site's backup folder (Frappe purges that
@@ -16,7 +16,6 @@ import frappe
 from frappe import _
 from frappe.utils import now_datetime
 
-ROLE = "System Manager"
 STATUS_KEY = "auto_trust_reset_data_status"
 
 # category -> its doctypes, in deletion order (filters narrow a doctype shared by categories); the categories
@@ -89,15 +88,20 @@ CATEGORIES = {
 }
 
 
+# (user, 2026-10-29) the Administrator user only, not every System Manager
+USER = "Administrator"
+
+
 def check_allowed():
 	if frappe.conf.get("disable_reset_data"):
 		frappe.throw(_("Reset Data is turned off on this site."))
-	frappe.only_for(ROLE)
+	if frappe.session.user != USER:
+		frappe.throw(_("Only the Administrator can reset data."), frappe.PermissionError)
 
 
 def enabled_for_user():
-	"""For the boot (the button shows): a System Manager, on a site where it is on."""
-	return not frappe.conf.get("disable_reset_data") and ROLE in frappe.get_roles()
+	"""For the boot (the button shows): the Administrator, on a site where it is on."""
+	return not frappe.conf.get("disable_reset_data") and frappe.session.user == USER
 
 
 def boot_session(bootinfo):

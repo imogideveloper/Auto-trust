@@ -1,11 +1,11 @@
-// Financial statements: the chart above the table is hidden until asked for, with a "Show Chart" / "Hide
-// Chart" button in the report's toolbar. The choice is remembered per report in this browser.
+// Query reports with a chart (the financial statements, Accounts Receivable / Payable...; user, 2026-10-29: as the
+// Balance Sheet, for every report): the chart above the table is hidden until asked for, with a "Show Chart" /
+// "Hide Chart" button in the report's toolbar. The choice is remembered per report in this browser.
 (() => {
 	const QueryReport = frappe.views.QueryReport;
 	if (!QueryReport || QueryReport.prototype._auto_trust_chart_toggle) return;
 	QueryReport.prototype._auto_trust_chart_toggle = true;
 
-	const REPORTS = ["Profit and Loss Statement", "Balance Sheet", "Cash Flow"];
 	const storage_key = (report) => `auto_trust:show_chart:${report}`;
 
 	const is_shown = (report) => {
@@ -25,7 +25,10 @@
 	};
 
 	function apply(report) {
-		if (!REPORTS.includes(report.report_name) || !report.chart_options) return;
+		if (!report.chart_options) {
+			report._at_chart_button?.remove();
+			return;
+		}
 		const shown = report._at_chart_shown ?? is_shown(report.report_name);
 		report.$chart.toggle(shown);
 

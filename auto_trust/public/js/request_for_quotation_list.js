@@ -4,14 +4,14 @@
 	const settings = (frappe.listview_settings["Request for Quotation"] ||= {});
 
 	Object.assign(settings, {
-		// ID, then the Vendor (title, kept after the ID by list_view_columns.js), the unit and what it costs;
-		// No. Polisi / Unit / Total are filled from the items on save (set_list_fields in
-		// request_for_quotation.py). Sized in auto_trust.bundle.css.
+		// ID, then the Order Date, the Vendor (title), its Purchase Type, the unit and what it costs; No. Polisi /
+		// Items / Total are filled from the items on save (set_list_fields in request_for_quotation.py). Sized in
+		// auto_trust.bundle.css.
 		subject_field: "name",
 		hide_name_filter: true,
-		after_subject: ["purchase_vendor", "license_plate", "item_description", "purchase_type", "operating_unit"],
-		column_order: ["transaction_date", "total_amount"],
-		add_fields: [...new Set([...(settings.add_fields || []), "po_created", "docstatus", "status", "license_plate", "approval_status"])],
+		after_subject: ["transaction_date", "purchase_vendor", "purchase_type", "license_plate", "item_description", "operating_unit"],
+		column_order: ["total_amount"],
+		add_fields: [...new Set([...(settings.add_fields || []), "po_created", "docstatus", "status", "license_plate", "approval_status", "vendor_name"])],
 
 		get_indicator(doc) {
 			if (doc.docstatus === 2) return [__("Cancelled"), "red", "docstatus,=,2"];
@@ -26,10 +26,16 @@
 		formatters: {
 			...(settings.formatters || {}),
 			// the car's name without its plate, which has its own column
-			item_description(value, df, doc) {
-				let text = value || "";
-				if (doc.license_plate && text.startsWith(doc.license_plate)) text = text.slice(doc.license_plate.length).trim();
-				return `<span title="${frappe.utils.escape_html(value || "")}">${frappe.utils.escape_html(text)}</span>`;
+			item_description: auto_trust.item_description_formatter,
+			// the Vendor by its name (its ID on hover)
+			purchase_vendor(value, df, doc) {
+				const name = doc.vendor_name || value || "";
+				return `<span title="${frappe.utils.escape_html(value || "")}">${frappe.utils.escape_html(name)}</span>`;
+			},
+			// the branch without the brand ("Toyota Trust Bintaro" -> "Bintaro"; the whole name on hover)
+			operating_unit(value) {
+				const short = String(value || "").replace(/^Toyota Trust /, "");
+				return `<span title="${frappe.utils.escape_html(value || "")}">${frappe.utils.escape_html(short)}</span>`;
 			},
 			// whole rupiahs, as the Item Price list
 			total_amount(value) {

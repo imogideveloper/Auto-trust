@@ -69,15 +69,17 @@ def _group_filters(meta, doctype, level, value):
 
 @frappe.whitelist()
 def get_groups(
-	doctype: str, field: str, filters=None, parents=None, sum_field: str | None = None, sum_fields=None
+	doctype: str, field: str, filters=None, parents=None, sum_field: str | None = None, sum_fields=None, or_filters=None
 ) -> list[dict]:
 	"""The distinct values of field (with their record count and the sums of sum_fields, each group's
 	`totals`, sum_field's also as its `total`) among the records matching the list's filters and the values
-	of the enclosing groups (parents: a list of [level, value] pairs, a null value meaning "not set"). A date
+	of the enclosing groups (parents: a list of [level, value] pairs, a null value meaning "not set"), and any of
+	or_filters (the list's search in all columns, list_search.js). A date
 	field by part ("<field>:year" / ":quarter" / ":month" / ":week" / ":day") groups by its year (2026),
 	quarter ("2026-Q4"), month ("2026-10"), ISO week ("2026-W42") or day; date groups come newest first."""
 	meta = frappe.get_meta(doctype)
 	filters = list(frappe.parse_json(filters) or [])
+	or_filters = frappe.parse_json(or_filters) or None
 	for parent_level, value in frappe.parse_json(parents) or []:
 		filters.extend(_group_filters(meta, doctype, parent_level, value))
 
@@ -87,13 +89,14 @@ def get_groups(
 		_check_field(meta, sum_name)
 
 	if part:
-		rows = _date_part_groups(doctype, fieldname, part, filters, sums)
+		rows = _date_part_groups(doctype, fieldname, part, filters, sums, or_filters)
 	else:
 		fields = [f"{fieldname} as value", {"COUNT": "*", "as": "count"}]
 		fields += [{"SUM": sum_name, "as": f"sum_{i}"} for i, sum_name in enumerate(sums)]
 		rows = frappe.get_list(
 			doctype,
 			filters=filters,
+			or_filters=or_filters,
 			fields=fields,
 			group_by=fieldname,
 			order_by=f"{fieldname} {'desc' if _is_date(meta, fieldname) else 'asc'}",
@@ -113,7 +116,7 @@ def get_groups(
 	return sorted(groups.values(), key=lambda group: group.value is None)
 
 
-def _date_part_groups(doctype, fieldname, part, filters, sums=()):
+def _date_part_groups(doctype, fieldname, part, filters, sums=(), or_filters=None):
 	"""Groups by a date's year / quarter / month / ISO week / day, among the records the user may read that
 	match the filters."""
 	table = DocType(doctype)
@@ -129,7 +132,7 @@ def _date_part_groups(doctype, fieldname, part, filters, sums=()):
 		expression = date_format(column, "%x-W%v")
 	else:
 		expression = CustomFunction("DATE", ["d"])(column)
-	records = frappe.qb.get_query(doctype, filters=filters, fields=["name"], ignore_permissions=False)
+	records = frappe.qb.get_query(doctype, filters=filters, or_filters=or_filters, fields=["name"], ignore_permissions=False)
 	query = (
 		frappe.qb.from_(table)
 		.select(expression.as_("value"), Count("*").as_("count"))

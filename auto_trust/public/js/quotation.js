@@ -7,7 +7,12 @@ frappe.ui.form.on("Quotation", {
 	set_label(frm) {
 		frm.fields_dict.customer_address.set_label(__("Invoice Address"));
 	},
+	setup(frm) {
+		auto_trust.sales_grid_formatters(frm, "Quotation Item");
+	},
 	refresh(frm) {
+		// Series and the customer's section on one label column (their inputs in line)
+		auto_trust.align_label_column(frm, { sections: ["series_status_section", "customer_section"] });
 		auto_trust.show_when_empty(frm, [
 			...ALWAYS_SHOWN_FIELDS,
 			...auto_trust.selling.MORE_INFO_FIELDS,

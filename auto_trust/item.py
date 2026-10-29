@@ -27,9 +27,67 @@ def car_name(doc):
 
 
 def set_car_item_code(doc, method=None):
-	"""A new car's Item Code (its document name) follows the same format as its Item Name."""
-	if doc.get("is_car") and doc.is_new():
+	"""A new car's Item Code (its document name): its plate when bought ("B 1845 PQR"), else its Chassis Number;
+	kept when the plate changes later (License Plate History). An item is one stay of the car in stock, bought
+	to sold: the same car bought back is a new item, its code then the plate it comes with, or the old one with
+	"-2", "-3"... when taken. Neither plate nor chassis: its name (plate, brand, model...) as before."""
+	if not (doc.get("is_car") and doc.is_new()):
+		return
+	base = " ".join((doc.get("license_plate") or "").upper().split()) or (doc.get("chassis_number") or "").strip().upper()
+	if not base:
 		doc.item_code = car_name(doc) or doc.item_code
+		return
+	code, n = base, 1
+	while frappe.db.exists("Item", code):
+		n += 1
+		code = f"{base}-{n}"
+	doc.item_code = code
+
+
+def other_units(doc):
+	"""The other items of the same car (Chassis Number): its earlier / later stays in stock."""
+	chassis = (doc.get("chassis_number") or "").strip()
+	if not (doc.get("is_car") and chassis):
+		return []
+	return frappe.get_all(
+		"Item", {"is_car": 1, "chassis_number": chassis, "name": ["!=", doc.name or ""]}, pluck="name", order_by="creation"
+	)
+
+
+def stock_of(item_code):
+	return frappe.db.sql("select coalesce(sum(actual_qty), 0) from tabBin where item_code = %s", item_code)[0][0]
+
+
+def validate_chassis_in_stock(doc, method=None):
+	"""One car in stock once: a new item (or one in stock) of a car another item still holds in stock is refused
+	(the same car twice, a mistyped Chassis Number)."""
+	if not doc.is_new() and stock_of(doc.name) <= 0:
+		return
+	held = [name for name in other_units(doc) if stock_of(name) > 0]
+	if held:
+		frappe.throw(
+			_("Chassis Number {0} is in stock already as {1}: one item per car while in stock.").format(
+				frappe.bold(doc.chassis_number), ", ".join(frappe.utils.get_link_to_form("Item", name) for name in held)
+			),
+			title=_("Car In Stock"),
+		)
+
+
+@frappe.whitelist()
+def get_unit_history(item_code: str) -> list:
+	"""The car's other stays in stock (same Chassis Number): each item with when it was bought and sold (its first
+	stock in, its last stock out), for the Item form's note."""
+	doc = frappe.get_doc("Item", item_code)
+	doc.check_permission("read")
+	history = []
+	for name in other_units(doc):
+		moves = frappe.db.sql(
+			"""select min(case when actual_qty > 0 then posting_date end), max(case when actual_qty < 0 then posting_date end)
+			from `tabStock Ledger Entry` where item_code = %s and is_cancelled = 0""",
+			name,
+		)[0]
+		history.append({"item_code": name, "bought": moves[0], "sold": moves[1], "in_stock": stock_of(name)})
+	return history
 
 
 def set_car_item_name(doc, method=None):
