@@ -4,7 +4,8 @@
 //   checkboxes (settings worded as sentences) left out of it
 // - every input on a tab as wide as the widest it needs (its value, "1131.0010 - Piutang Dagang - AT"), so they
 //   end at the same x too, instead of each sized by its own value (form_field_fit.js)
-// - below 1440px the tabs but Details in one column (auto_trust.bundle.css), so those values fit whole
+// - a tab whose widest value doesn't fit in half the width in one column (at-company-one-column), so the values
+//   show whole (a fixed 1440px breakpoint cut "5510.009 - Selisih Pembayaran Customer - AT" at 1550px)
 // In the bundle (not a doctype_js): the browser keeps a doctype's own scripts cached with its meta, and an older
 // copy left the form unaligned; the bundle is fetched anew with every build.
 (() => {
@@ -12,15 +13,24 @@
 		if (frm?.doctype !== "Company") return;
 		auto_trust.align_label_column(frm, { per_tab: true, skip_checks: true });
 		setTimeout(() => equal_inputs(frm), 0);
+		if (!frm._at_company_resize) {
+			frm._at_company_resize = frappe.utils.debounce(() => equal_inputs(frm), 150);
+			window.addEventListener("resize", frm._at_company_resize);
+		}
 	});
 
 	const INPUT_MIN = 200;
 	const INPUT_EXTRA = 44; // the input's padding and a link's open / clear buttons
+	const LABEL_GAP = 12; // between a label and its input
+	const COLUMN_GAP = 30; // between the two columns
 
 	function equal_inputs(frm) {
 		const wrapper = frm.layout?.wrapper?.get(0);
 		if (!wrapper) return;
 		const canvas = document.createElement("canvas").getContext("2d");
+		// the sections' width, from one shown (the panes not shown have none)
+		const body = [...wrapper.querySelectorAll(".section-body")].find((el) => el.offsetParent);
+		const width = body?.getBoundingClientRect().width || 0;
 		for (const pane of wrapper.querySelectorAll(".tab-pane")) {
 			let widest = INPUT_MIN;
 			for (const control of pane.querySelectorAll(".form-column > form > .frappe-control:not(.hide-control)")) {
@@ -34,6 +44,9 @@
 				widest = Math.max(widest, canvas.measureText(text).width + INPUT_EXTRA);
 			}
 			pane.style.setProperty("--at-company-input", `${Math.ceil(widest)}px`);
+			const label = parseFloat(getComputedStyle(pane).getPropertyValue("--at-label-width")) || 0;
+			const room = (width - COLUMN_GAP) / 2 - label - LABEL_GAP;
+			pane.classList.toggle("at-company-one-column", !!width && widest > room);
 		}
 	}
 })();

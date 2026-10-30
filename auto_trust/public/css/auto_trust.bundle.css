@@ -7151,10 +7151,9 @@ html[data-theme="light"] {
 	max-width: var(--at-company-input, none) !important;
 }
 
-/* below 1440px (a laptop): the tabs but Details in one column, so an account's whole name fits */
-@media (max-width: 1439.98px) {
-	[data-page-route="Company"] .tab-pane:not([id$="__details"]) .form-section .section-body > .form-column {
-		flex: 0 0 100%;
-		max-width: 100%;
-	}
+/* a tab whose widest value doesn't fit in half the width (company_form.js): its sections in one column, so an
+   account's whole name shows */
+[data-page-route="Company"] .tab-pane.at-company-one-column .form-section .section-body > .form-column {
+	flex: 0 0 100%;
+	max-width: 100%;
 }
