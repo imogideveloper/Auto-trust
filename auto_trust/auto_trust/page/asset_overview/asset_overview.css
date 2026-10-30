@@ -15,6 +15,8 @@
 	--ato-muted: var(--text-muted);
 	--ato-radius: 14px;
 	display: grid;
+	/* one column no wider than the page: a branch switch that scrolls stays inside it */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 16px;
 	/* the list views' side gutter: off the sidebar and the window's edge */
 	padding: 8px 15px 40px;
@@ -63,6 +65,10 @@
 	color: var(--ato-muted);
 }
 
+.ato-head > * {
+	min-width: 0;
+}
+
 .ato-segs {
 	display: inline-flex;
 	flex-wrap: wrap;
@@ -72,7 +78,7 @@
 }
 
 .ato-seg {
-	min-height: 32px;
+	min-height: 36px;
 	padding: 0 14px;
 	border: 0;
 	border-radius: 8px;
@@ -103,6 +109,15 @@
 	gap: 16px;
 }
 
+/* the number and its figures side by side, the bar under both */
+.ato-value-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 32px;
+}
+
 .ato-hero {
 	font-size: 44px;
 	font-weight: 700;
@@ -119,7 +134,7 @@
 .ato-bar {
 	display: flex;
 	height: 14px;
-	margin: 22px 0 14px;
+	margin: 22px 0 0;
 	overflow: hidden;
 	border-radius: 7px;
 	background: var(--ato-line);
@@ -135,9 +150,9 @@
 }
 
 .ato-legend {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 28px;
+	display: grid;
+	grid-template-columns: repeat(2, max-content);
+	gap: 10px 32px;
 	margin: 0;
 }
 
@@ -145,6 +160,7 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
+	white-space: nowrap;
 	color: var(--ato-muted);
 	font-size: 12px;
 	font-weight: 400;
@@ -192,9 +208,11 @@
 }
 
 .ato-act {
+	position: relative;
 	display: grid;
 	width: 100%;
 	gap: 2px;
+	padding-right: 32px !important;
 	padding: 10px 12px;
 	border: 0;
 	border-left: 3px solid var(--ato-alert);
@@ -227,6 +245,24 @@
 	font-size: 12px;
 }
 
+/* a row / an item that opens a document */
+.ato-chev {
+	color: var(--ato-muted);
+}
+
+.ato-act .ato-chev {
+	position: absolute;
+	top: 50%;
+	right: 10px;
+	transform: translateY(-50%);
+}
+
+.ato-go {
+	width: 28px;
+	padding-left: 0 !important;
+	padding-right: 4px !important;
+}
+
 /* depreciation per month */
 .ato-row {
 	display: flex;
@@ -254,7 +290,7 @@
 	grid-auto-flow: column;
 	grid-auto-columns: minmax(0, 1fr);
 	gap: 8px;
-	height: 180px;
+	height: 200px;
 	padding-top: 8px;
 }
 
@@ -263,6 +299,28 @@
 	grid-template-rows: 1fr auto;
 	align-items: end;
 	min-width: 0;
+}
+
+.ato-col-stack {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	height: 100%;
+	min-height: 0;
+}
+
+/* the value over each bar, shown (not only on hover) */
+.ato-col-value {
+	padding-bottom: 4px;
+	color: var(--ato-muted);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.ato-col.is-now .ato-col-value {
+	color: var(--text-color);
+	font-weight: 600;
 }
 
 .ato-col-bar {
@@ -413,6 +471,17 @@
 	color: var(--ato-alert);
 }
 
+/* a laptop: the purchase date left out of the asset table, so the rest fits whole */
+@media (max-width: 1440px) {
+	.ato-table .ato-col-date {
+		display: none;
+	}
+
+	.ato-table .ato-life {
+		width: 90px;
+	}
+}
+
 /* a laptop / tablet: one column; a phone: the months scroll */
 @media (max-width: 1100px) {
 	.ato-top,
@@ -426,8 +495,24 @@
 		font-size: 34px;
 	}
 
+	/* the branches on one line that scrolls, each a 44px target */
+	.ato-segs {
+		flex-wrap: nowrap;
+		max-width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.ato-seg {
+		min-height: 44px;
+	}
+
+	.ato-legend {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
 	.ato-cols {
 		overflow-x: auto;
-		grid-auto-columns: 40px;
+		grid-auto-columns: 48px;
 	}
 }

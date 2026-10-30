@@ -27,6 +27,17 @@ function rupiah_short(value) {
 	return `${sign}Rp ${num(v, 0)}`;
 }
 const rupiah = (value) => format_currency(value, "IDR", 0);
+// a table's amount: the whole number, its currency in the column's head (comparable down the column)
+const whole = (value) => Math.round(flt(value)).toLocaleString("id-ID");
+// months as years and months ("17 thn 2 bln")
+function life_left(months) {
+	const m = Math.max(Math.round(months), 0);
+	const years = Math.floor(m / 12);
+	const rest = m % 12;
+	if (!years) return __("{0} bln", [rest]);
+	return rest ? __("{0} thn {1} bln", [years, rest]) : __("{0} thn", [years]);
+}
+const CHEVRON = `<svg class="ato-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const esc = (text) => frappe.utils.escape_html(text == null ? "" : String(text));
 const day = (date) => (date ? frappe.datetime.str_to_user(String(date).slice(0, 10)) : "");
 const short_location = (name) => esc(name);
@@ -60,7 +71,7 @@ class AssetOverview {
 		this.$root.html(`
 			${this.head(d)}
 			<div class="ato-top">
-				${this.value(d.totals)}
+				${this.value(d.totals, d.months)}
 				${this.attention(d.attention)}
 			</div>
 			${this.months(d.months)}
@@ -85,22 +96,31 @@ class AssetOverview {
 		</div>`;
 	}
 
-	// the book value, and how much of the cost it is: one bar, the depreciated part hatched
-	value(t) {
+	// the book value, and how much of the cost it is: the number with its figures beside it, one bar under them,
+	// the depreciated part hatched; next month's depreciation (what the book value loses next)
+	value(t, months) {
 		const left = t.gross ? (t.book / t.gross) * 100 : 0;
+		const now = months.findIndex((m) => m.current);
+		const next = months.slice(now + 1).find((m) => m.booked + m.planned);
+		const next_amount = next ? next.booked + next.planned : 0;
 		return `<section class="ato-card ato-value">
-			<div class="ato-label">${__("Nilai buku")}</div>
-			<div class="ato-hero" title="${esc(rupiah(t.book))}">${rupiah_short(t.book)}</div>
-			<div class="ato-sub">${__("{0} aset aktif", [t.count])}${t.drafts ? ` · ${__("{0} draft", [t.drafts])}` : ""}</div>
+			<div class="ato-value-top">
+				<div>
+					<div class="ato-label">${__("Nilai buku")}</div>
+					<div class="ato-hero" title="${esc(rupiah(t.book))}">${rupiah_short(t.book)}</div>
+					<div class="ato-sub">${__("{0} aset aktif", [t.count])}${t.drafts ? ` · ${__("{0} draft", [t.drafts])}` : ""}</div>
+				</div>
+				<dl class="ato-legend">
+					<div><dt><i class="ato-key ato-key-left"></i>${__("Sisa nilai")}</dt><dd>${left.toFixed(1).replace(".", ",")}%</dd></div>
+					<div><dt><i class="ato-key ato-key-used"></i>${__("Sudah disusutkan")}</dt><dd title="${esc(rupiah(t.depreciated))}">${rupiah_short(t.depreciated)}</dd></div>
+					<div><dt>${__("Harga perolehan")}</dt><dd title="${esc(rupiah(t.gross))}">${rupiah_short(t.gross)}</dd></div>
+					<div><dt>${__("Susut bulan depan")}</dt><dd title="${esc(rupiah(next_amount))}">${rupiah_short(next_amount)}</dd></div>
+				</dl>
+			</div>
 			<div class="ato-bar" role="img" aria-label="${__("Nilai buku {0}% dari harga perolehan", [left.toFixed(0)])}">
 				<span class="ato-bar-left" style="width:${left}%"></span>
 				<span class="ato-bar-used" style="width:${100 - left}%"></span>
 			</div>
-			<dl class="ato-legend">
-				<div><dt><i class="ato-key ato-key-left"></i>${__("Sisa nilai")}</dt><dd title="${esc(rupiah(t.book))}">${left.toFixed(1).replace(".", ",")}%</dd></div>
-				<div><dt><i class="ato-key ato-key-used"></i>${__("Sudah disusutkan")}</dt><dd title="${esc(rupiah(t.depreciated))}">${rupiah_short(t.depreciated)}</dd></div>
-				<div><dt>${__("Harga perolehan")}</dt><dd title="${esc(rupiah(t.gross))}">${rupiah_short(t.gross)}</dd></div>
-			</dl>
 		</section>`;
 	}
 
@@ -120,6 +140,7 @@ class AssetOverview {
 							<span class="ato-act-kind ato-kind-${i.kind}">${label}</span>
 							<span class="ato-act-name">${esc(i.asset_name)}</span>
 							<span class="ato-act-meta">${esc(i.location || "")} · ${detail(i)}</span>
+							${CHEVRON}
 						</button></li>`;
 					})
 					.join("")
@@ -132,6 +153,9 @@ class AssetOverview {
 
 	// the last 12 months and the next 3: booked solid, to come outlined, this month marked
 	months(months) {
+		// from the first month with any depreciation (before it the assets were in the opening balance, not booked)
+		const first = months.findIndex((m) => m.booked + m.planned);
+		months = first > 0 ? months.slice(first) : months;
 		const max = Math.max(...months.map((m) => m.booked + m.planned), 1);
 		const year_total = months.reduce((s, m) => s + m.booked, 0);
 		const bars = months
@@ -141,7 +165,10 @@ class AssetOverview {
 				const height = (value / max) * 100;
 				const label = `${MONTHS[date.getMonth()]} ${String(date.getFullYear()).slice(2)}`;
 				return `<div class="ato-col ${m.current ? "is-now" : ""}" title="${esc(label)}: ${esc(rupiah(value))}${m.planned ? ` (${__("rencana")})` : ""}">
-					<div class="ato-col-bar ${m.planned && !m.booked ? "is-plan" : ""}" style="height:${height}%"></div>
+					<div class="ato-col-stack">
+						<div class="ato-col-value">${value ? rupiah_short(value).replace("Rp ", "") : ""}</div>
+						<div class="ato-col-bar ${m.planned && !m.booked ? "is-plan" : ""}" style="height:${height}%"></div>
+					</div>
 					<div class="ato-col-label">${label}</div>
 				</div>`;
 			})
@@ -162,7 +189,7 @@ class AssetOverview {
 			.map(
 				(g) => `<li>
 					<div class="ato-line">
-						<span class="ato-line-name">${esc(g.name)} <span class="ato-muted">· ${g.count}</span></span>
+						<span class="ato-line-name">${esc(g.name)} <span class="ato-muted">· ${__("{0} aset", [g.count])}</span></span>
 						<span class="ato-line-num" title="${esc(rupiah(g.book))}">${rupiah_short(g.book)}</span>
 					</div>
 					<div class="ato-thin"><span style="width:${(g.book / max) * 100}%"></span></div>
@@ -182,21 +209,22 @@ class AssetOverview {
 				return `<tr data-open="Asset::${esc(a.name)}" tabindex="0">
 					<td><div class="ato-cell-name">${esc(a.asset_name)}</div><div class="ato-muted">${esc(a.category || "")}</div></td>
 					<td>${esc(a.location || "")}</td>
-					<td class="ato-num">${day(a.purchase_date)}</td>
+					<td class="ato-num ato-col-date">${day(a.purchase_date)}</td>
 					<td><div class="ato-life" title="${a.life_used}/${a.life} ${__("bulan")}"><span style="width:${used * 100}%"></span></div>
-						<div class="ato-muted">${__("sisa {0} bln", [Math.max(a.life - a.life_used, 0)])}</div></td>
-					<td class="ato-num" title="${esc(rupiah(a.gross))}">${rupiah_short(a.gross)}</td>
-					<td class="ato-num ato-strong" title="${esc(rupiah(a.book))}">${rupiah_short(a.book)}</td>
+						<div class="ato-muted">${__("sisa {0}", [life_left(a.life - a.life_used)])}</div></td>
+					<td class="ato-num">${whole(a.gross)}</td>
+					<td class="ato-num ato-strong">${whole(a.book)}</td>
 					<td><span class="ato-pill ${a.status === "Out of Order" ? "is-alert" : ""}">${STATUS[a.status] || esc(a.status)}</span></td>
+					<td class="ato-go">${CHEVRON}</td>
 				</tr>`;
 			})
 			.join("");
 		return `<section class="ato-card ato-table-card">
 			<div class="ato-label">${__("Daftar aset")}</div>
 			<div class="ato-table-wrap"><table class="ato-table">
-				<thead><tr><th>${__("Aset")}</th><th>${__("Cabang")}</th><th class="ato-num">${__("Dibeli")}</th><th>${__("Umur terpakai")}</th>
-					<th class="ato-num">${__("Perolehan")}</th><th class="ato-num">${__("Nilai buku")}</th><th>${__("Status")}</th></tr></thead>
-				<tbody>${rows || `<tr><td colspan="7" class="ato-quiet">${__("Belum ada aset di cabang ini.")}</td></tr>`}</tbody>
+				<thead><tr><th>${__("Aset")}</th><th>${__("Cabang")}</th><th class="ato-num ato-col-date">${__("Dibeli")}</th><th>${__("Umur terpakai")}</th>
+					<th class="ato-num">${__("Perolehan (Rp)")}</th><th class="ato-num">${__("Nilai buku (Rp)")}</th><th>${__("Status")}</th><th></th></tr></thead>
+				<tbody>${rows || `<tr><td colspan="8" class="ato-quiet">${__("Belum ada aset di cabang ini.")}</td></tr>`}</tbody>
 			</table></div>
 		</section>`;
 	}
