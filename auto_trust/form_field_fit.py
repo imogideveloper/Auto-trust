@@ -14,11 +14,14 @@ def get_longest_names(doctypes: str | list) -> dict:
 	out = {}
 	for doctype in frappe.parse_json(doctypes) or []:
 		out[doctype] = None
-		if not frappe.db.exists("DocType", doctype) or frappe.get_meta(doctype).issingle:
+		if not frappe.db.exists("DocType", doctype):
+			continue
+		meta = frappe.get_meta(doctype)
+		# a single or a virtual doctype (RQ Job, a Repost Accounting Ledger's job) has no table to measure
+		if meta.issingle or meta.is_virtual:
 			continue
 		if not frappe.has_permission(doctype, "read"):
 			continue
-		meta = frappe.get_meta(doctype)
 		table = frappe.qb.DocType(doctype)
 		count = frappe.qb.from_(table).select(Count("*")).run()[0][0]
 		if count > SMALL_MASTER:
