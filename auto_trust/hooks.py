@@ -64,6 +64,7 @@ doctype_js = {
 	"Request for Quotation": "public/js/request_for_quotation.js",
 	"Payment Order": "public/js/payment_order.js",
 	"Payment Reconciliation": "public/js/payment_reconciliation.js",
+	"Process Payment Reconciliation": "public/js/process_payment_reconciliation.js",
 	"Unreconcile Payment": "public/js/unreconcile_payment.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Sales Order": "public/js/sales_order.js",
@@ -78,6 +79,7 @@ doctype_list_js = {
 	"Payment Entry": "public/js/payment_entry_list.js",
 	"Payment Order": "public/js/payment_order_list.js",
 	"Payment Request": "public/js/payment_request_list.js",
+	"Process Payment Reconciliation": "public/js/process_payment_reconciliation_list.js",
 	"Unreconcile Payment": "public/js/unreconcile_payment_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
@@ -449,6 +451,9 @@ doc_events = {
 			"auto_trust.payment_order.set_totals",
 		],
 		"before_submit": "auto_trust.payment_order.set_to_pay",
+	},
+	"Process Payment Reconciliation": {
+		"before_validate": "auto_trust.process_payment_reconciliation.set_party_name",
 	},
 	"Unreconcile Payment": {
 		"before_validate": "auto_trust.unreconcile_payment.set_summary",

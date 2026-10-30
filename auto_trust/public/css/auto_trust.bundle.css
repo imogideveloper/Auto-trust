@@ -4583,6 +4583,66 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Process Payment Reconciliation list (process_payment_reconciliation_list.js): every column at least as wide as its
+   content; the ID and the Status fixed. Order: ID, tag (hidden), Party Name, Party Account, Status. */
+@media (min-width: 768px) {
+	[data-page-route="List/Process Payment Reconciliation/List"] .list-row-container {
+		width: 100% !important;
+	}
+
+	[data-page-route="List/Process Payment Reconciliation/List"] .list-row-container > .list-row,
+	[data-page-route="List/Process Payment Reconciliation/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Process Payment Reconciliation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+
+	[data-page-route="List/Process Payment Reconciliation/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 140px !important;
+		min-width: 140px !important;
+		max-width: 140px !important;
+	}
+
+	[data-page-route="List/Process Payment Reconciliation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 175 1 175px !important;
+		min-width: 175px !important;
+		max-width: none !important;
+	}
+
+
+	[data-page-route="List/Process Payment Reconciliation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 240 1 240px !important;
+		min-width: 240px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Process Payment Reconciliation/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 0 0 130px !important;
+		min-width: 130px !important;
+		max-width: 130px !important;
+	}
+}
+
+/* Process Payment Reconciliation form: one label column for both columns, its inputs one width (an account's whole
+   name, "2111.001 - Hutang Dagang Dalam Negeri - AT") */
+@media (min-width: 768px) {
+	[data-page-route="Process Payment Reconciliation"] .form-column > form {
+		grid-template-columns: 120px minmax(0, 1fr) !important;
+	}
+}
+
+[data-page-route="Process Payment Reconciliation"] .form-column > form > .frappe-control:not([data-fieldtype="Long Text"]) .control-input-wrapper {
+	width: 350px !important;
+	max-width: 100% !important;
+}
+
+[data-page-route="Process Payment Reconciliation"] .form-column > form > .frappe-control .control-value {
+	white-space: nowrap;
+}
+
 /* Unreconcile Payment list (unreconcile_payment_list.js): every column at least as wide as its content, so nothing
    is cut; the room left shared out in proportion, the ID and the Status fixed. Order: ID, tag (hidden), Payment,
    Party, Invoices, Total Unlinked, Payment Date, Status. */
