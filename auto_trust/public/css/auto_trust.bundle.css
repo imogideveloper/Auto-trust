@@ -4583,6 +4583,114 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Purchase Receipt list (purchase_receipt_list.js): every column at least as wide as its content, so nothing is
+   cut; the room left shared out in proportion, the ID, the qty, the billed share and the Status fixed. Order: ID,
+   tag (hidden), Supplier Name, Purchase Order, Warehouse, Qty, Grand Total, Billed, Date, Status. */
+@media (min-width: 768px) {
+	[data-page-route="List/Purchase Receipt/List"] .list-row-container {
+		width: 100% !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] .list-row-container > .list-row,
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 172px !important;
+		min-width: 172px !important;
+		max-width: 172px !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 175 1 175px !important;
+		min-width: 175px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 120 1 120px !important;
+		min-width: 120px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 120 1 120px !important;
+		min-width: 120px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+		flex: 0 0 50px !important;
+		min-width: 50px !important;
+		max-width: 50px !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+		flex: 142 1 142px !important;
+		min-width: 142px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+		flex: 0 0 64px !important;
+		min-width: 64px !important;
+		max-width: 64px !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
+		flex: 95 1 95px !important;
+		min-width: 95px !important;
+		max-width: none !important;
+		/* apart from the numbers (right-aligned, up to their column's end) */
+		padding-left: 16px !important;
+	}
+
+	[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(10) {
+		flex: 0 0 126px !important;
+		min-width: 126px !important;
+		max-width: 126px !important;
+		/* apart from the numbers (right-aligned, up to their column's end) */
+		padding-left: 16px !important;
+	}
+
+	/* less room: left out in turn the Date, the Qty, the Billed share (the Status tells it), the Purchase Order (on
+	   the form) */
+
+	/* the Date */
+	@media (max-width: 1600px) {
+		[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
+			display: none !important;
+		}
+	}
+
+	/* the Qty */
+	@media (max-width: 1500px) {
+		[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+			display: none !important;
+		}
+	}
+
+	/* the Billed share */
+	@media (max-width: 1440px) {
+		[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+			display: none !important;
+		}
+	}
+
+	/* the Purchase Order */
+	@media (max-width: 1340px) {
+		[data-page-route="List/Purchase Receipt/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+			display: none !important;
+		}
+	}
+}
+
 /* Repost Accounting Ledger list (repost_accounting_ledger_list.js): every column at least as wide as its content;
    the ID, the count and the Status fixed. Order: ID, tag (hidden), Vouchers, Count, Date, Status. */
 @media (min-width: 768px) {

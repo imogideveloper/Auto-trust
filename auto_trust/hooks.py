@@ -85,6 +85,7 @@ doctype_list_js = {
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
 	"Purchase Order": "public/js/purchase_order_list.js",
+	"Purchase Receipt": "public/js/purchase_receipt_list.js",
 	"Quotation": "public/js/quotation_list.js",
 	"Request for Quotation": "public/js/request_for_quotation_list.js",
 	"Sales Invoice": "public/js/sales_invoice_list.js",
@@ -452,6 +453,9 @@ doc_events = {
 			"auto_trust.payment_order.set_totals",
 		],
 		"before_submit": "auto_trust.payment_order.set_to_pay",
+	},
+	"Purchase Receipt": {
+		"before_validate": "auto_trust.purchase_receipt.set_summary",
 	},
 	"Repost Accounting Ledger": {
 		"before_validate": "auto_trust.repost_accounting_ledger.set_summary",
