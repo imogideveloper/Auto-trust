@@ -79,6 +79,7 @@ doctype_list_js = {
 	"Payment Entry": "public/js/payment_entry_list.js",
 	"Payment Order": "public/js/payment_order_list.js",
 	"Payment Request": "public/js/payment_request_list.js",
+	"Repost Accounting Ledger": "public/js/repost_accounting_ledger_list.js",
 	"Process Payment Reconciliation": "public/js/process_payment_reconciliation_list.js",
 	"Unreconcile Payment": "public/js/unreconcile_payment_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
@@ -451,6 +452,9 @@ doc_events = {
 			"auto_trust.payment_order.set_totals",
 		],
 		"before_submit": "auto_trust.payment_order.set_to_pay",
+	},
+	"Repost Accounting Ledger": {
+		"before_validate": "auto_trust.repost_accounting_ledger.set_summary",
 	},
 	"Process Payment Reconciliation": {
 		"before_validate": "auto_trust.process_payment_reconciliation.set_party_name",
