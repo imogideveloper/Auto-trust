@@ -69,33 +69,32 @@
 	min-width: 0;
 }
 
-.ato-segs {
-	display: inline-flex;
-	flex-wrap: wrap;
-	padding: 3px;
-	border-radius: 10px;
-	background: var(--control-bg);
+.ato-branch {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-weight: 400;
 }
 
-.ato-seg {
-	min-height: 36px;
-	padding: 0 14px;
-	border: 0;
-	border-radius: 8px;
-	background: transparent;
+.ato-branch span {
 	color: var(--ato-muted);
-	font-size: 13px;
 	white-space: nowrap;
 }
 
-.ato-seg.is-on {
-	background: var(--ato-card);
-	color: var(--text-color);
-	font-weight: 600;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+.ato-branch select {
+	width: 220px;
+	max-width: 100%;
+	min-height: 36px;
+	padding-right: 32px;
+	/* a dropdown that looks like one: its arrow */
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23737a85' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	cursor: pointer;
 }
 
-.ato-seg:focus-visible,
 .ato-act:focus-visible,
 .ato-table tr:focus-visible {
 	outline: 2px solid var(--ato-left);
@@ -628,15 +627,19 @@
 		font-size: 34px;
 	}
 
-	/* the branches on one line that scrolls, each a 44px target */
-	.ato-segs {
-		flex-wrap: nowrap;
-		max-width: 100%;
-		overflow-x: auto;
-		scrollbar-width: none;
+	/* the chart's scope on one line: what it counts, not where it is booked */
+	.ato-scope-pl {
+		display: none;
 	}
 
-	.ato-seg {
+	/* the branch dropdown the page's width, a 44px target */
+	.ato-branch {
+		width: 100%;
+	}
+
+	.ato-branch select {
+		flex: 1;
+		width: auto;
 		min-height: 44px;
 	}
 

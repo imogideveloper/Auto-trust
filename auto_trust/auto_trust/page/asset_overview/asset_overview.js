@@ -40,15 +40,14 @@ function life_left(months) {
 const CHEVRON = `<svg class="ato-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const esc = (text) => frappe.utils.escape_html(text == null ? "" : String(text));
 const day = (date) => (date ? frappe.datetime.str_to_user(String(date).slice(0, 10)) : "");
-const short_location = (name) => esc(name);
 
 class AssetOverview {
 	constructor(page) {
 		this.page = page;
 		this.location = null;
 		this.$root = $('<div class="ato"></div>').appendTo(page.main);
-		this.$root.on("click", "[data-location]", (e) => {
-			this.location = $(e.currentTarget).attr("data-location") || null;
+		this.$root.on("change", ".ato-branch select", (e) => {
+			this.location = e.currentTarget.value || null;
 			this.load();
 		});
 		this.schedules = {};
@@ -96,16 +95,17 @@ class AssetOverview {
 		`);
 	}
 
+	// as of when; the branch (a dropdown: the branches grow, 16 and more)
 	head(d) {
 		const options = [null, ...d.locations]
-			.map(
-				(loc) => `<button class="ato-seg ${loc === this.location ? "is-on" : ""}" data-location="${esc(loc || "")}">
-					${loc ? short_location(loc) : __("Semua cabang")}</button>`
-			)
+			.map((loc) => `<option value="${esc(loc || "")}" ${loc === this.location ? "selected" : ""}>${loc ? esc(loc) : __("Semua cabang")}</option>`)
 			.join("");
 		return `<div class="ato-head">
 			<div class="ato-asof">${__("Per")} ${day(d.as_of)} · ${esc(d.company)}</div>
-			<div class="ato-segs" role="group" aria-label="${__("Cabang")}">${options}</div>
+			<label class="ato-branch">
+				<span>${__("Cabang")}</span>
+				<select class="form-control">${options}</select>
+			</label>
 		</div>`;
 	}
 
@@ -193,7 +193,7 @@ class AssetOverview {
 			<div class="ato-row">
 				<div>
 					<div class="ato-label">${__("Beban penyusutan per bulan")}</div>
-					<div class="ato-scope">${scope} · ${__("masuk Laba Rugi sebagai satu beban")}</div>
+					<div class="ato-scope">${scope}<span class="ato-scope-pl"> · ${__("masuk Laba Rugi sebagai satu beban")}</span></div>
 				</div>
 				<div class="ato-note"><i class="ato-key ato-key-left"></i>${__("dibukukan")} <i class="ato-key ato-key-plan"></i>${__("rencana")}
 					· ${__("12 bulan")} <b title="${esc(rupiah(year_total))}">${rupiah_short(year_total)}</b></div>
