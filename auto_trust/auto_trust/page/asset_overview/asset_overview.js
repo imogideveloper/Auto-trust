@@ -51,18 +51,36 @@ class AssetOverview {
 			this.location = $(e.currentTarget).attr("data-location") || null;
 			this.load();
 		});
-		const open = (e) => {
+		this.schedules = {};
+		this.$root.on("click", "[data-open]", (e) => {
+			e.stopPropagation();
 			const [doctype, name] = $(e.currentTarget).attr("data-open").split("::");
 			frappe.set_route("Form", doctype, name);
-		};
-		this.$root.on("click", "[data-open]", open);
-		// a table row by the keyboard too
-		this.$root.on("keydown", "tr[data-open]", (e) => e.key === "Enter" && open(e));
+		});
+		// a month of the chart: its assets under it
+		this.$root.on("click", "[data-month]", (e) => {
+			this.month = $(e.currentTarget).attr("data-month");
+			this.render();
+		});
+		// an asset's row: its depreciation under it (again: closed)
+		const toggle = (e) => this.toggle_asset($(e.currentTarget).attr("data-asset"));
+		this.$root.on("click", "tr[data-asset]", toggle);
+		this.$root.on("keydown", "tr[data-asset]", (e) => e.key === "Enter" && toggle(e));
+	}
+
+	async toggle_asset(asset) {
+		this.open_asset = this.open_asset === asset ? null : asset;
+		if (this.open_asset && !this.schedules[asset]) {
+			this.render();
+			this.schedules[asset] = await frappe.xcall("auto_trust.asset_overview.get_schedule", { asset });
+		}
+		this.render();
 	}
 
 	async load() {
 		if (!this.data) this.$root.html(`<div class="ato-empty">${__("Memuat…")}</div>`);
 		this.data = await frappe.xcall("auto_trust.asset_overview.get_overview", { location: this.location });
+		this.schedules = {};
 		this.render();
 	}
 
@@ -74,7 +92,7 @@ class AssetOverview {
 				${this.value(d.totals, d.months)}
 				${this.attention(d.attention)}
 			</div>
-			${this.months(d.months)}
+			${this.months(d.months, d.totals)}
 			<div class="ato-split">
 				${this.breakdown(__("Per kategori"), d.by_category, d.totals.book)}
 				${this.breakdown(__("Per cabang"), d.by_location, d.totals.book)}
@@ -151,36 +169,82 @@ class AssetOverview {
 		</section>`;
 	}
 
-	// the last 12 months and the next 3: booked solid, to come outlined, this month marked
-	months(months) {
+	// what the depreciation costs a month (one P&L line: every asset's together), the last 12 months and the next 3:
+	// booked solid, to come outlined; a month chosen (this one at first): each asset's part of it under the bars
+	months(months, totals) {
 		// from the first month with any depreciation (before it the assets were in the opening balance, not booked)
 		const first = months.findIndex((m) => m.booked + m.planned);
 		months = first > 0 ? months.slice(first) : months;
+		const key = (m) => String(m.month);
+		if (!months.some((m) => key(m) === this.month)) this.month = key(months.find((m) => m.current) || months[months.length - 1]);
 		const max = Math.max(...months.map((m) => m.booked + m.planned), 1);
 		const year_total = months.reduce((s, m) => s + m.booked, 0);
+		const label_of = (m) => {
+			const date = frappe.datetime.str_to_obj(key(m));
+			return [MONTHS[date.getMonth()], date.getFullYear()];
+		};
 		const bars = months
 			.map((m) => {
-				const date = frappe.datetime.str_to_obj(String(m.month));
+				const [mon, year] = label_of(m);
 				const value = m.booked + m.planned;
-				const height = (value / max) * 100;
-				const label = `${MONTHS[date.getMonth()]} ${String(date.getFullYear()).slice(2)}`;
-				return `<div class="ato-col ${m.current ? "is-now" : ""}" title="${esc(label)}: ${esc(rupiah(value))}${m.planned ? ` (${__("rencana")})` : ""}">
-					<div class="ato-col-stack">
-						<div class="ato-col-value">${value ? rupiah_short(value).replace("Rp ", "") : ""}</div>
-						<div class="ato-col-bar ${m.planned && !m.booked ? "is-plan" : ""}" style="height:${height}%"></div>
-					</div>
-					<div class="ato-col-label">${label}</div>
-				</div>`;
+				const label = `${mon} ${String(year).slice(2)}`;
+				return `<button class="ato-col ${m.current ? "is-now" : ""} ${key(m) === this.month ? "is-sel" : ""}" data-month="${key(m)}"
+					aria-pressed="${key(m) === this.month}" aria-label="${esc(label)}: ${esc(rupiah(value))}">
+					<span class="ato-col-stack">
+						<span class="ato-col-value">${value ? rupiah_short(value).replace("Rp ", "") : ""}</span>
+						<span class="ato-col-bar ${m.planned && !m.booked ? "is-plan" : ""}" style="height:${(value / max) * 100}%"></span>
+					</span>
+					<span class="ato-col-label">${label}</span>
+				</button>`;
 			})
 			.join("");
+		const scope = this.location
+			? __("Total {0} aset di {1}", [totals.count, esc(this.location)])
+			: __("Total {0} aset di semua cabang", [totals.count]);
 		return `<section class="ato-card ato-months">
 			<div class="ato-row">
-				<div class="ato-label">${__("Penyusutan per bulan")}</div>
+				<div>
+					<div class="ato-label">${__("Beban penyusutan per bulan")}</div>
+					<div class="ato-scope">${scope} · ${__("masuk Laba Rugi sebagai satu beban")}</div>
+				</div>
 				<div class="ato-note"><i class="ato-key ato-key-left"></i>${__("dibukukan")} <i class="ato-key ato-key-plan"></i>${__("rencana")}
 					· ${__("12 bulan")} <b title="${esc(rupiah(year_total))}">${rupiah_short(year_total)}</b></div>
 			</div>
 			<div class="ato-cols">${bars}</div>
+			${this.month_detail(months.find((m) => key(m) === this.month), label_of)}
 		</section>`;
+	}
+
+	// the chosen month: each asset's depreciation, the largest first; one started or ending that month told
+	month_detail(m, label_of) {
+		if (!m) return "";
+		const [mon, year] = label_of(m);
+		const total = m.booked + m.planned;
+		const rows = m.items
+			.map((i) => {
+				const tags = [
+					i.first ? `<span class="ato-tag">${__("mulai bulan ini")}</span>` : "",
+					i.last ? `<span class="ato-tag">${__("bulan terakhir")}</span>` : "",
+				].join("");
+				const state = i.journal_entry
+					? `<button class="ato-link" data-open="Journal Entry::${esc(i.journal_entry)}">${esc(i.journal_entry.replace(/^ACC-/, ""))}</button>`
+					: `<span class="ato-muted">${__("rencana")}</span>`;
+				return `<li>
+					<div class="ato-md-name"><button class="ato-link ato-strong" data-open="Asset::${esc(i.asset)}">${esc(i.asset_name)}</button>${tags}
+						<div class="ato-muted">${esc(i.category || "")} · ${esc(i.location || "")}</div></div>
+					<div class="ato-md-share"><span style="width:${total ? (i.amount / total) * 100 : 0}%"></span></div>
+					<div class="ato-md-num">${whole(i.amount)}</div>
+					<div class="ato-md-state">${state}</div>
+				</li>`;
+			})
+			.join("");
+		return `<div class="ato-md">
+			<div class="ato-md-head">
+				<b>${mon} ${year}</b>
+				<span>${__("Rp {0} dari {1} aset", [whole(total), m.items.length])} · ${m.planned && !m.booked ? __("rencana") : __("dibukukan")}</span>
+			</div>
+			<ul class="ato-md-list">${rows || `<li class="ato-quiet">${__("Tidak ada penyusutan bulan ini.")}</li>`}</ul>
+		</div>`;
 	}
 
 	breakdown(title, groups, total) {
@@ -200,32 +264,72 @@ class AssetOverview {
 		return `<section class="ato-card"><div class="ato-label">${title}</div><ul class="ato-list">${rows}</ul></section>`;
 	}
 
-	// the assets: the share of their life used, what they are worth now
+	// the assets: the share of their life used, their own depreciation a month, what they are worth now; a row
+	// opens its depreciation under it
 	table(assets) {
 		const STATUS = { "Out of Order": __("Rusak"), "Partially Depreciated": __("Aktif"), "Fully Depreciated": __("Habis"), Submitted: __("Aktif") };
 		const rows = assets
 			.map((a) => {
 				const used = a.life ? Math.min(a.life_used / a.life, 1) : 0;
-				return `<tr data-open="Asset::${esc(a.name)}" tabindex="0">
+				const open = this.open_asset === a.name;
+				return `<tr data-asset="${esc(a.name)}" tabindex="0" aria-expanded="${open}" class="${open ? "is-open" : ""}">
 					<td><div class="ato-cell-name">${esc(a.asset_name)}</div><div class="ato-muted">${esc(a.category || "")}</div></td>
 					<td>${esc(a.location || "")}</td>
 					<td class="ato-num ato-col-date">${day(a.purchase_date)}</td>
 					<td><div class="ato-life" title="${a.life_used}/${a.life} ${__("bulan")}"><span style="width:${used * 100}%"></span></div>
 						<div class="ato-muted">${__("sisa {0}", [life_left(a.life - a.life_used)])}</div></td>
-					<td class="ato-num">${whole(a.gross)}</td>
+					<td class="ato-num">${whole(a.monthly)}</td>
+					<td class="ato-num ato-col-gross">${whole(a.gross)}</td>
 					<td class="ato-num ato-strong">${whole(a.book)}</td>
 					<td><span class="ato-pill ${a.status === "Out of Order" ? "is-alert" : ""}">${STATUS[a.status] || esc(a.status)}</span></td>
 					<td class="ato-go">${CHEVRON}</td>
-				</tr>`;
+				</tr>${open ? `<tr class="ato-detail"><td colspan="9">${this.schedule(this.schedules[a.name])}</td></tr>` : ""}`;
 			})
 			.join("");
 		return `<section class="ato-card ato-table-card">
 			<div class="ato-label">${__("Daftar aset")}</div>
 			<div class="ato-table-wrap"><table class="ato-table">
 				<thead><tr><th>${__("Aset")}</th><th>${__("Cabang")}</th><th class="ato-num ato-col-date">${__("Dibeli")}</th><th>${__("Umur terpakai")}</th>
-					<th class="ato-num">${__("Perolehan (Rp)")}</th><th class="ato-num">${__("Nilai buku (Rp)")}</th><th>${__("Status")}</th><th></th></tr></thead>
-				<tbody>${rows || `<tr><td colspan="8" class="ato-quiet">${__("Belum ada aset di cabang ini.")}</td></tr>`}</tbody>
+					<th class="ato-num">${__("Susut/bln (Rp)")}</th><th class="ato-num ato-col-gross">${__("Perolehan (Rp)")}</th><th class="ato-num">${__("Nilai buku (Rp)")}</th>
+					<th>${__("Status")}</th><th></th></tr></thead>
+				<tbody>${rows || `<tr><td colspan="9" class="ato-quiet">${__("Belum ada aset di cabang ini.")}</td></tr>`}</tbody>
 			</table></div>
 		</section>`;
+	}
+
+	// one asset's depreciation: before the books, booked since, to come (one bar of its cost), the last months
+	// booked and the next ones
+	schedule(s) {
+		if (!s) return `<div class="ato-sd ato-muted">${__("Memuat jadwal…")}</div>`;
+		const pct = (v) => (s.gross ? (v / s.gross) * 100 : 0);
+		const parts = [
+			["ato-sd-open", __("Sebelum pembukuan"), s.opening],
+			["ato-sd-booked", __("Sudah dibukukan"), s.booked],
+			["ato-sd-rest", __("Sisa (nilai buku)"), s.rest],
+		];
+		const bar = parts.map(([cls, , p]) => `<span class="${cls}" style="width:${pct(p.amount)}%"></span>`).join("");
+		const legend = parts
+			.filter(([, , p]) => p.months || p.amount)
+			.map(([cls, label, p]) => `<div><dt><i class="ato-key ${cls}"></i>${label}</dt>
+				<dd>${whole(p.amount)} <span class="ato-muted">· ${life_left(p.months)}</span></dd></div>`)
+			.join("");
+		const line = (r) => `<li><span>${day(r.date)}</span><span class="ato-num">${whole(r.amount)}</span>
+			${r.journal_entry ? `<button class="ato-link" data-open="Journal Entry::${esc(r.journal_entry)}">${esc(r.journal_entry.replace(/^ACC-/, ""))}</button>` : `<span class="ato-muted">${__("rencana")}</span>`}</li>`;
+		return `<div class="ato-sd">
+			<div class="ato-sd-bar" role="img" aria-label="${__("Penyusutan {0}", [esc(s.asset_name)])}">${bar}</div>
+			<dl class="ato-legend ato-sd-legend">${legend}</dl>
+			<div class="ato-sd-cols">
+				<div><div class="ato-sd-title">${__("Terakhir dibukukan")}</div><ul class="ato-sd-list">${s.recent.map(line).join("") || `<li class="ato-muted">—</li>`}</ul></div>
+				<div><div class="ato-sd-title">${__("Berikutnya")}</div><ul class="ato-sd-list">${s.next.map(line).join("") || `<li class="ato-muted">—</li>`}</ul></div>
+				<div class="ato-sd-meta">
+					<div>${__("Harga perolehan")} <b>${whole(s.gross)}</b></div>
+					<div>${__("Jadwal {0} – {1}", [day(s.start), day(s.end)])}</div>
+					<div class="ato-sd-actions">
+						<button class="btn btn-xs btn-default" data-open="Asset::${esc(s.asset)}">${__("Buka aset")}</button>
+						${s.schedule ? `<button class="btn btn-xs btn-default" data-open="Asset Depreciation Schedule::${esc(s.schedule)}">${__("Jadwal lengkap")}</button>` : ""}
+					</div>
+				</div>
+			</div>
+		</div>`;
 	}
 }

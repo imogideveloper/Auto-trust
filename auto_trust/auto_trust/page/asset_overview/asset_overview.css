@@ -471,14 +471,251 @@
 	color: var(--ato-alert);
 }
 
-/* a laptop: the purchase date left out of the asset table, so the rest fits whole */
+/* the months as buttons: one chosen, its assets under the bars */
+button.ato-col {
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+button.ato-col:hover .ato-col-bar:not(.is-plan) {
+	filter: brightness(1.12);
+}
+
+button.ato-col:focus-visible {
+	outline: 2px solid var(--ato-left);
+	outline-offset: 2px;
+}
+
+.ato-col.is-sel .ato-col-label {
+	color: var(--text-color);
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+.ato-col.is-sel .ato-col-value {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+.ato-scope {
+	margin-top: -8px;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-md {
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid var(--ato-line);
+}
+
+.ato-md-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	align-items: baseline;
+	margin-bottom: 10px;
+}
+
+.ato-md-head span {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-md-list {
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ato-md-list > li {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(80px, 1fr) 120px 130px;
+	gap: 16px;
+	align-items: center;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--ato-line);
+}
+
+.ato-md-list > li:last-child {
+	border-bottom: 0;
+}
+
+.ato-md-share {
+	height: 6px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--ato-line);
+}
+
+.ato-md-share span {
+	display: block;
+	height: 100%;
+	background: var(--ato-left);
+}
+
+.ato-md-num {
+	font-weight: 600;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.ato-md-state {
+	white-space: nowrap;
+}
+
+.ato-tag {
+	margin-left: 8px;
+	padding: 1px 7px;
+	border-radius: 9px;
+	background: color-mix(in srgb, var(--ato-used) 30%, var(--ato-card));
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.ato-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	text-decoration: underline;
+	text-decoration-color: var(--ato-line);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.ato-link:hover {
+	color: var(--ato-left);
+	text-decoration-color: currentColor;
+}
+
+/* an asset's row opened: its depreciation under it */
+.ato-table tr.is-open {
+	background: color-mix(in srgb, var(--ato-left) 6%, var(--ato-card));
+}
+
+.ato-table tr.is-open .ato-chev {
+	transform: rotate(90deg);
+}
+
+.ato-chev {
+	transition: transform 0.15s ease;
+}
+
+.ato-table tr.ato-detail {
+	cursor: default;
+}
+
+.ato-table tr.ato-detail:hover {
+	background: transparent;
+}
+
+.ato-table tr.ato-detail > td {
+	padding: 4px 10px 20px;
+	white-space: normal;
+}
+
+.ato-sd {
+	padding: 16px;
+	border-radius: 10px;
+	background: var(--subtle-fg);
+}
+
+.ato-sd-bar {
+	display: flex;
+	height: 12px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: var(--ato-line);
+}
+
+.ato-sd-open {
+	background: color-mix(in srgb, var(--ato-used) 70%, #6b5a40);
+}
+
+.ato-sd-booked {
+	background: repeating-linear-gradient(135deg, var(--ato-used) 0 4px, color-mix(in srgb, var(--ato-used) 55%, var(--ato-card)) 4px 8px);
+}
+
+.ato-sd-rest {
+	background: var(--ato-left);
+}
+
+.ato-sd-legend {
+	grid-template-columns: repeat(3, max-content);
+	margin: 12px 0 14px;
+}
+
+.ato-sd-legend dd {
+	font-size: 14px;
+}
+
+.ato-sd-cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+	gap: 20px;
+}
+
+.ato-sd-title {
+	margin-bottom: 6px;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-sd-list {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+}
+
+.ato-sd-list li {
+	display: grid;
+	grid-template-columns: 90px 110px auto;
+	gap: 10px;
+	white-space: nowrap;
+}
+
+.ato-sd-meta {
+	display: grid;
+	gap: 8px;
+	align-content: start;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-sd-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* a laptop: the purchase date and the cost left out of the asset table (the cost in an opened row's bar), so
+   the rest fits whole */
 @media (max-width: 1440px) {
-	.ato-table .ato-col-date {
+	.ato-table :is(.ato-col-date, .ato-col-gross) {
 		display: none;
 	}
 
 	.ato-table .ato-life {
 		width: 90px;
+	}
+
+	.ato-sd-cols {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	}
 }
 
@@ -514,5 +751,23 @@
 	.ato-cols {
 		overflow-x: auto;
 		grid-auto-columns: 48px;
+	}
+
+	.ato-md-list > li {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.ato-md-share {
+		display: none;
+	}
+
+	.ato-md-state {
+		grid-column: 1 / -1;
+		font-size: 12px;
+	}
+
+	.ato-sd-cols,
+	.ato-sd-legend {
+		grid-template-columns: minmax(0, 1fr);
 	}
 }

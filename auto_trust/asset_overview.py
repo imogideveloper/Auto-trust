@@ -50,7 +50,8 @@ def get_overview(location: str | None = None) -> dict:
 			# months used: before the books (opening) and booked since
 			"book": flt(a.value_after_depreciation), "life": lives.get(a.name) or len(plan),
 			"life_used": (a.opening_number_of_booked_depreciations or 0) + len(booked), "end": end,
-			"monthly": flt(plan[0].depreciation_amount) if plan else 0,
+			# its own depreciation a month: the next month to book (a first month prorated is not its pace), else the last
+			"monthly": _pace(plan),
 		})
 
 	gross = sum(r["gross"] for r in rows)
@@ -61,7 +62,7 @@ def get_overview(location: str | None = None) -> dict:
 		"locations": frappe.get_all("Location", {"is_group": 0}, pluck="name", order_by="name"),
 		"totals": {"gross": gross, "book": book, "depreciated": gross - book, "count": len(rows),
 		           "drafts": len(assets) - len(submitted)},
-		"months": _months(schedules, now),
+		"months": _months(schedules, now, {r["name"]: r for r in rows}),
 		"by_category": _group(rows, "category"),
 		"by_location": _group(rows, "location"),
 		"assets": rows,
@@ -88,16 +89,34 @@ def _schedules(assets):
 	return out
 
 
-def _months(schedules, now):
-	"""The last 12 months and the next 3: what was booked, what is planned"""
+def _pace(plan):
+	"""An asset's depreciation a month: its next unbooked month after the first, else its last booked"""
+	rest = [r for r in plan if not r.journal_entry]
+	pick = rest[1] if len(rest) > 1 and len(rest) == len(plan) else (rest[0] if rest else (plan[-1] if plan else None))
+	return flt(pick.depreciation_amount) if pick else 0
+
+
+def _months(schedules, now, assets):
+	"""The last 12 months and the next 3: what was booked, what is planned, and each asset's part of it"""
 	start = get_first_day(add_months(now, -11))
 	keys = [get_first_day(add_months(start, i)) for i in range(15)]
-	months = {k: {"month": k, "booked": 0.0, "planned": 0.0} for k in keys}
-	for plan in schedules.values():
+	months = {k: {"month": k, "booked": 0.0, "planned": 0.0, "items": []} for k in keys}
+	for asset, plan in schedules.items():
+		a = assets.get(asset) or {}
 		for r in plan:
 			key = get_first_day(r.schedule_date)
-			if key in months:
-				months[key]["booked" if r.journal_entry else "planned"] += flt(r.depreciation_amount)
+			if key not in months:
+				continue
+			amount = flt(r.depreciation_amount)
+			months[key]["booked" if r.journal_entry else "planned"] += amount
+			months[key]["items"].append({
+				"asset": asset, "asset_name": a.get("asset_name"), "location": a.get("location"),
+				"category": a.get("category"), "amount": amount, "date": r.schedule_date, "journal_entry": r.journal_entry,
+				# its first or last month: started / ends this month
+				"first": r is plan[0], "last": r is plan[-1],
+			})
+	for m in months.values():
+		m["items"].sort(key=lambda i: -i["amount"])
 	current = get_first_day(now)
 	return [dict(m, current=m["month"] == current) for m in months.values()]
 
@@ -141,3 +160,28 @@ def _attention(rows, drafts, location, now):
 		items.append({"kind": "draft", "asset": d.name, "asset_name": d.asset_name, "location": d.location,
 		              "since": d.purchase_date, "amount": flt(d.net_purchase_amount), "doctype": "Asset", "docname": d.name})
 	return items
+
+
+@frappe.whitelist()
+def get_schedule(asset: str) -> dict:
+	"""One asset's depreciation: what was booked before the books (opening), the months booked and those to come"""
+	doc = frappe.get_doc("Asset", asset)
+	doc.check_permission("read")
+	plan = _schedules([asset]).get(asset, [])
+	booked = [r for r in plan if r.journal_entry]
+	rest = [r for r in plan if not r.journal_entry]
+	gross = flt(doc.net_purchase_amount) + flt(doc.additional_asset_cost)
+	return {
+		"asset": asset,
+		"asset_name": doc.asset_name,
+		"gross": gross,
+		"book": flt(doc.value_after_depreciation),
+		"opening": {"months": doc.opening_number_of_booked_depreciations or 0, "amount": flt(doc.opening_accumulated_depreciation)},
+		"booked": {"months": len(booked), "amount": sum(flt(r.depreciation_amount) for r in booked)},
+		"rest": {"months": len(rest), "amount": sum(flt(r.depreciation_amount) for r in rest)},
+		"start": plan[0].schedule_date if plan else None,
+		"end": plan[-1].schedule_date if plan else None,
+		"recent": [{"date": r.schedule_date, "amount": flt(r.depreciation_amount), "journal_entry": r.journal_entry} for r in booked[-3:]],
+		"next": [{"date": r.schedule_date, "amount": flt(r.depreciation_amount)} for r in rest[:3]],
+		"schedule": frappe.db.get_value("Asset Depreciation Schedule", {"asset": asset, "docstatus": 1, "status": "Active"}),
+	}
