@@ -4583,6 +4583,139 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Payment Order header: its inputs one width (the From Account's name whole), instead of each sized by its
+   value (form_field_fit.js) */
+[data-page-route="Payment Order"] .form-section:not([data-fieldname="totals_section"]) .form-column > form > .frappe-control:not([data-fieldtype="Table"]) .control-input-wrapper {
+	width: 280px !important;
+	max-width: 100% !important;
+}
+
+/* Payment Order > Transfer Details: fixed No. (40px) and edit-pencil (30px) columns, the data columns sharing the
+   rest by what they hold (the supplier's whole name widest, the bank narrow); 101px = check 31 + index 40 + edit 30 */
+[data-page-route="Payment Order"] .form-grid .grid-heading-row {
+	background: var(--at-sidebar-active-bg);
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > .row-index {
+	flex: 0 0 40px;
+	max-width: 40px;
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > .col:last-child {
+	flex: 0 0 30px;
+	max-width: 30px;
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="reference_name"] {
+	flex: 0 0 calc((100% - 101px) * 0.15);
+	max-width: calc((100% - 101px) * 0.15);
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="payment_request"] {
+	flex: 0 0 calc((100% - 101px) * 0.17);
+	max-width: calc((100% - 101px) * 0.17);
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="supplier_name"] {
+	flex: 0 0 calc((100% - 101px) * 0.24);
+	max-width: calc((100% - 101px) * 0.24);
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="supplier_bank"] {
+	flex: 0 0 calc((100% - 101px) * 0.1);
+	max-width: calc((100% - 101px) * 0.1);
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="supplier_bank_account_no"] {
+	flex: 0 0 calc((100% - 101px) * 0.16);
+	max-width: calc((100% - 101px) * 0.16);
+}
+
+[data-page-route="Payment Order"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="amount"] {
+	flex: 0 0 calc((100% - 101px) * 0.18);
+	max-width: calc((100% - 101px) * 0.18);
+}
+
+
+/* Payment Order list (payment_order_list.js): every column at least as wide as its content, so nothing is cut;
+   the room left shared out in proportion (flex-grow = the width), the ID, the transfers and the Status fixed.
+   Order: ID, tag (hidden), Suppliers, From Account, Transfers, Total Transfer, Posting Date, Status. */
+@media (min-width: 768px) {
+	[data-page-route="List/Payment Order/List"] .list-row-container {
+		width: 100% !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] .list-row-container > .list-row,
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 126px !important;
+		min-width: 126px !important;
+		max-width: 126px !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 200 1 200px !important;
+		min-width: 200px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 150 1 150px !important;
+		min-width: 150px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 0 0 72px !important;
+		min-width: 72px !important;
+		max-width: 72px !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+		flex: 140 1 140px !important;
+		min-width: 140px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+		flex: 95 1 95px !important;
+		min-width: 95px !important;
+		max-width: none !important;
+		/* apart from the amounts (right-aligned, up to their column's end) */
+		padding-left: 16px !important;
+	}
+
+	[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+		flex: 0 0 146px !important;
+		min-width: 146px !important;
+		max-width: 146px !important;
+		/* apart from the amounts (right-aligned, up to their column's end) */
+		padding-left: 16px !important;
+	}
+
+	/* less room: left out in turn the Posting Date, the Transfers (the Suppliers' "+1" tells there are more) */
+	@media (max-width: 1500px) {
+		[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+			display: none !important;
+		}
+	}
+
+	/* the Transfers */
+	@media (max-width: 1366px) {
+		[data-page-route="List/Payment Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+			display: none !important;
+		}
+	}
+}
+
 /* Payment Request list (payment_request_list.js): every column at least as wide as its content, so nothing is
    cut; the room left shared out in proportion (flex-grow = the width), the ID, the type and the Status fixed.
    Order: ID, tag (hidden), Party Name, Type, Reference, Mode of Payment, Amount, Date, Status. */

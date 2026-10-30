@@ -62,6 +62,7 @@ doctype_js = {
 	"Purchase Order": "public/js/purchase_order.js",
 	"Quotation": "public/js/quotation.js",
 	"Request for Quotation": "public/js/request_for_quotation.js",
+	"Payment Order": "public/js/payment_order.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Sales Order": "public/js/sales_order.js",
 	"Supplier": "public/js/supplier.js",
@@ -73,6 +74,7 @@ doctype_list_js = {
 	"Item": "public/js/item_list.js",
 	"Item Price": "public/js/item_price_list.js",
 	"Payment Entry": "public/js/payment_entry_list.js",
+	"Payment Order": "public/js/payment_order_list.js",
 	"Payment Request": "public/js/payment_request_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
@@ -438,7 +440,16 @@ doc_events = {
 		],
 	},
 	"Payment Order": {
-		"before_validate": "auto_trust.payment_order.set_suppliers",
+		"before_validate": [
+			"auto_trust.payment_order.set_company",
+			"auto_trust.payment_order.set_suppliers",
+			"auto_trust.payment_order.set_totals",
+		],
+		"before_submit": "auto_trust.payment_order.set_to_pay",
+	},
+	"Journal Entry": {
+		"on_submit": "auto_trust.payment_order.update_payment_status",
+		"on_cancel": "auto_trust.payment_order.update_payment_status",
 	},
 	"Payment Request": {
 		"before_validate": [
@@ -451,6 +462,8 @@ doc_events = {
 			"auto_trust.payment_entry.set_transaction_reference",
 			"auto_trust.payment_entry.set_customer_no",
 		],
+		"on_submit": "auto_trust.payment_order.update_payment_status",
+		"on_cancel": "auto_trust.payment_order.update_payment_status",
 	},
 	"Sales Order": {
 		"before_validate": "auto_trust.sales_order.set_item_delivery_dates",
