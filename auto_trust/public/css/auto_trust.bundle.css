@@ -4583,6 +4583,115 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Unreconcile Payment list (unreconcile_payment_list.js): every column at least as wide as its content, so nothing
+   is cut; the room left shared out in proportion, the ID and the Status fixed. Order: ID, tag (hidden), Payment,
+   Party, Invoices, Total Unlinked, Payment Date, Status. */
+@media (min-width: 768px) {
+	[data-page-route="List/Unreconcile Payment/List"] .list-row-container {
+		width: 100% !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] .list-row-container > .list-row,
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 172px !important;
+		min-width: 172px !important;
+		max-width: 172px !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 128 1 128px !important;
+		min-width: 128px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 172 1 172px !important;
+		min-width: 172px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 110 1 110px !important;
+		min-width: 110px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+		flex: 125 1 125px !important;
+		min-width: 125px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+		flex: 95 1 95px !important;
+		min-width: 95px !important;
+		max-width: none !important;
+		/* apart from the amounts (right-aligned, up to their column's end) */
+		padding-left: 16px !important;
+	}
+
+	[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+		flex: 0 0 100px !important;
+		min-width: 100px !important;
+		max-width: 100px !important;
+		/* apart from the amounts (right-aligned, up to their column's end) */
+		padding-left: 16px !important;
+	}
+
+	/* less room: the Payment Date left out */
+	@media (max-width: 1366px) {
+		[data-page-route="List/Unreconcile Payment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+			display: none !important;
+		}
+	}
+}
+
+/* Unreconcile Payment > Allocations: the invoice, its amount, unlinked or not (the type left out: an invoice of the
+   payment's party); 101px = check 31 + index 40 + edit 30 */
+[data-page-route="Unreconcile Payment"] .form-grid .grid-heading-row {
+	background: var(--at-sidebar-active-bg);
+}
+
+[data-page-route="Unreconcile Payment"] [data-fieldname="allocations"] .grid-row > .data-row > .row-index {
+	flex: 0 0 40px;
+	max-width: 40px;
+}
+
+[data-page-route="Unreconcile Payment"] [data-fieldname="allocations"] .grid-row > .data-row > .col:last-child {
+	flex: 0 0 30px;
+	max-width: 30px;
+}
+
+[data-page-route="Unreconcile Payment"] [data-fieldname="allocations"] .grid-row > .data-row > [data-fieldname="reference_name"] {
+	flex: 0 0 calc((100% - 101px) * 0.5);
+	max-width: calc((100% - 101px) * 0.5);
+}
+
+[data-page-route="Unreconcile Payment"] [data-fieldname="allocations"] .grid-row > .data-row > [data-fieldname="allocated_amount"] {
+	flex: 0 0 calc((100% - 101px) * 0.3);
+	max-width: calc((100% - 101px) * 0.3);
+}
+
+[data-page-route="Unreconcile Payment"] [data-fieldname="allocations"] .grid-row > .data-row > [data-fieldname="unlinked"] {
+	flex: 0 0 calc((100% - 101px) * 0.2);
+	max-width: calc((100% - 101px) * 0.2);
+}
+
+/* Unreconcile Payment header: its inputs one width */
+[data-page-route="Unreconcile Payment"] .form-section:not([data-fieldname="totals_section"]) .form-column > form > .frappe-control:not([data-fieldtype="Table"], [data-fieldtype="Button"]) .control-input-wrapper {
+	width: 280px !important;
+	max-width: 100% !important;
+}
+
 /* Payment Reconciliation: the header's two columns on one label column (the longest, "Default Advance
    Account" and its info icon), its inputs one width (an account's whole name); the filters' columns (the invoices' | the payments')
    on theirs */
