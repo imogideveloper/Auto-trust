@@ -45,11 +45,13 @@ SIDEBAR_HIDDEN_SECTIONS = [
 ]
 
 
-# (workspace sidebar, link type, ERPNext's link, ours): a link pointed elsewhere. The Assets sidebar's Dashboard
-# opens Auto Trust's "Aset" dashboard (cost, depreciation, book value, what needs attention): ERPNext's standard
-# "Asset" one can't be edited.
+# (workspace sidebar, ERPNext's link type, its link, our link type, ours): a link pointed elsewhere. The Assets
+# sidebar's Dashboard opens Auto Trust's "Aset Tetap" page (page/asset_overview: book value, what needs action,
+# depreciation, per category / branch, the assets): ERPNext's standard "Asset" dashboard can't be edited, and a
+# dashboard's widgets can't be laid out as this. (A site migrated before it pointed to the "Aset" dashboard.)
 SIDEBAR_RELINKS = [
-	("Assets", "Dashboard", "Asset", "Aset"),
+	("Assets", "Dashboard", "Asset", "Page", "asset-overview"),
+	("Assets", "Dashboard", "Aset", "Page", "asset-overview"),
 ]
 
 
@@ -147,8 +149,8 @@ def add_sidebar_links():
 def relink_sidebar_links():
 	"""SIDEBAR_RELINKS (again after every migrate, as ERPNext's sidebars are re-synced). On the rows directly, as
 	remove_sidebar_links."""
-	for sidebar, link_type, theirs, ours in SIDEBAR_RELINKS:
-		if not frappe.db.exists(link_type, ours):
+	for sidebar, link_type, theirs, our_type, ours in SIDEBAR_RELINKS:
+		if not frappe.db.exists(our_type, ours):
 			continue
 		rows = frappe.get_all(
 			"Workspace Sidebar Item",
@@ -156,7 +158,7 @@ def relink_sidebar_links():
 			pluck="name",
 		)
 		for row in rows:
-			frappe.db.set_value("Workspace Sidebar Item", row, "link_to", ours, update_modified=False)
+			frappe.db.set_value("Workspace Sidebar Item", row, {"link_type": our_type, "link_to": ours}, update_modified=False)
 		if rows:
 			frappe.clear_document_cache("Workspace Sidebar", sidebar)
 

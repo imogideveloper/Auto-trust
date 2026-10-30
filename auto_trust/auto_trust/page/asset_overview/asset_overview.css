@@ -1,0 +1,433 @@
+/* Aset Tetap (asset_overview.js). Colour by meaning: teal the value still standing, sand (hatched) the part
+   depreciated, amber what needs action; the rest Frappe's own tokens, so the dark theme follows. One bold thing:
+   the book value. */
+[data-page-route="asset-overview"] .layout-main-section {
+	border: 0;
+	background: transparent;
+}
+
+.ato {
+	--ato-left: #0e7c74;
+	--ato-used: #c9b79c;
+	--ato-alert: #b54708;
+	--ato-card: var(--fg-color);
+	--ato-line: var(--border-color);
+	--ato-muted: var(--text-muted);
+	--ato-radius: 14px;
+	display: grid;
+	gap: 16px;
+	/* the list views' side gutter: off the sidebar and the window's edge */
+	padding: 8px 15px 40px;
+	color: var(--text-color);
+	font-variant-numeric: tabular-nums;
+}
+
+.ato-empty,
+.ato-quiet {
+	padding: 24px 0;
+	color: var(--ato-muted);
+}
+
+.ato-muted {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-card {
+	min-width: 0;
+	padding: 20px 22px;
+	border: 1px solid var(--ato-line);
+	border-radius: var(--ato-radius);
+	background: var(--ato-card);
+}
+
+.ato-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* head: as of when, the branch switch */
+.ato-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ato-asof {
+	color: var(--ato-muted);
+}
+
+.ato-segs {
+	display: inline-flex;
+	flex-wrap: wrap;
+	padding: 3px;
+	border-radius: 10px;
+	background: var(--control-bg);
+}
+
+.ato-seg {
+	min-height: 32px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--ato-muted);
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.ato-seg.is-on {
+	background: var(--ato-card);
+	color: var(--text-color);
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ato-seg:focus-visible,
+.ato-act:focus-visible,
+.ato-table tr:focus-visible {
+	outline: 2px solid var(--ato-left);
+	outline-offset: 2px;
+}
+
+/* top: the value (wide) | what needs action */
+.ato-top {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+	gap: 16px;
+}
+
+.ato-hero {
+	font-size: 44px;
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	color: var(--ato-left);
+}
+
+.ato-sub {
+	margin-top: 6px;
+	color: var(--ato-muted);
+}
+
+.ato-bar {
+	display: flex;
+	height: 14px;
+	margin: 22px 0 14px;
+	overflow: hidden;
+	border-radius: 7px;
+	background: var(--ato-line);
+}
+
+.ato-bar-left {
+	background: var(--ato-left);
+}
+
+.ato-bar-used,
+.ato-key-used {
+	background: repeating-linear-gradient(135deg, var(--ato-used) 0 4px, color-mix(in srgb, var(--ato-used) 55%, var(--ato-card)) 4px 8px);
+}
+
+.ato-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+	margin: 0;
+}
+
+.ato-legend dt {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ato-muted);
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.ato-legend dd {
+	margin: 2px 0 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.ato-key {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	vertical-align: -1px;
+}
+
+.ato-key-left {
+	background: var(--ato-left);
+}
+
+.ato-key-plan {
+	border: 1.5px dashed var(--ato-left);
+}
+
+/* what needs action */
+.ato-count {
+	min-width: 22px;
+	padding: 1px 7px;
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--ato-alert) 14%, var(--ato-card));
+	color: var(--ato-alert);
+	font-size: 12px;
+	text-align: center;
+}
+
+.ato-acts {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ato-act {
+	display: grid;
+	width: 100%;
+	gap: 2px;
+	padding: 10px 12px;
+	border: 0;
+	border-left: 3px solid var(--ato-alert);
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--ato-alert) 6%, var(--ato-card));
+	color: inherit;
+	text-align: left;
+}
+
+.ato-act:hover {
+	background: color-mix(in srgb, var(--ato-alert) 11%, var(--ato-card));
+}
+
+.ato-act-kind {
+	color: var(--ato-alert);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.ato-kind-draft {
+	color: var(--ato-muted);
+}
+
+.ato-act-name {
+	font-weight: 600;
+}
+
+.ato-act-meta {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+/* depreciation per month */
+.ato-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.ato-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+.ato-note b {
+	color: var(--text-color);
+}
+
+.ato-cols {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 8px;
+	height: 180px;
+	padding-top: 8px;
+}
+
+.ato-col {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	align-items: end;
+	min-width: 0;
+}
+
+.ato-col-bar {
+	min-height: 2px;
+	border-radius: 5px 5px 2px 2px;
+	background: var(--ato-left);
+}
+
+.ato-col-bar.is-plan {
+	border: 1.5px dashed var(--ato-left);
+	background: transparent;
+}
+
+.ato-col-label {
+	padding-top: 6px;
+	color: var(--ato-muted);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.ato-col.is-now .ato-col-label {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+.ato-col.is-now .ato-col-bar {
+	box-shadow: 0 0 0 2px var(--ato-card), 0 0 0 4px color-mix(in srgb, var(--ato-left) 40%, transparent);
+}
+
+/* per category | per branch */
+.ato-split {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.ato-list {
+	display: grid;
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ato-line {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ato-line-name {
+	min-width: 0;
+}
+
+.ato-line-num {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.ato-thin,
+.ato-life {
+	height: 6px;
+	margin: 6px 0 4px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--ato-line);
+}
+
+.ato-thin span {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--ato-left);
+}
+
+.ato-life span {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--ato-used);
+}
+
+.ato-line-share {
+	color: var(--ato-muted);
+	font-size: 12px;
+}
+
+/* the assets */
+.ato-table-wrap {
+	overflow-x: auto;
+}
+
+.ato-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.ato-table th {
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--ato-line);
+	background: var(--at-sidebar-active-bg, var(--subtle-fg));
+	color: var(--ato-muted);
+	font-size: 12px;
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.ato-table td {
+	padding: 10px;
+	border-bottom: 1px solid var(--ato-line);
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.ato-table tbody tr {
+	cursor: pointer;
+}
+
+.ato-table tbody tr:hover {
+	background: color-mix(in srgb, var(--ato-left) 6%, var(--ato-card));
+}
+
+.ato-table .ato-num {
+	text-align: right;
+}
+
+.ato-cell-name,
+.ato-strong {
+	font-weight: 600;
+}
+
+.ato-table .ato-life {
+	width: 120px;
+}
+
+.ato-pill {
+	padding: 2px 9px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--ato-left) 12%, var(--ato-card));
+	color: var(--ato-left);
+	font-size: 12px;
+}
+
+.ato-pill.is-alert {
+	background: color-mix(in srgb, var(--ato-alert) 14%, var(--ato-card));
+	color: var(--ato-alert);
+}
+
+/* a laptop / tablet: one column; a phone: the months scroll */
+@media (max-width: 1100px) {
+	.ato-top,
+	.ato-split {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 640px) {
+	.ato-hero {
+		font-size: 34px;
+	}
+
+	.ato-cols {
+		overflow-x: auto;
+		grid-auto-columns: 40px;
+	}
+}
