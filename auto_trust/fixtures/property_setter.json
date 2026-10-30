@@ -10222,5 +10222,37 @@
   "property_type": "Data",
   "row_name": null,
   "value": "Default COGS Account"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Company",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "accounts_frozen_till_date",
+  "is_system_generated": 1,
+  "modified": "2026-10-30 17:25:30.569255",
+  "module": "Auto Trust",
+  "name": "Company-accounts_frozen_till_date-description",
+  "property": "description",
+  "property_type": "Text",
+  "row_name": null,
+  "value": ""
+ },
+ {
+  "default_value": null,
+  "doc_type": "Company",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "role_allowed_for_frozen_entries",
+  "is_system_generated": 1,
+  "modified": "2026-10-30 17:25:30.590575",
+  "module": "Auto Trust",
+  "name": "Company-role_allowed_for_frozen_entries-label",
+  "property": "label",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "Role Allowed for Frozen Entries"
  }
 ]
