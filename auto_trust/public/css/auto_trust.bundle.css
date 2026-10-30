@@ -4583,6 +4583,115 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Payment Reconciliation: the header's two columns on one label column (the longest, "Default Advance
+   Account" and its info icon), its inputs one width (an account's whole name); the filters' columns (the invoices' | the payments')
+   on theirs */
+@media (min-width: 768px) {
+	[data-page-route="Payment Reconciliation"] .form-section[data-fieldname="__section_1"] .form-column > form {
+		grid-template-columns: 190px minmax(0, 1fr) !important;
+	}
+
+	[data-page-route="Payment Reconciliation"] .form-section[data-fieldname="col_break1"] .form-column > form {
+		grid-template-columns: 180px minmax(0, 1fr) !important;
+	}
+
+	[data-page-route="Payment Reconciliation"] .form-section:is([data-fieldname="__section_1"], [data-fieldname="col_break1"]) .form-column > form > .frappe-control .control-input-wrapper {
+		width: 100% !important;
+		max-width: 330px !important;
+	}
+
+	/* the invoices | the payments, and their totals under them, at half the page each */
+	[data-page-route="Payment Reconciliation"] .form-section:is([data-fieldname="sec_break1"], [data-fieldname="reconcile_totals_section"]) .section-body > .form-column {
+		flex: 0 0 50%;
+		max-width: 50%;
+	}
+}
+
+/* the tables' columns by what they hold (the type left out: a Sales Invoice for a customer, a Purchase one for a
+   supplier); 61px = check 31 + edit 30 (no row number here) */
+[data-page-route="Payment Reconciliation"] .form-grid .grid-heading-row {
+	background: var(--at-sidebar-active-bg);
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="invoices"] .grid-row > .data-row > .row-index {
+	flex: 0 0 40px;
+	max-width: 40px;
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="invoices"] .grid-row > .data-row > .col:last-child {
+	flex: 0 0 30px;
+	max-width: 30px;
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="invoices"] .grid-row > .data-row > [data-fieldname="invoice_number"] {
+	flex: 0 0 calc((100% - 61px) * 0.36);
+	max-width: calc((100% - 61px) * 0.36);
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="invoices"] .grid-row > .data-row > [data-fieldname="invoice_date"] {
+	flex: 0 0 calc((100% - 61px) * 0.27);
+	max-width: calc((100% - 61px) * 0.27);
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="invoices"] .grid-row > .data-row > [data-fieldname="outstanding_amount"] {
+	flex: 0 0 calc((100% - 61px) * 0.37);
+	max-width: calc((100% - 61px) * 0.37);
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="payments"] .grid-row > .data-row > .row-index {
+	flex: 0 0 40px;
+	max-width: 40px;
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="payments"] .grid-row > .data-row > .col:last-child {
+	flex: 0 0 30px;
+	max-width: 30px;
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="payments"] .grid-row > .data-row > [data-fieldname="reference_name"] {
+	flex: 0 0 calc((100% - 61px) * 0.38);
+	max-width: calc((100% - 61px) * 0.38);
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="payments"] .grid-row > .data-row > [data-fieldname="posting_date"] {
+	flex: 0 0 calc((100% - 61px) * 0.27);
+	max-width: calc((100% - 61px) * 0.27);
+}
+
+[data-page-route="Payment Reconciliation"] [data-fieldname="payments"] .grid-row > .data-row > [data-fieldname="amount"] {
+	flex: 0 0 calc((100% - 61px) * 0.35);
+	max-width: calc((100% - 61px) * 0.35);
+}
+
+/* each total on a tinted block at its table's right end, under its amounts */
+[data-page-route="Payment Reconciliation"] .form-section[data-fieldname="reconcile_totals_section"] .form-column > form {
+	display: flex !important;
+	justify-content: flex-end;
+}
+
+[data-page-route="Payment Reconciliation"] .form-section[data-fieldname="reconcile_totals_section"] .frappe-control > .form-group {
+	display: flex !important;
+	align-items: center;
+	gap: 16px;
+	margin: 0 !important;
+	padding: 6px 8px 6px 14px !important;
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--at-sidebar-active-bg);
+}
+
+[data-page-route="Payment Reconciliation"] .form-section[data-fieldname="reconcile_totals_section"] .frappe-control .control-label {
+	margin: 0 !important;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+[data-page-route="Payment Reconciliation"] .form-section[data-fieldname="reconcile_totals_section"] .frappe-control .control-value {
+	min-width: 150px;
+	text-align: right;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
 /* Payment Order header: its inputs one width (the From Account's name whole), instead of each sized by its
    value (form_field_fit.js) */
 [data-page-route="Payment Order"] .form-section:not([data-fieldname="totals_section"]) .form-column > form > .frappe-control:not([data-fieldtype="Table"]) .control-input-wrapper {

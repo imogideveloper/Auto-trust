@@ -63,6 +63,7 @@ doctype_js = {
 	"Quotation": "public/js/quotation.js",
 	"Request for Quotation": "public/js/request_for_quotation.js",
 	"Payment Order": "public/js/payment_order.js",
+	"Payment Reconciliation": "public/js/payment_reconciliation.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Sales Order": "public/js/sales_order.js",
 	"Supplier": "public/js/supplier.js",
