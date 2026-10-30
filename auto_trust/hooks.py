@@ -81,6 +81,7 @@ doctype_list_js = {
 	"Payment Request": "public/js/payment_request_list.js",
 	"Repost Accounting Ledger": "public/js/repost_accounting_ledger_list.js",
 	"Process Payment Reconciliation": "public/js/process_payment_reconciliation_list.js",
+	"Stock Reconciliation": "public/js/stock_reconciliation_list.js",
 	"Unreconcile Payment": "public/js/unreconcile_payment_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
@@ -458,6 +459,9 @@ doc_events = {
 	},
 	"Pick List": {
 		"before_validate": "auto_trust.pick_list.set_summary",
+	},
+	"Stock Reconciliation": {
+		"before_validate": "auto_trust.stock_reconciliation.set_summary",
 	},
 	"Purchase Receipt": {
 		"before_validate": "auto_trust.purchase_receipt.set_summary",
