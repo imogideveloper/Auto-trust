@@ -7143,3 +7143,18 @@ html[data-theme="light"] {
 		white-space: nowrap;
 	}
 }
+
+/* Company: every input on a tab one width (the widest it needs, --at-company-input set by company.js), so the
+   inputs end at the same x as they start; the content-sized widths of form_field_fit.js overridden here */
+[data-page-route="Company"] .tab-pane .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="Code"]) .control-input-wrapper {
+	width: 100%;
+	max-width: var(--at-company-input, none) !important;
+}
+
+/* below 1440px (a laptop): the tabs but Details in one column, so an account's whole name fits */
+@media (max-width: 1439.98px) {
+	[data-page-route="Company"] .tab-pane:not([id$="__details"]) .form-section .section-body > .form-column {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+}
