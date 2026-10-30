@@ -73,6 +73,7 @@ doctype_list_js = {
 	"Item": "public/js/item_list.js",
 	"Item Price": "public/js/item_price_list.js",
 	"Payment Entry": "public/js/payment_entry_list.js",
+	"Payment Request": "public/js/payment_request_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
 	"Purchase Order": "public/js/purchase_order_list.js",
@@ -434,6 +435,12 @@ doc_events = {
 			"auto_trust.quotation.set_customer_no",
 			"auto_trust.cost_center.set_from_branch",
 			"auto_trust.quotation.calculate_commission",
+		],
+	},
+	"Payment Request": {
+		"before_validate": [
+			"auto_trust.payment_request.set_party_name",
+			"auto_trust.payment_request.set_transaction_date",
 		],
 	},
 	"Payment Entry": {
