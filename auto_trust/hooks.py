@@ -360,6 +360,7 @@ doc_events = {
 		],
 		"validate": [
 			"auto_trust.delivery_note.set_source_document",
+			"auto_trust.delivery_note.set_item_summary",
 			"auto_trust.cost_center.set_from_branch",
 		],
 		"on_submit": "auto_trust.delivery_note.set_effective_date",

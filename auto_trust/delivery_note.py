@@ -42,3 +42,8 @@ def set_effective_date(doc, method=None):
 @frappe.whitelist()
 def get_default_operation_type(warehouse=None, is_return=0):
 	return default_operation_type(warehouse, frappe.utils.cint(is_return))
+
+
+def set_item_summary(doc, method=None):
+	"""The delivered items' codes (a car's plate) for the list: the first, the others on hover"""
+	doc.item_summary = ", ".join(dict.fromkeys(row.item_code for row in doc.get("items") or [] if row.item_code))

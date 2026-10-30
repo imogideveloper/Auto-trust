@@ -4583,6 +4583,97 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Delivery Note list (delivery_note_list.js): every column at least as wide as its content, so nothing is cut;
+   the room left shared out in proportion, the ID and the Status fixed. Order: ID, tag (hidden), No. Customer,
+   Customer Name, Item, Date, Effective Date, Source Document, Status. */
+@media (min-width: 768px) {
+	[data-page-route="List/Delivery Note/List"] .list-row-container {
+		width: 100% !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] .list-row-container > .list-row,
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 160px !important;
+		min-width: 160px !important;
+		max-width: 160px !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 105 1 105px !important;
+		min-width: 105px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 160 1 160px !important;
+		min-width: 160px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 115 1 115px !important;
+		min-width: 115px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+		flex: 92 1 92px !important;
+		min-width: 92px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+		flex: 140 1 140px !important;
+		min-width: 140px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+		flex: 125 1 125px !important;
+		min-width: 125px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
+		flex: 0 0 126px !important;
+		min-width: 126px !important;
+		max-width: 126px !important;
+	}
+
+	/* less room: left out in turn the Date (the Effective Date tells when it went out), the Source Document, the
+	   No. Customer */
+
+	/* the Date */
+	@media (max-width: 1600px) {
+		[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+			display: none !important;
+		}
+	}
+
+	/* the Source Document */
+	@media (max-width: 1440px) {
+		[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+			display: none !important;
+		}
+	}
+
+	/* the No. Customer */
+	@media (max-width: 1340px) {
+		[data-page-route="List/Delivery Note/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+			display: none !important;
+		}
+	}
+}
+
 /* Purchase Receipt list (purchase_receipt_list.js): every column at least as wide as its content, so nothing is
    cut; the room left shared out in proportion, the ID, the qty, the billed share and the Status fixed. Order: ID,
    tag (hidden), Supplier Name, Purchase Order, Warehouse, Qty, Grand Total, Billed, Date, Status. */
