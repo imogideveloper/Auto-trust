@@ -62,7 +62,7 @@ def get_overview(location: str | None = None) -> dict:
 		"locations": frappe.get_all("Location", {"is_group": 0}, pluck="name", order_by="name"),
 		"totals": {"gross": gross, "book": book, "depreciated": gross - book, "count": len(rows),
 		           "drafts": len(assets) - len(submitted)},
-		"months": _months(schedules, now, {r["name"]: r for r in rows}),
+		"months": _months(schedules, now),
 		"by_category": _group(rows, "category"),
 		"by_location": _group(rows, "location"),
 		"assets": rows,
@@ -96,27 +96,16 @@ def _pace(plan):
 	return flt(pick.depreciation_amount) if pick else 0
 
 
-def _months(schedules, now, assets):
-	"""The last 12 months and the next 3: what was booked, what is planned, and each asset's part of it"""
+def _months(schedules, now):
+	"""The last 12 months and the next 3: what was booked, what is planned (every asset's together)"""
 	start = get_first_day(add_months(now, -11))
 	keys = [get_first_day(add_months(start, i)) for i in range(15)]
-	months = {k: {"month": k, "booked": 0.0, "planned": 0.0, "items": []} for k in keys}
-	for asset, plan in schedules.items():
-		a = assets.get(asset) or {}
+	months = {k: {"month": k, "booked": 0.0, "planned": 0.0} for k in keys}
+	for plan in schedules.values():
 		for r in plan:
 			key = get_first_day(r.schedule_date)
-			if key not in months:
-				continue
-			amount = flt(r.depreciation_amount)
-			months[key]["booked" if r.journal_entry else "planned"] += amount
-			months[key]["items"].append({
-				"asset": asset, "asset_name": a.get("asset_name"), "location": a.get("location"),
-				"category": a.get("category"), "amount": amount, "date": r.schedule_date, "journal_entry": r.journal_entry,
-				# its first or last month: started / ends this month
-				"first": r is plan[0], "last": r is plan[-1],
-			})
-	for m in months.values():
-		m["items"].sort(key=lambda i: -i["amount"])
+			if key in months:
+				months[key]["booked" if r.journal_entry else "planned"] += flt(r.depreciation_amount)
 	current = get_first_day(now)
 	return [dict(m, current=m["month"] == current) for m in months.values()]
 

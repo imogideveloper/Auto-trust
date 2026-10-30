@@ -471,115 +471,11 @@
 	color: var(--ato-alert);
 }
 
-/* the months as buttons: one chosen, its assets under the bars */
-button.ato-col {
-	padding: 0;
-	border: 0;
-	border-radius: 8px;
-	background: transparent;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-
-button.ato-col:hover .ato-col-bar:not(.is-plan) {
-	filter: brightness(1.12);
-}
-
-button.ato-col:focus-visible {
-	outline: 2px solid var(--ato-left);
-	outline-offset: 2px;
-}
-
-.ato-col.is-sel .ato-col-label {
-	color: var(--text-color);
-	font-weight: 700;
-	text-decoration: underline;
-	text-decoration-thickness: 2px;
-	text-underline-offset: 4px;
-}
-
-.ato-col.is-sel .ato-col-value {
-	color: var(--text-color);
-	font-weight: 600;
-}
-
+/* the chart's scope under its title */
 .ato-scope {
 	margin-top: -8px;
 	color: var(--ato-muted);
 	font-size: 12px;
-}
-
-.ato-md {
-	margin-top: 18px;
-	padding-top: 16px;
-	border-top: 1px solid var(--ato-line);
-}
-
-.ato-md-head {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 12px;
-	align-items: baseline;
-	margin-bottom: 10px;
-}
-
-.ato-md-head span {
-	color: var(--ato-muted);
-	font-size: 12px;
-}
-
-.ato-md-list {
-	display: grid;
-	gap: 0;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.ato-md-list > li {
-	display: grid;
-	grid-template-columns: minmax(0, 1.4fr) minmax(80px, 1fr) 120px 130px;
-	gap: 16px;
-	align-items: center;
-	padding: 8px 0;
-	border-bottom: 1px solid var(--ato-line);
-}
-
-.ato-md-list > li:last-child {
-	border-bottom: 0;
-}
-
-.ato-md-share {
-	height: 6px;
-	overflow: hidden;
-	border-radius: 3px;
-	background: var(--ato-line);
-}
-
-.ato-md-share span {
-	display: block;
-	height: 100%;
-	background: var(--ato-left);
-}
-
-.ato-md-num {
-	font-weight: 600;
-	text-align: right;
-	white-space: nowrap;
-}
-
-.ato-md-state {
-	white-space: nowrap;
-}
-
-.ato-tag {
-	margin-left: 8px;
-	padding: 1px 7px;
-	border-radius: 9px;
-	background: color-mix(in srgb, var(--ato-used) 30%, var(--ato-card));
-	font-size: 11px;
-	white-space: nowrap;
 }
 
 .ato-link {
@@ -751,19 +647,6 @@ button.ato-col:focus-visible {
 	.ato-cols {
 		overflow-x: auto;
 		grid-auto-columns: 48px;
-	}
-
-	.ato-md-list > li {
-		grid-template-columns: minmax(0, 1fr) auto;
-	}
-
-	.ato-md-share {
-		display: none;
-	}
-
-	.ato-md-state {
-		grid-column: 1 / -1;
-		font-size: 12px;
 	}
 
 	.ato-sd-cols,
