@@ -84,6 +84,7 @@ doctype_list_js = {
 	"Unreconcile Payment": "public/js/unreconcile_payment_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
+	"Pick List": "public/js/pick_list_list.js",
 	"Purchase Order": "public/js/purchase_order_list.js",
 	"Purchase Receipt": "public/js/purchase_receipt_list.js",
 	"Quotation": "public/js/quotation_list.js",
@@ -454,6 +455,9 @@ doc_events = {
 			"auto_trust.payment_order.set_totals",
 		],
 		"before_submit": "auto_trust.payment_order.set_to_pay",
+	},
+	"Pick List": {
+		"before_validate": "auto_trust.pick_list.set_summary",
 	},
 	"Purchase Receipt": {
 		"before_validate": "auto_trust.purchase_receipt.set_summary",

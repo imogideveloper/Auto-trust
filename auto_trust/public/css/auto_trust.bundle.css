@@ -4583,6 +4583,60 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 }
 
+/* Pick List list (pick_list_list.js): every column at least as wide as its content; the ID, the purpose and the
+   Status fixed. Order: ID, tag (hidden), Purpose, Item, From, For, Status. */
+@media (min-width: 768px) {
+	[data-page-route="List/Pick List/List"] .list-row-container {
+		width: 100% !important;
+	}
+
+	[data-page-route="List/Pick List/List"] .list-row-container > .list-row,
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 170px !important;
+		min-width: 170px !important;
+		max-width: 170px !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 0 0 100px !important;
+		min-width: 100px !important;
+		max-width: 100px !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 130 1 130px !important;
+		min-width: 130px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 140 1 140px !important;
+		min-width: 140px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+		flex: 130 1 130px !important;
+		min-width: 130px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Pick List/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+		flex: 0 0 150px !important;
+		min-width: 150px !important;
+		max-width: 150px !important;
+	}
+}
+
 /* Delivery Note list (delivery_note_list.js): every column at least as wide as its content, so nothing is cut;
    the room left shared out in proportion, the ID and the Status fixed. Order: ID, tag (hidden), No. Customer,
    Customer Name, Item, Date, Effective Date, Source Document, Status. */
