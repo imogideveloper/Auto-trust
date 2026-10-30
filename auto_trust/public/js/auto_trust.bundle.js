@@ -13,6 +13,7 @@ import "./report_fit_width";
 import "./report_view_fit";
 import "./report_filter_layout";
 import "./report_financial";
+import "./company_form";
 import "./desktop_type_to_search";
 import "./form_sidebar_menu";
 import "./form_header";

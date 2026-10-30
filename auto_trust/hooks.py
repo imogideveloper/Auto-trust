@@ -49,7 +49,6 @@ boot_session = "auto_trust.reset_data.boot_session"
 doctype_js = {
 	"Address": "public/js/address.js",
 	"Branch": "public/js/branch.js",
-	"Company": "public/js/company.js",
 	"Delivery Note": "public/js/delivery_note.js",
 	"Designation": "public/js/designation.js",
 	"Employee": "public/js/employee.js",
