@@ -8021,3 +8021,13 @@ html[data-theme="light"] {
 	flex: 0 0 100%;
 	max-width: 100%;
 }
+
+/* Item > Pricing (ERPNext's item_prices.html): without its note ("All active prices for this item across buying
+   and selling price lists."); its table's header on the tinted block of the other tables */
+[data-page-route="Item"] .frappe-control[data-fieldname="prices_html"] div:has(> .text-extra-muted) {
+	display: none;
+}
+
+[data-page-route="Item"] .frappe-control[data-fieldname="prices_html"] .item-price-table thead tr {
+	background: var(--at-sidebar-active-bg);
+}
