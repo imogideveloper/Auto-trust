@@ -17,6 +17,9 @@
 	// the system's settings (Company, Department, Branch, Letter Head, User, ...): their connections are every
 	// document of the company, not this form's business: no buttons there
 	const SETTINGS_MODULES = ["Setup", "Core", "Desk", "Email", "Custom"];
+	// masters whose connections are every transaction they appear in (user, 2026-10-30: none on the Item)
+	const NO_BUTTONS = ["Item"];
+	const without_buttons = (doctype) => SETTINGS_MODULES.includes(frappe.get_meta(doctype)?.module) || NO_BUTTONS.includes(doctype);
 
 	const after_refresh = Dashboard.prototype.after_refresh;
 	Dashboard.prototype.after_refresh = function () {
@@ -29,7 +32,7 @@
 		}
 		// as Dashboard.refresh: no Connections tab for new documents or a docstatus it isn't shown for; none on a
 		// settings form
-		if (SETTINGS_MODULES.includes(frappe.get_meta(frm.doctype)?.module) || frm.is_new() || !this.data || (this.data.docstatus && frm.doc.docstatus !== this.data.docstatus)) {
+		if (without_buttons(frm.doctype) || frm.is_new() || !this.data || (this.data.docstatus && frm.doc.docstatus !== this.data.docstatus)) {
 			auto_trust.set_smart_buttons(frm, []);
 			return;
 		}
@@ -39,7 +42,7 @@
 	const update_badges = Dashboard.prototype.update_badges;
 	Dashboard.prototype.update_badges = function (count) {
 		update_badges.call(this, count);
-		if (SETTINGS_MODULES.includes(frappe.get_meta(this.frm.doctype)?.module)) return;
+		if (without_buttons(this.frm.doctype)) return;
 		const found = {};
 		for (const d of [...(count.external_links_found || []), ...(count.internal_links_found || [])]) {
 			if (d.count) found[d.doctype] = d;
