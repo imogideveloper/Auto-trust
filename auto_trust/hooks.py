@@ -332,6 +332,10 @@ override_doctype_dashboards = {
 fixtures = [
 	{"dt": "Custom Field", "filters": [["module", "=", "Auto Trust"]]},
 	{"dt": "Property Setter", "filters": [["module", "=", "Auto Trust"]]},
+	# the "Aset" dashboard (Assets sidebar, see sidebar.SIDEBAR_RELINKS), its cards and charts
+	{"dt": "Number Card", "filters": [["module", "=", "Auto Trust"]]},
+	{"dt": "Dashboard Chart", "filters": [["module", "=", "Auto Trust"]]},
+	{"dt": "Dashboard", "filters": [["name", "in", ["Aset"]]]},
 	{"dt": "Print Format", "filters": [["name", "in", ["Invoice Auto Trust", "Print out SPK", "OKK", "Bukti Penerimaan", "Slip Gaji"]]]},
 ]
 

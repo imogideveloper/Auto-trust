@@ -45,6 +45,14 @@ SIDEBAR_HIDDEN_SECTIONS = [
 ]
 
 
+# (workspace sidebar, link type, ERPNext's link, ours): a link pointed elsewhere. The Assets sidebar's Dashboard
+# opens Auto Trust's "Aset" dashboard (cost, depreciation, book value, what needs attention): ERPNext's standard
+# "Asset" one can't be edited.
+SIDEBAR_RELINKS = [
+	("Assets", "Dashboard", "Asset", "Aset"),
+]
+
+
 # Desktop icons (modules) Auto Trust doesn't use, hidden from the desktop / app switcher: a used-car dealer
 # makes nothing, runs no projects and subcontracts nothing. The doctypes stay (a link to them still opens).
 HIDDEN_DESKTOP_ICONS = ["Projects", "Manufacturing", "Subcontracting"]
@@ -131,8 +139,26 @@ def add_sidebar_links():
 			item.idx = idx
 		doc.save(ignore_permissions=True)
 	remove_sidebar_links()
+	relink_sidebar_links()
 	shorten_sidebar_labels()
 	hide_desktop_icons()
+
+
+def relink_sidebar_links():
+	"""SIDEBAR_RELINKS (again after every migrate, as ERPNext's sidebars are re-synced). On the rows directly, as
+	remove_sidebar_links."""
+	for sidebar, link_type, theirs, ours in SIDEBAR_RELINKS:
+		if not frappe.db.exists(link_type, ours):
+			continue
+		rows = frappe.get_all(
+			"Workspace Sidebar Item",
+			filters={"parenttype": "Workspace Sidebar", "parent": sidebar, "link_type": link_type, "link_to": theirs},
+			pluck="name",
+		)
+		for row in rows:
+			frappe.db.set_value("Workspace Sidebar Item", row, "link_to", ours, update_modified=False)
+		if rows:
+			frappe.clear_document_cache("Workspace Sidebar", sidebar)
 
 
 def hide_desktop_icons():

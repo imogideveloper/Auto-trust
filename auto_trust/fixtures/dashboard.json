@@ -1,0 +1,48 @@
+[
+ {
+  "cards": [
+   {
+    "card": "Aset Aktif"
+   },
+   {
+    "card": "Harga Perolehan"
+   },
+   {
+    "card": "Akumulasi Penyusutan"
+   },
+   {
+    "card": "Nilai Buku"
+   },
+   {
+    "card": "Perlu Perhatian"
+   }
+  ],
+  "chart_options": null,
+  "charts": [
+   {
+    "chart": "Penyusutan per Bulan",
+    "width": "Full"
+   },
+   {
+    "chart": "Nilai Buku per Kategori",
+    "width": "Full"
+   },
+   {
+    "chart": "Nilai Buku per Lokasi",
+    "width": "Full"
+   },
+   {
+    "chart": "Aset per Tahun Beli",
+    "width": "Full"
+   }
+  ],
+  "dashboard_name": "Aset",
+  "docstatus": 0,
+  "doctype": "Dashboard",
+  "is_default": 0,
+  "is_standard": 0,
+  "modified": "2026-10-30 23:27:10.770819",
+  "module": "Auto Trust",
+  "name": "Aset"
+ }
+]
