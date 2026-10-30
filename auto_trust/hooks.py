@@ -437,6 +437,9 @@ doc_events = {
 			"auto_trust.quotation.calculate_commission",
 		],
 	},
+	"Payment Order": {
+		"before_validate": "auto_trust.payment_order.set_suppliers",
+	},
 	"Payment Request": {
 		"before_validate": [
 			"auto_trust.payment_request.set_party_name",
