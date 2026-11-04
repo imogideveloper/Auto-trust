@@ -3826,7 +3826,9 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 
 .at-export-groups { min-height: 96px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 16px; }
 .at-export-group + .at-export-group { border-top: 1px solid var(--border-color); }
-.at-export-group-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
+.at-export-group-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; position: sticky; top: 0; z-index: 1; background: var(--at-sidebar-active-bg, var(--subtle-fg)); }
+/* (user, 2026-11-04) each group's head on the tinted block of the tables' heads; its body apart from it */
+.at-export-group.open .at-export-group-body { padding-top: 6px; }
 .at-export-group-toggle { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; padding: 8px 4px; cursor: pointer; user-select: none; color: var(--text-color); }
 .at-export-group-toggle .icon { flex: none; width: 12px; height: 12px; margin: 0; transition: transform .15s; color: var(--text-muted); }
 .at-export-group.open .at-export-group-toggle .icon { transform: rotate(90deg); }
