@@ -3806,7 +3806,10 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 .at-export-card-hint { font-size: var(--text-xs); color: var(--text-muted); }
 
 .at-export-filters { padding: 8px 12px; border-radius: 8px; border: 1px dashed var(--border-color); margin-bottom: 8px; }
-.at-export-filters .filter-area, .at-export-filters .filter-box { padding: 0; }
+.at-export-filters .filter-area { padding: 0; }
+/* each filter row apart from the next (a row's note, "values separated by commas", under its value, not over the
+   next row) */
+.at-export-filters .filter-box { padding: 4px 0; }
 
 .at-export-fields-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
 .at-export-counter { margin-left: 8px; font-size: var(--text-sm); color: var(--text-muted); }
