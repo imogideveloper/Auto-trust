@@ -36,8 +36,10 @@
 
 	function make_fluent_exporter(Base) {
 		return class FluentDataExporter extends Base {
-			make_dialog(filetype = "CSV") {
-				this.file_type = filetype;
+			make_dialog() {
+				// Excel first (user, 2026-11-04); CSV a click away. Frappe's callers (list > Export, Data Import's
+				// template) never choose one: its "CSV" is only the constructor's default
+				this.file_type = "Excel";
 				this.scope = this.exporting_for === "Insert New Records" ? "blank_template" : "all";
 				this.counts = { blank_template: 0, "5_records": 5 };
 				this.groups = this.build_groups();
