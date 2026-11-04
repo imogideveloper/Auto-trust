@@ -2971,6 +2971,32 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	text-align: center;
 }
 
+/* one "Transaksi" menu (the Asset): the connections in the order they began, each with its first date */
+.at-smart-menu {
+	min-width: 280px;
+}
+
+.at-smart-menu-head {
+	padding: 4px 12px 6px;
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	white-space: nowrap;
+}
+
+.at-smart-menu .dropdown-item.at-smart-button {
+	white-space: nowrap;
+}
+
+.at-smart-menu .at-smart-button-label {
+	flex: 1;
+}
+
+.at-smart-button-first {
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	font-variant-numeric: tabular-nums;
+}
+
 /* Payment Entry: Account Currency (From / To) follow the chosen accounts; hidden here, not through the
    doctype (they are mandatory without a default, which Frappe refuses to hide in the meta) */
 [data-page-route="Payment Entry"] .frappe-control:is(

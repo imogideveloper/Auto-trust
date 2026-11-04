@@ -31,9 +31,11 @@ auto_trust.show_when_empty = function (frm, fieldnames) {
 
 // Odoo-style smart buttons: small buttons with a count at the right end of the form's tab bar, each
 // opening the related documents. Call on every refresh with the form's current set (replaces the old).
-//   buttons: [{ label, count, icon, click }]
+//   buttons: [{ label, count, icon, click, first }]
+//   menu:    one "Transaksi" dropdown holding them all, in the order given (the form's connections in the order
+//            they began, form_smart_buttons.js), each with the day its first document was made
 const SMART_BUTTONS_SHOWN = 4; // the rest go into a "+N" menu
-auto_trust.set_smart_buttons = function (frm, buttons) {
+auto_trust.set_smart_buttons = function (frm, buttons, { menu = false } = {}) {
 	const $bar = frm.layout?.wrapper?.find(".form-tabs-list").first();
 	if (!$bar?.length) return;
 	$bar.find(".at-smart-buttons").remove();
@@ -42,6 +44,34 @@ auto_trust.set_smart_buttons = function (frm, buttons) {
 	// as the Connections tab shows them: "?" when too slow to count, at most 99+
 	const format_count = (count) => (count === "?" ? "?" : cint(count) > 99 ? "99+" : cint(count));
 	const $group = $(`<div class="at-smart-buttons"></div>`).appendTo($bar);
+	const menu_item = (button) =>
+		$(`<a class="dropdown-item at-smart-button" href="#">
+			<span class="at-smart-button-label">${frappe.utils.escape_html(__(button.label))}</span>
+			${button.first ? `<span class="at-smart-button-first">${frappe.datetime.str_to_user(String(button.first).slice(0, 10))}</span>` : ""}
+			<span class="at-smart-button-count">${format_count(button.count)}</span>
+		</a>`).on("click", (e) => {
+			e.preventDefault();
+			button.click();
+		});
+
+	if (menu) {
+		const total = buttons.reduce((sum, b) => sum + (b.count === "?" ? 0 : cint(b.count)), 0);
+		const $menu = $(`<div class="dropdown">
+			<button type="button" class="btn btn-default btn-sm at-smart-button" data-toggle="dropdown"
+				aria-haspopup="true" aria-expanded="false">
+				${frappe.utils.icon("list", "sm")}
+				<span class="at-smart-button-label">${__("Transaksi")}</span>
+				<span class="at-smart-button-count">${format_count(total)}</span>
+				${frappe.utils.icon("down", "xs")}
+			</button>
+			<div class="dropdown-menu dropdown-menu-right at-smart-menu">
+				<div class="at-smart-menu-head">${__("Urut dari transaksi pertama")}</div>
+			</div>
+		</div>`).appendTo($group);
+		for (const button of buttons) menu_item(button).appendTo($menu.find(".dropdown-menu"));
+		return;
+	}
+
 	for (const button of buttons.slice(0, SMART_BUTTONS_SHOWN)) {
 		$(`<button type="button" class="btn btn-default btn-sm at-smart-button">
 			${button.icon ? frappe.utils.icon(button.icon, "sm") : ""}
@@ -60,17 +90,7 @@ auto_trust.set_smart_buttons = function (frm, buttons) {
 			aria-haspopup="true" aria-expanded="false" title="${__("More")}">+${rest.length}</button>
 		<div class="dropdown-menu dropdown-menu-right"></div>
 	</div>`).appendTo($group);
-	for (const button of rest) {
-		$(`<a class="dropdown-item at-smart-button" href="#">
-			<span class="at-smart-button-label">${frappe.utils.escape_html(__(button.label))}</span>
-			<span class="at-smart-button-count">${format_count(button.count)}</span>
-		</a>`)
-			.on("click", (e) => {
-				e.preventDefault();
-				button.click();
-			})
-			.appendTo($more.find(".dropdown-menu"));
-	}
+	for (const button of rest) menu_item(button).appendTo($more.find(".dropdown-menu"));
 };
 
 // One label column for the whole form: label | input layouts size the label column per form column (the

@@ -17,9 +17,13 @@
 	// the system's settings (Company, Department, Branch, Letter Head, User, ...): their connections are every
 	// document of the company, not this form's business: no buttons there
 	const SETTINGS_MODULES = ["Setup", "Core", "Desk", "Email", "Custom"];
-	// masters whose connections are every transaction they appear in (user, 2026-10-30: none on the Item)
-	const NO_BUTTONS = ["Item"];
-	const without_buttons = (doctype) => SETTINGS_MODULES.includes(frappe.get_meta(doctype)?.module) || NO_BUTTONS.includes(doctype);
+	// only on a transaction (a submittable doctype: Quotation, SO, SI, RFQ, PO, PI, Asset...), not on a master
+	// (Item, Customer, Supplier...: its connections are every transaction it appears in; user, 2026-11-04)
+	const without_buttons = (doctype) =>
+		SETTINGS_MODULES.includes(frappe.get_meta(doctype)?.module) || !frappe.get_meta(doctype)?.is_submittable;
+	// one "Transaksi" dropdown, the connections in the order they began (user, 2026-11-04: the Asset first; its
+	// buttons kept growing along the tab bar)
+	const AS_MENU = ["Asset"];
 
 	const after_refresh = Dashboard.prototype.after_refresh;
 	Dashboard.prototype.after_refresh = function () {
@@ -48,23 +52,39 @@
 			if (d.count) found[d.doctype] = d;
 		}
 		const doctypes = (this.data.transactions || []).flatMap((group) => group.items);
-		auto_trust.set_smart_buttons(
-			this.frm,
-			[...new Set(doctypes)]
-				.filter((doctype) => found[doctype])
-				.map((doctype) => ({
-					label: LOOKS[doctype]?.label || doctype,
-					icon: LOOKS[doctype]?.icon,
-					count: found[doctype].count,
-					// Connections tab's own click: its filter, or the names of an internal link
-					click: () =>
-						this.open_document_list(
-							$("<div>").attr({
-								"data-doctype": doctype,
-								"data-names": (found[doctype].names || []).join(",") || null,
-							})
-						),
-				}))
-		);
+		const frm = this.frm;
+		const buttons = [...new Set(doctypes)]
+			.filter((doctype) => found[doctype])
+			.map((doctype) => ({
+				doctype,
+				label: LOOKS[doctype]?.label || doctype,
+				icon: LOOKS[doctype]?.icon,
+				count: found[doctype].count,
+				// Connections tab's own click: its filter, or the names of an internal link
+				click: () =>
+					this.open_document_list(
+						$("<div>").attr({
+							"data-doctype": doctype,
+							"data-names": (found[doctype].names || []).join(",") || null,
+						})
+					),
+			}));
+		if (!AS_MENU.includes(frm.doctype)) {
+			auto_trust.set_smart_buttons(frm, buttons);
+			return;
+		}
+		// when each connection began: the earliest first, those not known last (in the tab's order)
+		const linked = Object.fromEntries(buttons.map((b) => [b.doctype, found[b.doctype].names || null]));
+		const docname = frm.docname;
+		frappe
+			.xcall("auto_trust.form_connections.get_first_dates", { doctype: frm.doctype, name: docname, linked })
+			.then((dates) => {
+				if (frm.docname !== docname) return;
+				for (const b of buttons) b.first = dates[b.doctype] || null;
+				const order = (b) => (b.first ? String(b.first) : "9999");
+				buttons.sort((a, b) => order(a).localeCompare(order(b)));
+				auto_trust.set_smart_buttons(frm, buttons, { menu: true });
+			})
+			.catch(() => auto_trust.set_smart_buttons(frm, buttons, { menu: true }));
 	};
 })();
