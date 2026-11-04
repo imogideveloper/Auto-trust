@@ -7,6 +7,7 @@ import "./list_search";
 import "./list_filter_fit";
 import "./list_quick_filters";
 import "./list_transient_filters";
+import "./list_meta_topbar";
 import "./report_chart_toggle";
 import "./report_links";
 import "./report_fit_width";

@@ -8084,3 +8084,33 @@ html[data-theme="light"] {
 [data-page-route="Item"] .frappe-control[data-fieldname="prices_html"] .item-price-table thead tr {
 	background: var(--at-sidebar-active-bg);
 }
+
+/* every list (list_meta_topbar.js): the rows without their right side (modified, comments, like); the count and the
+   "Liked by me" filter in the top bar, before Filter */
+[data-page-route^="List/"] .frappe-list .list-row-container .list-row > .level-right {
+	display: none !important;
+}
+
+.at-list-meta {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin-right: 10px;
+	color: var(--text-muted);
+	font-size: var(--text-sm, 13px);
+	white-space: nowrap;
+}
+
+.at-list-meta .list-liked-by-me {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+}
+
+.at-list-meta .list-liked-by-me.liked .like-icon use {
+	fill: var(--red-500, #e03636);
+}
+
+.at-list-meta .list-liked-by-me.liked .like-icon {
+	--icon-stroke: var(--red-500, #e03636);
+}
