@@ -542,7 +542,7 @@ auto_trust.item_description_formatter = function (value, df, doc) {
 })();
 
 auto_trust.PURCHASE_HEADER_FIELDS = [
-	"purchase_type", "purchase_vendor", "supplier", "vendor_address", "supplier_address", "vendor_reference",
+	"purchase_type", "request_for_quotation", "purchase_vendor", "supplier", "vendor_address", "supplier_address", "vendor_reference",
 	"operating_unit", "schedule_date", "appraiser", "tnt", "unit_kinto", "planned_unit_handover",
 	"planned_ssk_handover", "stnk_owner", "seller_name", "seller_id_no", "seller_phone", "seller_address",
 ];
