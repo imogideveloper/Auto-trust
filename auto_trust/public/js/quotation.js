@@ -9,6 +9,7 @@ frappe.ui.form.on("Quotation", {
 	},
 	setup(frm) {
 		auto_trust.sales_grid_formatters(frm, "Quotation Item");
+		frm.set_query("sales_channel", () => ({ filters: { disabled: 0 } }));
 	},
 	refresh(frm) {
 		// Series and the customer's section on one label column (their inputs in line)

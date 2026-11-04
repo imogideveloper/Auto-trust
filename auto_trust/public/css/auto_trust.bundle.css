@@ -826,19 +826,19 @@ body .form-footer {
 	max-width: none;
 }
 
-/* Sales Order > More Info: Commission & Sales Team in the right column, beside Invoicing (user, 2026-10-28): its Sales
+/* Sales Order / Quotation > More Info: Commission & Sales Team in the right column, beside Invoicing (user, 2026-10-28): its Sales
    Team table half the page wide, so its three columns to fill in (Sales Person, Contribution (%), Incentives); the
    amount and commission rate worked out from them stay in the row's form */
-[data-page-route="Sales Order"] .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col:is([data-fieldname="allocated_amount"], [data-fieldname="commission_rate"]) {
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col:is([data-fieldname="allocated_amount"], [data-fieldname="commission_rate"]) {
 	display: none !important;
 }
 
-[data-page-route="Sales Order"] .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col:is([data-fieldname="allocated_percentage"], [data-fieldname="incentives"]) {
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col:is([data-fieldname="allocated_percentage"], [data-fieldname="incentives"]) {
 	flex: 1 1 0;
 	max-width: none;
 }
 
-[data-page-route="Sales Order"] .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col[data-fieldname="sales_person"] {
+:is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section[data-fieldname="more_info_main_section"] .frappe-control[data-fieldname="sales_team"] :is(.grid-heading-row, .grid-body) .grid-static-col[data-fieldname="sales_person"] {
 	flex: 2 1 0;
 	max-width: none;
 }
@@ -1336,43 +1336,44 @@ body .form-footer {
 	}
 }
 
-/* Sales Order list: every column whole on one line, sized by what it holds (by its fieldname, not its place), Car
+/* Sales Order and Quotation lists (one look, user 2026-11-04; the quotation's Validity where the order has its
+   Delivery Date): every column whole on one line, sized by what it holds (by its fieldname, not its place), Car
    Name the room left; no sideways scroll, no comments, likes or "modified" on the rows (the header's count beside
    the ID). No. Customer is not shown (the name is): eleven columns don't fit at 1920px. Up to 1340px Car Name, Sales
    Person and Operating Unit are not shown either: not enough room for them whole. */
-[data-page-route="List/Sales Order/List"] {
+:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) {
 	--at-id-width: 188px;
 }
 
-[data-page-route="List/Sales Order/List"] .list-row .list-assignments {
+:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row .list-assignments {
 	display: none !important;
 }
 
 @media (min-width: 768px) {
-	[data-page-route="List/Sales Order/List"] .list-row-container {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row-container {
 		width: 100% !important;
 		min-width: 0 !important;
 	}
 
-	[data-page-route="List/Sales Order/List"] .list-row-container > .list-row,
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row-container > .list-row,
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left {
 		flex: 1 1 0 !important;
 		min-width: 0 !important;
 	}
 
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col {
 		margin-right: 4px !important;
 	}
 
-	[data-page-route="List/Sales Order/List"] .list-row-container .list-row > .level-right {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row-container .list-row > .level-right {
 		display: none !important;
 	}
 
-	[data-page-route="List/Sales Order/List"] .list-row-head {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row-head {
 		position: relative;
 	}
 
-	[data-page-route="List/Sales Order/List"] .list-row-head > .level-right {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row-head > .level-right {
 		position: absolute;
 		left: 64px;
 		right: auto !important;
@@ -1388,71 +1389,71 @@ body .form-footer {
 		color: var(--text-muted);
 	}
 
-	[data-page-route="List/Sales Order/List"] .list-row-head > .level-right > .list-liked-by-me {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) .list-row-head > .level-right > .list-liked-by-me {
 		display: none !important;
 	}
 
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-subject {
 		flex: 0 0 var(--at-id-width) !important;
 		min-width: var(--at-id-width) !important;
 		max-width: var(--at-id-width) !important;
 	}
 
 	/* No. Customer: not shown (the name is; it is a filter and a Group By field), the room to Car Name */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_no"] {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_no"] {
 		display: none !important;
 	}
 	/* Customer Name */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_name"] {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_name"] {
 		flex: 120 1 120px !important;
 		min-width: 120px !important;
 		max-width: none !important;
 	}
 	/* No. Polisi */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="license_plate"] {
-		flex: 82 1 82px !important;
-		min-width: 82px !important;
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="license_plate"] {
+		flex: 96 1 96px !important;
+		min-width: 96px !important;
 		max-width: none !important;
 	}
 	/* Sales Type */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="sales_type"] {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="sales_type"] {
 		flex: 80 1 80px !important;
 		min-width: 80px !important;
 		max-width: none !important;
 	}
 	/* Car Name */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="item_description"] {
-		flex: 438 1 438px !important;
-		min-width: 438px !important;
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="item_description"] {
+		flex: 381 1 381px !important;
+		min-width: 381px !important;
 		max-width: none !important;
 	}
 	/* Sales Person */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="salesperson_name"] {
-		flex: 100 1 100px !important;
-		min-width: 100px !important;
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="salesperson_name"] {
+		flex: 140 1 140px !important;
+		min-width: 140px !important;
 		max-width: none !important;
 	}
 	/* Operating Unit */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="operating_unit"] {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="operating_unit"] {
 		flex: 104 1 104px !important;
 		min-width: 104px !important;
 		max-width: none !important;
 	}
-	/* Delivery Date */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="delivery_date"] {
+	/* Delivery Date / Validity */
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col:is([data-fieldname="delivery_date"], [data-fieldname="valid_till"]) {
 		flex: 94 1 94px !important;
 		min-width: 94px !important;
 		max-width: none !important;
 	}
 	/* Grand Total */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="grand_total"] {
-		flex: 132 1 132px !important;
-		min-width: 132px !important;
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="grand_total"] {
+		flex: 152 1 152px !important;
+		min-width: 152px !important;
 		max-width: none !important;
 	}
 
 	/* Status (last) */
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
 		flex: 0 0 160px !important;
 		min-width: 160px !important;
 		max-width: 160px !important;
@@ -1461,10 +1462,10 @@ body .form-footer {
 }
 
 @media (max-width: 1340px) {
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="item_description"],
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="salesperson_name"],
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="operating_unit"],
-	[data-page-route="List/Sales Order/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_no"] {
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="item_description"],
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="salesperson_name"],
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="operating_unit"],
+	:is([data-page-route="List/Sales Order/List"], [data-page-route="List/Quotation/List"]) :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_no"] {
 		display: none !important;
 	}
 }

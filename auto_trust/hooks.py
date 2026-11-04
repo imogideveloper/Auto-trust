@@ -451,6 +451,7 @@ doc_events = {
 			"auto_trust.sales_order.clear_channel",
 			"auto_trust.sales_order.sync_operating_unit",
 			"auto_trust.quotation.set_customer_no",
+			"auto_trust.sales_order.set_car_fields",
 			"auto_trust.cost_center.set_from_branch",
 			"auto_trust.quotation.calculate_commission",
 		],
