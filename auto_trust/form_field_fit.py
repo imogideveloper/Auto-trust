@@ -47,7 +47,7 @@ def get_longest_values(doctype: str, fields: str | list) -> dict:
 	out = {}
 	for fieldname in frappe.parse_json(fields) or []:
 		df = meta.get_field(fieldname)
-		if not df or df.fieldtype not in ("Data", "Link") or df.is_virtual:
+		if not df or df.fieldtype not in ("Data", "Link", "Dynamic Link") or df.is_virtual:
 			continue
 		# (a link showing its record's title, not the stored name: left the column's width)
 		if df.fieldtype == "Link" and frappe.get_meta(df.options).show_title_field_in_link:

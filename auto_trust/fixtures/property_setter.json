@@ -12574,5 +12574,37 @@
   "property_type": "Check",
   "row_name": null,
   "value": "1"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Quotation",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "address_and_contact_tab",
+  "is_system_generated": 1,
+  "modified": "2026-11-04 15:15:54.629315",
+  "module": "Auto Trust",
+  "name": "Quotation-address_and_contact_tab-depends_on",
+  "property": "depends_on",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "party_name"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Quotation",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "disable_rounded_total",
+  "is_system_generated": 1,
+  "modified": "2026-11-04 15:15:54.858337",
+  "module": "Auto Trust",
+  "name": "Quotation-disable_rounded_total-depends_on",
+  "property": "depends_on",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "grand_total"
  }
 ]

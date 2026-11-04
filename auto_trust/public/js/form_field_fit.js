@@ -12,10 +12,19 @@
 		"section_break_39", "sb_last_purchase", "totals", "totals_section", "section_break_tnkm", "rfq_items_total_section",
 		"rfq_totals_section"].map((f) => `.form-section[data-fieldname="${f}"]`)].join(", ");
 	// the input's own padding and, for a link, its open / clear buttons; for a choice, its arrow
-	const EXTRA = { Select: 44, Link: 44, Data: 24 };
+	const EXTRA = { Select: 44, Link: 44, "Dynamic Link": 44, Data: 24 };
 	const GROWTH = 1.25; // room for longer values than stored so far
 	// masters whose links are always narrowed to one kind (by type): sized by what the field has held
 	const FILTERED_MASTERS = ["Account"];
+	// forms that must look the same (user, 2026-11-04: the Quotation as its Sales Order): their inputs sized by the
+	// values stored in all of them, {doctype: {its field: the twin's field}} where the names differ
+	const TWINS = [{ Quotation: { party_name: "customer" }, "Sales Order": {} }];
+	// their series' prefixes (naming_series property setters), for the Series box
+	const TWIN_SERIES = { Quotation: "QT", "Sales Order": "SO" };
+	const twins_of = (doctype) => TWINS.find((group) => doctype in group);
+	// the master a link points to (a Dynamic Link: the one chosen in its type field, a Quotation's Customer)
+	const master_of = (frm, field) =>
+		field.df.fieldtype === "Dynamic Link" ? frm.doc?.[field.df.options] : field.df.options;
 	const longest = {}; // {doctype: name | null}, per session
 	const stored = {}; // {doctype: {fieldname: longest value}}, per session
 	const pending = new Set();
@@ -34,7 +43,8 @@
 			const el = field.$wrapper?.get(0);
 			return (
 				el &&
-				["Select", "Link", "Data"].includes(field.df.fieldtype) &&
+				// (a Dynamic Link only on a twin form, the Quotation's Customer: elsewhere it keeps the column's width)
+				(["Select", "Link", "Data"].includes(field.df.fieldtype) || (field.df.fieldtype === "Dynamic Link" && twins_of(frm.doctype))) &&
 				!field.df.options?.match?.(/^(Email|URL|Phone|Barcode|IBAN)$/) &&
 				el.matches(".form-column > form > .frappe-control") &&
 				!el.closest(TOTALS) &&
@@ -48,15 +58,28 @@
 		const shown = field.$wrapper.find(".control-input-wrapper .control-value").first().text().trim();
 		const now = [field.get_value() || "", shown];
 		// (a saved document's Series shows its name: selling_form.js)
-		if (field.df.fieldname === "naming_series" && !frm.is_new()) now.push(frm.doc.name);
+		if (field.df.fieldname === "naming_series" && !frm.is_new()) {
+			now.push(frm.doc.name);
+			// a twin form: its name in each twin's series too ("QT-2026-00001" as wide as "SO-2026-00001")
+			for (const doctype of Object.keys(twins_of(frm.doctype) || {})) {
+				// (each digit as wide as the widest: the same box whatever the number)
+				if (TWIN_SERIES[doctype])
+					for (const digit of "0123456789")
+						now.push(frm.doc.name.replace(/^[^-]+/, TWIN_SERIES[doctype]).replace(/\d/g, digit));
+			}
+		}
 		if (field.df.fieldtype === "Select") {
 			const options = Array.isArray(field.df.options)
 				? field.df.options.map((o) => o?.label ?? o?.value ?? o)
 				: String(field.df.options || "").split("\n");
+			// (a twin form's Series: every twin's series, "QT-.YYYY.-" as wide as "SO-.YYYY.-")
+			if (field.df.fieldname === "naming_series")
+				for (const doctype of Object.keys(twins_of(frm.doctype) || {}))
+					if (TWIN_SERIES[doctype]) options.push(...options.map((o) => String(o ?? "").replace(/^[^-]+/, TWIN_SERIES[doctype])));
 			return [[...options.map((o) => __(String(o ?? ""))), ...now], false];
 		}
 		const value = stored[frm.doctype]?.[field.df.fieldname];
-		const master = field.df.fieldtype === "Link" ? longest[field.df.options] : undefined;
+		const master = field.df.fieldtype.endsWith("Link") ? longest[master_of(frm, field)] : undefined;
 		// an account: the accounts this field has held (a quarter more room, never past the longest account): an
 		// account field takes one kind only (Debit To: receivable ones), not the chart's longest name
 		if (value && FILTERED_MASTERS.includes(field.df.options)) return [[value, ...now], true, master || null];
@@ -69,18 +92,37 @@
 	function fit(frm) {
 		const fields = fields_of(frm);
 		// the link masters not known yet: asked once, then fitted
-		const unknown = [...new Set(fields.filter((f) => f.df.fieldtype === "Link").map((f) => f.df.options))].filter(
+		const unknown = [...new Set(fields.filter((f) => f.df.fieldtype.endsWith("Link")).map((f) => master_of(frm, f)))].filter(
 			(dt) => dt && !(dt in longest) && !pending.has(dt)
 		);
 		// the form's own text fields and links to big masters: their longest stored values, asked once
 		if (!stored[frm.doctype] && !pending.has(`values:${frm.doctype}`) && !unknown.length) {
-			const ask = fields.filter((f) => ["Data", "Link"].includes(f.df.fieldtype)).map((f) => f.df.fieldname);
+			const ask = fields.filter((f) => ["Data", "Link", "Dynamic Link"].includes(f.df.fieldtype)).map((f) => f.df.fieldname);
 			if (ask.length) {
 				pending.add(`values:${frm.doctype}`);
-				frappe
-					.xcall("auto_trust.form_field_fit.get_longest_values", { doctype: frm.doctype, fields: ask })
-					.then((values) => {
-						stored[frm.doctype] = values || {};
+				// a twin form: each field's longest value in any of them (by the twin's own fieldname)
+				const group = twins_of(frm.doctype) || { [frm.doctype]: {} };
+				const as_in = (doctype, fieldname) => {
+					const own = group[frm.doctype][fieldname] || fieldname; // the field's shared name
+					return Object.entries(group[doctype]).find(([, shared]) => shared === own)?.[0] || own;
+				};
+				Promise.all(
+					Object.keys(group).map((doctype) =>
+						frappe
+							.xcall("auto_trust.form_field_fit.get_longest_values", {
+								doctype,
+								fields: ask.map((f) => as_in(doctype, f)),
+							})
+							.then((values) => Object.fromEntries(ask.map((f) => [f, values?.[as_in(doctype, f)]])))
+					)
+				)
+					.then((all) => {
+						const values = {};
+						for (const f of ask) {
+							const found = all.map((v) => v[f]).filter((v) => v !== undefined);
+							if (found.length) values[f] = found.reduce((a, b) => (String(b).length > String(a).length ? b : a), "");
+						}
+						stored[frm.doctype] = values;
 						fit(frm);
 					})
 					.catch(() => (stored[frm.doctype] = {}))
