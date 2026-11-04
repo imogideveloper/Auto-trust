@@ -3769,8 +3769,15 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 .at-export-dialog { --at-accent: var(--blue-600); --at-accent-hover: var(--blue-700); --at-accent-bg: var(--blue-50); }
 [data-theme="dark"] .at-export-dialog { --at-accent: var(--blue-400); --at-accent-hover: var(--blue-500); --at-accent-bg: rgba(96, 165, 250, .12); }
 .at-export-dialog .modal-dialog { max-width: 800px; }
-/* compact (user, 2026-11-04): in the middle of the screen (modal-dialog-centered), its parts closer together */
+/* compact (user, 2026-11-04): in the middle of the screen (modal-dialog-centered), its parts closer together, never
+   taller than the screen: no scrollbar of its own at the window's edge, only the fields' list scrolls inside it
+   (the list takes what height is left: the dialog's body and each box down to it a flex column) */
+.at-export-dialog.modal { overflow-y: hidden !important; }
 .at-export-dialog .modal-dialog-centered { min-height: calc(100% - 3.5rem); margin-top: 1.75rem; margin-bottom: 1.75rem; }
+.at-export-dialog .modal-content { max-height: calc(100vh - 3.5rem); display: flex; flex-direction: column; }
+.at-export-dialog .modal-body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.at-export-dialog .modal-body :is(.modal-body > div, .form-layout, .form-page, .form-section, .section-body, .form-column, form, .frappe-control, .at-export):has(.at-export-groups) { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.at-export-dialog .at-export-groups { flex: 1 1 auto; }
 .at-export-dialog .modal-footer .btn-primary { background: var(--at-accent); border-color: var(--at-accent); color: #fff; }
 .at-export-dialog .modal-footer .btn-primary:hover { background: var(--at-accent-hover); }
 .at-export-dialog .modal-footer .btn-primary:disabled { opacity: .5; }
@@ -3814,7 +3821,7 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	border: 1px solid var(--border-color); border-bottom: 2px solid var(--gray-400); background: var(--control-bg); color: var(--text-color); outline: none; }
 .at-export-search input:focus { border-bottom-color: var(--at-accent); background: var(--card-bg); }
 
-.at-export-groups { max-height: 40vh; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 16px; }
+.at-export-groups { min-height: 96px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 16px; }
 .at-export-group + .at-export-group { border-top: 1px solid var(--border-color); }
 .at-export-group-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
 .at-export-group-toggle { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; padding: 8px 4px; cursor: pointer; user-select: none; color: var(--text-color); }
