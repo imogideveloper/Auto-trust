@@ -58,6 +58,8 @@
 					secondary_action: () => this.dialog.hide(),
 				});
 				this.dialog.$wrapper.addClass("at-export-dialog");
+				// in the middle of the screen (user, 2026-11-04: "compact center layar")
+				this.dialog.$wrapper.find(".modal-dialog").addClass("modal-dialog-centered");
 
 				// set_value("export_records" / "file_type") from callers updates the cards
 				const set_value = this.dialog.set_value.bind(this.dialog);
@@ -175,7 +177,7 @@
 							<input type="search" placeholder="${__("Search fields")}" aria-label="${__("Search fields")}">
 						</div>
 						<div class="at-export-groups">
-							${this.groups.map((group, i) => this.group_html(group, i === 0)).join("")}
+							${this.groups.map((group) => this.group_html(group, true)).join("")}
 						</div>
 						<div class="at-export-empty hide">${__("No field matches the search")}</div>
 					</div>`);

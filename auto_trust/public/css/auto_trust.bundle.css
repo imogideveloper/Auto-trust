@@ -3768,7 +3768,9 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 /* ---- Export Data dialog, Fluent style (data_exporter_fluent.js) ---------------------------------------------- */
 .at-export-dialog { --at-accent: var(--blue-600); --at-accent-hover: var(--blue-700); --at-accent-bg: var(--blue-50); }
 [data-theme="dark"] .at-export-dialog { --at-accent: var(--blue-400); --at-accent-hover: var(--blue-500); --at-accent-bg: rgba(96, 165, 250, .12); }
-.at-export-dialog .modal-dialog { max-width: 880px; }
+.at-export-dialog .modal-dialog { max-width: 800px; }
+/* compact (user, 2026-11-04): in the middle of the screen (modal-dialog-centered), its parts closer together */
+.at-export-dialog .modal-dialog-centered { min-height: calc(100% - 3.5rem); margin-top: 1.75rem; margin-bottom: 1.75rem; }
 .at-export-dialog .modal-footer .btn-primary { background: var(--at-accent); border-color: var(--at-accent); color: #fff; }
 .at-export-dialog .modal-footer .btn-primary:hover { background: var(--at-accent-hover); }
 .at-export-dialog .modal-footer .btn-primary:disabled { opacity: .5; }
@@ -3786,7 +3788,7 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 .at-export-seg button.active { background: var(--card-bg); color: var(--text-color); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 
 .at-export-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-.at-export-card { display: flex; align-items: flex-start; gap: 8px; text-align: left; padding: 12px; border-radius: 8px;
+.at-export-card { display: flex; align-items: flex-start; gap: 8px; text-align: left; padding: 10px; border-radius: 8px;
 	border: 1px solid var(--border-color); background: var(--card-bg); transition: border-color .12s, background .12s; }
 .at-export-card:hover { border-color: var(--gray-500); }
 .at-export-card.active { border-color: var(--at-accent); background: var(--at-accent-bg); box-shadow: inset 0 0 0 1px var(--at-accent); }
@@ -3812,7 +3814,7 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	border: 1px solid var(--border-color); border-bottom: 2px solid var(--gray-400); background: var(--control-bg); color: var(--text-color); outline: none; }
 .at-export-search input:focus { border-bottom-color: var(--at-accent); background: var(--card-bg); }
 
-.at-export-groups { max-height: 46vh; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 16px; }
+.at-export-groups { max-height: 40vh; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 16px; }
 .at-export-group + .at-export-group { border-top: 1px solid var(--border-color); }
 .at-export-group-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
 .at-export-group-toggle { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; padding: 8px 4px; cursor: pointer; user-select: none; color: var(--text-color); }
@@ -3823,7 +3825,12 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 .at-export-group-count { margin-left: auto; font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .at-export-group.has-selection .at-export-group-count { color: var(--at-accent); font-weight: 600; }
 .at-export-group-check, .at-export-field input { margin: 0 !important; flex: none; }
-.at-export-group-body { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; padding: 4px 16px 12px 32px; }
+/* a field's switch at its column's right edge, its label left (Check = switch, label left) */
+.at-export-field input { order: 2; margin-left: auto !important; }
+.at-export-field .at-export-req { order: 1; }
+/* a group partly chosen: its switch half on */
+.at-export-dialog .at-export-group-head input[type="checkbox"]:indeterminate { border-color: var(--at-sidebar-active-bar); background-image: radial-gradient(circle, var(--at-sidebar-active-bar) 0 6px, transparent 6.5px); background-position: 50% 50%; }
+.at-export-group-body { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; padding: 2px 12px 10px 28px; }
 .at-export-group.open .at-export-group-body { display: grid; }
 .at-export-field { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 5px 4px; border-radius: 4px; cursor: pointer; font-size: var(--text-sm); font-weight: normal; }
 .at-export-field:hover { background: var(--subtle-fg); }
@@ -3836,7 +3843,11 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 .at-export-summary { margin-right: auto; font-size: var(--text-sm); color: var(--text-muted); }
 @media (max-width: 767px) {
 	.at-export-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.at-export-group-body { grid-template-columns: minmax(0, 1fr); }
+	.at-export-group-body { grid-template-columns: minmax(0, 1fr); padding-left: 16px; }
+	/* a phone: the longest labels whole on one line (smaller, the dialog's padding narrower) */
+	.at-export-field { font-size: 12px; gap: 6px; }
+	.at-export-dialog .modal-body { padding: 4px 12px 0; }
+	.at-export-group-body { padding: 2px 8px 8px 12px; }
 }
 
 /* Branch > Location: "Use My Current Location" under the Longitude input, not under its label */
@@ -7524,9 +7535,10 @@ html[data-theme="light"] {
 /* at-check-switch: every Check field a toggle switch (user's choice, global: forms, dialogs, report filters, a
    read-only one too), as the Reconcile dialog's switches: a 40x20 track, its knob grey on the left when off, white on
    the right on the brand blue when on. Frappe draws its checkbox itself (appearance none), so only its look changes.
-   Imogi Finance's Control Action table (a budget's / Budget Plan's checks drawn as HTML: .imf-bm-check) too. Not a
+   Imogi Finance's Control Action table (a budget's / Budget Plan's checks drawn as HTML: .imf-bm-check) and the Export
+   Data dialog's fields and groups (data_exporter_fluent.js) too. Not a
    list's or table's row selection (not a Check field: still a box) */
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"] {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"] {
 	flex: none;
 	width: 40px !important;
 	height: 20px;
@@ -7543,7 +7555,7 @@ html[data-theme="light"] {
 	transition: background-position 0.15s, background-color 0.15s, border-color 0.15s;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"]:checked {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:checked {
 	border: 1px solid var(--at-sidebar-active-bar);
 	background-color: var(--at-sidebar-active-bar);
 	background-image: radial-gradient(circle, #fff 0 6px, transparent 6.5px);
@@ -7551,30 +7563,30 @@ html[data-theme="light"] {
 	background-position: calc(100% - 1px) 50%;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"]:focus {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:focus {
 	box-shadow: none;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"]:focus-visible {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:focus-visible {
 	outline: 2px solid var(--at-sidebar-active-bar);
 	outline-offset: 1px;
 }
 
 /* (read-only: the same switch, faded, not clickable) */
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"]:is(:disabled, .disabled-deselected, .disabled-selected) {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:is(:disabled, .disabled-deselected, .disabled-selected) {
 	opacity: 0.55;
 	box-shadow: none;
 	cursor: default;
 	pointer-events: none;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"]:is(:disabled, .disabled-deselected):not(:checked):not(.disabled-selected) {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:is(:disabled, .disabled-deselected):not(:checked):not(.disabled-selected) {
 	border: 1px solid var(--gray-500, #8d99a6);
 	background-color: var(--fg-color, #fff);
 	background-image: radial-gradient(circle, var(--gray-500, #8d99a6) 0 6px, transparent 6.5px);
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"]:is(:disabled:checked, .disabled-selected) {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:is(:disabled:checked, .disabled-selected) {
 	border: 1px solid var(--at-sidebar-active-bar);
 	background-color: var(--at-sidebar-active-bar);
 	background-image: radial-gradient(circle, #fff 0 6px, transparent 6.5px);
@@ -7583,7 +7595,7 @@ html[data-theme="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check) input[type="checkbox"] {
+	:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"] {
 		transition: none;
 	}
 }
