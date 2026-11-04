@@ -541,6 +541,14 @@ auto_trust.item_description_formatter = function (value, df, doc) {
 	};
 })();
 
+// a Purchase Type as a coloured pill in the lists (RFQ, PO, PI): the same colour for the same type everywhere; in an
+// element (the list reads a formatter's HTML with jQuery)
+auto_trust.PURCHASE_TYPE_COLORS = { Acquisition: "purple", Repair: "blue", GA: "gray" };
+auto_trust.purchase_type_formatter = (value) =>
+	value
+		? `<span class="indicator-pill ${auto_trust.PURCHASE_TYPE_COLORS[value] || "gray"}">${frappe.utils.escape_html(__(value))}</span>`
+		: `<span class="text-muted">–</span>`;
+
 auto_trust.PURCHASE_HEADER_FIELDS = [
 	"purchase_type", "request_for_quotation", "purchase_vendor", "supplier", "vendor_address", "supplier_address", "vendor_reference",
 	"operating_unit", "schedule_date", "appraiser", "tnt", "unit_kinto", "planned_unit_handover",

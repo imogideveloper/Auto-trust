@@ -4431,8 +4431,9 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 }
 
 /* Purchase Invoice list (purchase_invoice_list.js): every column at least as wide as its content, so nothing is
-   cut; the room left shared out in proportion (flex-grow = the width), the ID and the Status fixed. Order: ID,
-   tag (hidden), Supplier Name, Expense Request, Posting Date, Due Date, Grand Total, Outstanding Amount, Status. */
+   cut; the room left shared out in proportion (flex-grow = the width), the ID, the Purchase Type and the Status fixed;
+   sized by fieldname. Supplier Name, Purchase Type, Sumber, Posting Date, Due Date, Grand Total, Outstanding Amount,
+   Status. */
 @media (min-width: 768px) {
 	[data-page-route="List/Purchase Invoice/List"] .list-row-container {
 		width: 100% !important;
@@ -4454,43 +4455,49 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 		max-width: 210px !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="supplier_name"] {
 		flex: 160 1 160px !important;
 		min-width: 160px !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="purchase_type"] {
+		flex: 0 0 112px !important;
+		min-width: 112px !important;
+		max-width: 112px !important;
+	}
+
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="expense_request"] {
 		flex: 125 1 125px !important;
 		min-width: 125px !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="posting_date"] {
 		flex: 95 1 95px !important;
 		min-width: 95px !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="due_date"] {
 		flex: 85 1 85px !important;
 		min-width: 85px !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="grand_total"] {
 		flex: 140 1 140px !important;
 		min-width: 140px !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="outstanding_amount"] {
 		flex: 140 1 140px !important;
 		min-width: 140px !important;
 		max-width: none !important;
 	}
 
-	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
+	[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
 		flex: 0 0 126px !important;
 		min-width: 126px !important;
 		max-width: 126px !important;
@@ -4498,32 +4505,32 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 		padding-left: 16px !important;
 	}
 
-	/* less room: left out in turn the Posting Date, the Due Date, the Expense Request (a filter), the Outstanding */
+	/* less room: left out in turn the Posting Date, the Due Date, the Sumber (a filter), the Outstanding */
 
 	/* the Posting Date */
-	@media (max-width: 1546px) {
-		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+	@media (max-width: 1640px) {
+		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="posting_date"] {
 			display: none !important;
 		}
 	}
 
 	/* the Due Date */
-	@media (max-width: 1446px) {
-		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+	@media (max-width: 1540px) {
+		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="due_date"] {
 			display: none !important;
 		}
 	}
 
-	/* the Expense Request */
-	@media (max-width: 1346px) {
-		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+	/* the Sumber */
+	@media (max-width: 1440px) {
+		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="expense_request"] {
 			display: none !important;
 		}
 	}
 
 	/* the Outstanding Amount */
-	@media (max-width: 1216px) {
-		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+	@media (max-width: 1300px) {
+		[data-page-route="List/Purchase Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="outstanding_amount"] {
 			display: none !important;
 		}
 	}

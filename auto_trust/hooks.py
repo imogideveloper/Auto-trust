@@ -375,6 +375,7 @@ doc_events = {
 		"before_validate": [
 			"auto_trust.cost_center.set_tax_cost_center",
 			"auto_trust.purchase_invoice.set_purchase_details",
+			"auto_trust.purchase_invoice.set_purchase_orders",
 		],
 	},
 	"Purchase Order": {

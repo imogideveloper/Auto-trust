@@ -25,6 +25,8 @@
 
 		formatters: {
 			...(settings.formatters || {}),
+			// the Purchase Type as a coloured pill (as the PO and PI lists)
+			purchase_type: (value) => auto_trust.purchase_type_formatter(value),
 			// the car's name without its plate, which has its own column
 			item_description: auto_trust.item_description_formatter,
 			// the Vendor by its name (its ID on hover)

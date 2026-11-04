@@ -16,3 +16,8 @@ def set_purchase_details(doc, method=None):
 	for field in PURCHASE_DETAILS:
 		if not doc.get(field) and details.get(field):
 			doc.set(field, details[field])
+
+
+def set_purchase_orders(doc, method=None):
+	"""The orders the invoice bills, for its list's Sumber column (an invoice without an Expense Request)"""
+	doc.purchase_orders = ", ".join(dict.fromkeys(row.purchase_order for row in doc.get("items") or [] if row.get("purchase_order")))
