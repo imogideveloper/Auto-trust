@@ -114,3 +114,8 @@ def set_scheduled_date(doc, method=None):
 	time): when the first unit is handed over. RFQ / Purchase Order."""
 	dates = [row.handover_datetime for row in doc.get("items") or [] if row.get("handover_datetime")]
 	doc.scheduled_date = min(get_datetime(d) for d in dates) if dates else None
+
+
+def set_item_summary(doc, method=None):
+	"""The ordered items' codes, for the list: the first, the others on hover"""
+	doc.item_summary = ", ".join(dict.fromkeys(row.item_code for row in doc.get("items") or [] if row.item_code))

@@ -8,6 +8,7 @@
 //   after_subject: fieldnames moved right next to the first (subject) column, in this order
 //   drop_columns:  fieldnames (or "name" for the ID) not shown as columns, e.g. the ID when it repeats the
 //                  subject
+//   column_labels: {fieldname: label} a column's head in the list only (the field keeps its label on the form)
 (() => {
 	const ListView = frappe.views.ListView;
 	if (!ListView || ListView.prototype._auto_trust_columns) return;
@@ -65,6 +66,13 @@
 			const slots = this.columns.map((col, i) => i).filter((i) => rank(this.columns[i]) > -1);
 			const ordered = slots.map((i) => this.columns[i]).sort((a, b) => rank(a) - rank(b));
 			slots.forEach((slot, i) => (this.columns[slot] = ordered[i]));
+		}
+
+		const { column_labels } = this.settings || {};
+		if (column_labels) {
+			this.columns = this.columns.map((col) =>
+				col.df && column_labels[col.df.fieldname] ? { ...col, df: { ...col.df, label: column_labels[col.df.fieldname] } } : col
+			);
 		}
 	};
 })();

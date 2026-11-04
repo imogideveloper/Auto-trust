@@ -386,6 +386,7 @@ doc_events = {
 			"auto_trust.cost_center.set_tax_cost_center",
 			"auto_trust.purchase_order.set_deliver_to",
 			"auto_trust.purchase_order.set_scheduled_date",
+			"auto_trust.purchase_order.set_item_summary",
 		],
 		"on_submit": [
 			"auto_trust.purchase_order.set_approval_date",
