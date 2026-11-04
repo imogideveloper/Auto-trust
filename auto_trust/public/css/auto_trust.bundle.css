@@ -8117,3 +8117,105 @@ html[data-theme="light"] {
 [data-page-route^="List/"] .frappe-list .list-row-container .list-row > .level-right {
 	display: none !important;
 }
+
+/* Asset Depreciation Schedule list (asset_depreciation_schedule_list.js): every column whole on one line, sized by
+   what it holds, the asset's name the room left; no sideways scroll. Aset, Kategori, Cabang, Perolehan, Nilai Buku,
+   Progres, Berikutnya, Status; on narrower screens Perolehan, then Kategori left out. No "Create" on an empty list (a
+   schedule is made by its asset). */
+[data-page-route="List/Asset Depreciation Schedule/List"] {
+	--at-id-width: 204px;
+}
+
+[data-page-route="List/Asset Depreciation Schedule/List"] .btn-new-doc {
+	display: none !important;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Asset Depreciation Schedule/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Asset Depreciation Schedule/List"] .list-row-container > .list-row,
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 4px !important;
+	}
+
+	[data-page-route="List/Asset Depreciation Schedule/List"] .list-row-container .list-row > .level-right {
+		display: none !important;
+	}
+
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Aset */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="asset_name"] {
+		flex: 240 1 200px !important;
+		min-width: 200px !important;
+		max-width: none !important;
+	}
+	/* Kategori */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="asset_category"] {
+		flex: 0 0 212px !important;
+		min-width: 212px !important;
+		max-width: 212px !important;
+	}
+	/* Cabang */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="location"] {
+		flex: 0 0 80px !important;
+		min-width: 80px !important;
+		max-width: 80px !important;
+	}
+	/* Perolehan, Nilai Buku (whole rupiahs, up to billions); Progres right-aligned as they */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:is([data-fieldname="net_purchase_amount"], [data-fieldname="book_value"]) {
+		flex: 0 0 136px !important;
+		min-width: 136px !important;
+		max-width: 136px !important;
+	}
+	[data-page-route="List/Asset Depreciation Schedule/List"] .list-row-head .list-row-col:is([data-fieldname="net_purchase_amount"], [data-fieldname="book_value"], [data-fieldname="booked_depreciations"]) {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	/* Progres */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="booked_depreciations"] {
+		flex: 0 0 76px !important;
+		min-width: 76px !important;
+		max-width: 76px !important;
+	}
+	/* Berikutnya */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="next_depreciation_date"] {
+		flex: 0 0 100px !important;
+		min-width: 100px !important;
+		max-width: 100px !important;
+		/* apart from the right-aligned numbers before it */
+		padding-left: 20px !important;
+	}
+	/* Status (last) */
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 84px !important;
+		min-width: 84px !important;
+		max-width: 84px !important;
+		padding-left: 12px !important;
+	}
+}
+
+/* less room: left out in turn Perolehan, Kategori (on the form) */
+@media (max-width: 1679px) {
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="net_purchase_amount"] {
+		display: none !important;
+	}
+}
+
+@media (max-width: 1499px) {
+	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="asset_category"] {
+		display: none !important;
+	}
+}

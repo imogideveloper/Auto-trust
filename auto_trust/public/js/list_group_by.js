@@ -11,6 +11,7 @@
 //   group_by_levels: {
 //       fields:    fieldnames offered for grouping (a date field offered by its parts)
 //       sum_field: optional Currency field summed per group, shown beside the count when it is not a column
+//       not_summed: optional number columns left without a subtotal (a count of its own, as "10 / 96")
 //       labels:    optional { level: (value) => label } for a group's value
 //   }
 // (false turns the button off). Without it: the doctype's Link and Select fields, the Check fields shown in the
@@ -344,7 +345,8 @@
 	const NOT_SUMMED = /balance|rate|price|percent/i;
 	function sum_columns(listview) {
 		return (listview.columns || [])
-			.filter((col) => col.type === "Field" && NUMBER_TYPES.includes(col.df?.fieldtype) && !NOT_SUMMED.test(col.df.fieldname))
+			.filter((col) => col.type === "Field" && NUMBER_TYPES.includes(col.df?.fieldtype) && !NOT_SUMMED.test(col.df.fieldname)
+				&& !(listview.settings?.group_by_levels?.not_summed || []).includes(col.df.fieldname))
 			.map((col) => col.df);
 	}
 

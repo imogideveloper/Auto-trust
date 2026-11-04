@@ -79,7 +79,8 @@ def get_groups(
 	quarter ("2026-Q4"), month ("2026-10"), ISO week ("2026-W42") or day; date groups come newest first."""
 	meta = frappe.get_meta(doctype)
 	filters = list(frappe.parse_json(filters) or [])
-	or_filters = frappe.parse_json(or_filters) or None
+	# (an unset argument comes as "": the request's form encoding of null)
+	or_filters = (frappe.parse_json(or_filters) if or_filters else None) or None
 	for parent_level, value in frappe.parse_json(parents) or []:
 		filters.extend(_group_filters(meta, doctype, parent_level, value))
 

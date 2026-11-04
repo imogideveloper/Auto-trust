@@ -71,6 +71,7 @@ doctype_js = {
 	"Supplier": "public/js/supplier.js",
 }
 doctype_list_js = {
+	"Asset Depreciation Schedule": "public/js/asset_depreciation_schedule_list.js",
 	"Customer": "public/js/customer_list.js",
 	"Delivery Note": "public/js/delivery_note_list.js",
 	"Employee": "public/js/employee_list.js",
@@ -343,6 +344,17 @@ doc_events = {
 	"Address": {
 		"before_naming": "auto_trust.address.set_address_title",
 	},
+	"Asset": {
+		"on_update": "auto_trust.asset_depreciation_schedule.refresh_of_asset",
+		"on_update_after_submit": "auto_trust.asset_depreciation_schedule.refresh_of_asset",
+	},
+	"Asset Depreciation Schedule": {
+		"validate": "auto_trust.asset_depreciation_schedule.set_summary",
+	},
+	"Asset Movement": {
+		"on_submit": "auto_trust.asset_depreciation_schedule.refresh_of_asset_movement",
+		"on_cancel": "auto_trust.asset_depreciation_schedule.refresh_of_asset_movement",
+	},
 	"Branch": {
 		"validate": "auto_trust.branch.set_location",
 		"on_update": "auto_trust.branch.sync_shift_location",
@@ -483,8 +495,14 @@ doc_events = {
 		"before_validate": "auto_trust.unreconcile_payment.set_summary",
 	},
 	"Journal Entry": {
-		"on_submit": "auto_trust.payment_order.update_payment_status",
-		"on_cancel": "auto_trust.payment_order.update_payment_status",
+		"on_submit": [
+			"auto_trust.payment_order.update_payment_status",
+			"auto_trust.asset_depreciation_schedule.refresh_of_journal_entry",
+		],
+		"on_cancel": [
+			"auto_trust.payment_order.update_payment_status",
+			"auto_trust.asset_depreciation_schedule.refresh_of_journal_entry",
+		],
 	},
 	"Payment Request": {
 		"before_validate": [

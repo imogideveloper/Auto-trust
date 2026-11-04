@@ -12606,5 +12606,53 @@
   "property_type": "Data",
   "row_name": null,
   "value": "grand_total"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Asset Depreciation Schedule",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "net_purchase_amount",
+  "is_system_generated": 1,
+  "modified": "2026-11-04 18:20:14.001107",
+  "module": "Auto Trust",
+  "name": "Asset Depreciation Schedule-net_purchase_amount-in_list_view",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "row_name": null,
+  "value": "1"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Asset Depreciation Schedule",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "asset",
+  "is_system_generated": 1,
+  "modified": "2026-11-04 18:20:14.001107",
+  "module": "Auto Trust",
+  "name": "Asset Depreciation Schedule-asset-in_list_view",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "row_name": null,
+  "value": "0"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Asset Depreciation Schedule",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "status",
+  "is_system_generated": 1,
+  "modified": "2026-11-04 18:20:14.001107",
+  "module": "Auto Trust",
+  "name": "Asset Depreciation Schedule-status-in_standard_filter",
+  "property": "in_standard_filter",
+  "property_type": "Check",
+  "row_name": null,
+  "value": "1"
  }
 ]
