@@ -13,10 +13,14 @@ SIDEBAR_LINKS = [
 	("Buying", "Supplier Group", "Purchase Type", "DocType", "Purchase Type"),
 	("Buying", "Purchase Type", "Purchase Team", "DocType", "Purchase Team"),
 	("Buying", "Purchase Team", "Purchase Commission Rate", "DocType", "Purchase Commission Rate"),
+	# the incentive of the team preparing a unit for resale (the commission above: the team finding it)
+	("Buying", "Purchase Commission Rate", "Incentive Rate", "DocType", "Incentive Rate"),
 	# who approves (imogi_finance): the purchases (Request for Quotation, else its Purchase Order) among the rest
 	("Buying", "Purchase Commission Rate", "Approval Setting", "DocType", "Approval Setting"),
 	# money paid / received without an invoice (imogi_finance), beside the Payment Entry
 	("Payments", "Payment Entry", "Administrative Payment Voucher", "DocType", "Payment Voucher"),
+	# each owner branch's units (Item's Cabang Pemilik), at home or dititip elsewhere: by the stock reports
+	("Stock", "Stock Ageing", "Stok per Cabang Pemilik", "Report", "Stok per Cabang Pemilik"),
 	# next to the Profit and Loss Statement it compares by cost center: same sidebar and breadcrumb
 	(
 		"Financial Reports",
@@ -35,6 +39,8 @@ SIDEBAR_HIDDEN = [
 	("Buying", "Supplier Quotation Comparison"),
 	# no Point of Sale (see SIDEBAR_HIDDEN_SECTIONS)
 	("ERPNext Settings", "POS Settings"),
+	# (see SIDEBAR_HIDDEN_SECTIONS: Payroll's setup)
+	("Payroll", "Payroll Settings"),
 ]
 
 # (workspace sidebar, section label): a whole section dropped, its heading and every link under it. Auto Trust
@@ -42,6 +48,9 @@ SIDEBAR_HIDDEN = [
 # entries / settings, and the loyalty program that goes with it).
 SIDEBAR_HIDDEN_SECTIONS = [
 	("Selling", "POS"),
+	# HRMS's payroll setup (Salary Component, Salary Structure): with the rest of the first-time configuration in the
+	# Payroll Indonesia sidebar (its "Konfigurasi Awal"), not in two places (user, 2026-11-09)
+	("Payroll", "Setup"),
 ]
 
 
@@ -57,7 +66,32 @@ SIDEBAR_RELINKS = [
 
 # Desktop icons (modules) Auto Trust doesn't use, hidden from the desktop / app switcher: a used-car dealer
 # makes nothing, runs no projects and subcontracts nothing. The doctypes stay (a link to them still opens).
-HIDDEN_DESKTOP_ICONS = ["Projects", "Manufacturing", "Subcontracting"]
+# HRMS's Payroll too: its payroll is run from the Payroll Indonesia icon (the same doctypes, in the order of the
+# process; user, 2026-11-09) — its doctypes stay in use, so it is not in HIDDEN_FEATURE_SIDEBARS
+HIDDEN_DESKTOP_ICONS = [
+	"Projects",
+	"Manufacturing",
+	"Subcontracting",
+	"Performance",
+	"Recruitment",
+	"Tenure",
+	"Payroll",
+	"Tax & Benefits",
+]
+
+# HRMS modules Auto Trust doesn't use (user, 2026-11-09: "performance, recruitment sembunyikan termasuk fitur2 dan
+# laporanya"; Tenure too, its onboarding / separation / grievance / training and employee reports): besides their
+# desktop icons, every DocType and Report of these sidebars left out of the desk at boot
+# (hide_boot_features): the search bar, the "new" menu, the other sidebars (HR's built from its module) and the
+# Connections of other forms (Employee: Appraisal, Job Applicant...). The doctypes stay: a link or URL still opens.
+# {sidebar Frappe would pick: the one shown instead}: a doctype of a hidden icon's sidebar opened (Payroll Entry,
+# Salary Slip...) shows the sidebar it is run from. Frappe picks the sidebar of the doctype's own app (HRMS's
+# Payroll); sidebar_redirects.js swaps it (boot: at_sidebar_redirects, set by hide_boot_features).
+SIDEBAR_REDIRECTS = {"Payroll": "Payroll Indonesia"}
+
+# (Tax & Benefits: India's income tax exemptions and benefits; PPh 21 is worked out by payroll_indonesia)
+HIDDEN_FEATURE_SIDEBARS = ["Performance", "Recruitment", "Tenure", "Tax & Benefits"]
+HIDDEN_FEATURES_KEPT = {"HR Settings"}  # (shared with the modules in use)
 
 
 # Sidebar labels too long for one line at the sidebar's width (260px, auto_trust.bundle.css): a short label in
@@ -107,6 +141,36 @@ SIDEBAR_LABELS = {
 }
 
 
+# (workspace sidebar, section label, section icon, [(link type, link, label)]): a section of our own at the end of a
+# standard sidebar, with its links (added if missing)
+SIDEBAR_SECTIONS = [
+	# the kinds of difference a customer's payment is settled with (Payment Entry > Selisih Pembayaran)
+	("Payments", "Setup", "setting", [("DocType", "Payment Difference Type", "Payment Difference Type")]),
+]
+
+
+def add_sidebar_sections():
+	for sidebar, section, icon, links in SIDEBAR_SECTIONS:
+		if not frappe.db.exists("Workspace Sidebar", sidebar):
+			continue
+		doc = frappe.get_doc("Workspace Sidebar", sidebar)
+		links = [link for link in links if frappe.db.exists(link[0], link[1]) and not any(row.link_to == link[1] for row in doc.items)]
+		if not links:
+			continue
+		if not any(row.type == "Section Break" and row.label == section for row in doc.items):
+			doc.append("items", {"type": "Section Break", "label": section, "icon": icon, "indent": 1, "collapsible": 1})
+		# (the links under their section: right after its last item)
+		start = next(i for i, row in enumerate(doc.items) if row.type == "Section Break" and row.label == section)
+		end = next((i for i in range(start + 1, len(doc.items)) if doc.items[i].type == "Section Break"), len(doc.items))
+		for offset, (link_type, link_to, label) in enumerate(links):
+			row = doc.append("items", {"type": "Link", "link_type": link_type, "link_to": link_to, "label": label, "child": 1, "collapsible": 1})
+			doc.items.remove(row)
+			doc.items.insert(end + offset, row)
+		for idx, item in enumerate(doc.items, start=1):
+			item.idx = idx
+		doc.save(ignore_permissions=True)
+
+
 def add_sidebar_links():
 	"""Put our DocTypes and reports into ERPNext's standard workspace sidebars.
 
@@ -140,6 +204,7 @@ def add_sidebar_links():
 		for idx, item in enumerate(doc.items, start=1):
 			item.idx = idx
 		doc.save(ignore_permissions=True)
+	add_sidebar_sections()
 	remove_sidebar_links()
 	relink_sidebar_links()
 	shorten_sidebar_labels()
@@ -227,3 +292,42 @@ def shorten_boot_sidebar_labels(bootinfo):
 			short = SIDEBAR_LABELS.get(item.get("label"))
 			if short:
 				item["label"] = short
+
+
+def hidden_features():
+	"""(doctypes, reports) of HIDDEN_FEATURE_SIDEBARS, from their sidebar rows."""
+	rows = frappe.get_all(
+		"Workspace Sidebar Item",
+		filters={"parenttype": "Workspace Sidebar", "parent": ("in", HIDDEN_FEATURE_SIDEBARS), "link_type": ("in", ["DocType", "Report"])},
+		fields=["link_type", "link_to"],
+	)
+	doctypes = {r.link_to for r in rows if r.link_type == "DocType" and r.link_to and r.link_to not in HIDDEN_FEATURES_KEPT}
+	reports = {r.link_to for r in rows if r.link_type == "Report" and r.link_to}
+	return doctypes, reports
+
+
+def hide_boot_features(bootinfo):
+	"""extend_bootinfo: HIDDEN_FEATURE_SIDEBARS' doctypes and reports out of the user's desk (see above)."""
+	bootinfo["at_sidebar_redirects"] = SIDEBAR_REDIRECTS
+	# our doctypes placed in a standard sidebar (SIDEBAR_SECTIONS): opened in it, not in their own app's
+	bootinfo["at_entity_sidebars"] = {link_to: sidebar for sidebar, _s, _i, links in SIDEBAR_SECTIONS for _t, link_to, _l in links}
+	doctypes, reports = hidden_features()
+	if not doctypes and not reports:
+		return
+	user = bootinfo.get("user") or {}
+	for key in ("can_read", "can_search", "can_create", "in_create", "can_get_report"):
+		if isinstance(user.get(key), list):
+			user[key] = [d for d in user[key] if d not in doctypes]
+	all_reports = user.get("all_reports")
+	if isinstance(all_reports, dict):
+		for name in list(all_reports):
+			report = all_reports[name] or {}
+			if name in reports or report.get("ref_doctype") in doctypes:
+				del all_reports[name]
+	hidden = doctypes | reports
+	for name, sidebar in (bootinfo.get("workspace_sidebar_item") or {}).items():
+		if name in HIDDEN_FEATURE_SIDEBARS:
+			continue
+		items = sidebar.get("items") if isinstance(sidebar, dict) else None
+		if items:
+			sidebar["items"] = [i for i in items if i.get("link_to") not in hidden]

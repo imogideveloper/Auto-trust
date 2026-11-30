@@ -224,7 +224,7 @@ body.at-capturing * {
 	/* Payment Entry / Supplier / Address / Item Price / Request for Quotation header sections (and the Bank Transaction /
 	   Bank Account / Bank Statement Import forms): one label column for the whole form (width measured by auto_trust.align_label_column),
 	   so the inputs of every section and of both columns start at the same x */
-	:is([data-page-route="Sales Invoice"] .tab-pane[id$="-more_info_tab"] .form-section:not(.at-totals-under, [data-fieldname="section_break_30"], [data-fieldname="section_break_43"]), :is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section:is([data-fieldname="series_status_section"], [data-fieldname="customer_section"]), [data-page-route="Payment Entry"], [data-page-route="Supplier"], [data-page-route="Address"], [data-page-route="Item Price"], [data-page-route="Designation"], [data-page-route="Purchase Team"], [data-page-route="Employee"], [data-page-route="Branch"], [data-page-route="Company"], [data-page-route="Tax Invoice OCR Upload"], [data-page-route="Tax Invoice OCR Settings"], [data-page-route="Tax Payment Batch"], [data-page-route="Tax Period Closing"], [data-page-route="Approval Setting"], [data-page-route="Expense Request"] .form-section:not(.at-totals-under), [data-page-route="Purchase Invoice"] .form-section:not(.at-totals-under), [data-page-route="Administrative Payment Voucher"] .form-section:not(.at-totals-under), [data-page-route="Additional Budget Request"], [data-page-route="Budget Reclass Request"], [data-page-route="Internal Charge"], [data-page-route="Cash Bank Daily Report"], [data-page-route="Cash Bank Settings"], [data-page-route="Bank Transaction"], [data-page-route="Bank Account"], [data-page-route="Bank Statement Import"], [data-page-route="Bank Reconciliation Tool"] .form-section:not([data-fieldname="section_break_1"]), [data-page-route="Budget"] .form-section:not([data-fieldname="section_break_wkqb"])) .form-column > form,
+	:is([data-page-route="Sales Invoice"] .tab-pane[id$="-more_info_tab"] .form-section:not(.at-totals-under, [data-fieldname="section_break_30"], [data-fieldname="section_break_43"]), :is([data-page-route="Sales Order"], [data-page-route="Quotation"]) .form-section:is([data-fieldname="series_status_section"], [data-fieldname="customer_section"]), [data-page-route="Payment Entry"], [data-page-route="Supplier"], [data-page-route="Address"], [data-page-route="Item Price"], [data-page-route="Designation"], [data-page-route="Purchase Team"], [data-page-route="Employee"], [data-page-route="Payroll Entry"], [data-page-route="Payroll Settings"], [data-page-route="Salary Structure Assignment"], [data-page-route="Branch"], [data-page-route="Company"], [data-page-route="Tax Invoice OCR Upload"], [data-page-route="Tax Invoice OCR Settings"], [data-page-route="Tax Payment Batch"], [data-page-route="Tax Period Closing"], [data-page-route="Approval Setting"], [data-page-route="Expense Request"] .form-section:not(.at-totals-under), [data-page-route="Purchase Invoice"] .form-section:not(.at-totals-under), [data-page-route="Administrative Payment Voucher"] .form-section:not(.at-totals-under), [data-page-route="Additional Budget Request"], [data-page-route="Budget Reclass Request"], [data-page-route="Internal Charge"], [data-page-route="Cash Bank Daily Report"], [data-page-route="Cash Bank Settings"], [data-page-route="Bank Transaction"], [data-page-route="Bank Account"], [data-page-route="Bank Statement Import"], [data-page-route="Bank Reconciliation Tool"] .form-section:not([data-fieldname="section_break_1"]), [data-page-route="Budget"] .form-section:not([data-fieldname="section_break_wkqb"])) .form-column > form,
 	:is([data-page-route="Request for Quotation"] .form-section[data-fieldname^="rfq_"]:not([data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]), [data-page-route="Purchase Order"] .form-section:is([data-fieldname^="pur_"], [data-fieldname="taxes_section"]), :is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) .form-section:is([data-fieldname="other_info_section"], [data-fieldname="approval_section"], [data-fieldname^="level_"], [data-fieldname="rejection_section"])) .form-column > form {
 		grid-template-columns: var(--at-label-width, max-content) minmax(0, 1fr) !important;
 	}
@@ -377,6 +377,17 @@ body.at-capturing * {
 	)
 	:is(.control-value, input) {
 	background: var(--at-sidebar-active-bg);
+}
+
+/* ...and every total under a table (align_totals_under_column: Expense Request, Payment Voucher, Customer Receipt,
+   Purchase Invoice...), each read-only value in its own tinted box as the order totals above (user 2026-11-13) */
+.form-section.at-totals-under .frappe-control:is([data-fieldtype="Currency"], [data-fieldtype="Float"], [data-fieldtype="Int"], [data-fieldtype="Percent"]) .control-value {
+	background: var(--at-sidebar-active-bg);
+}
+
+/* ...the amount on one line, whole (its box widened to it by align_totals_under_column) */
+.form-section.at-totals-under .frappe-control .control-value {
+	white-space: nowrap;
 }
 
 /* each header cell paints its own grey; let the row tint show through */
@@ -2171,11 +2182,11 @@ button.at-gb-item:hover {
 }
 
 /* Sales Invoice list: every column whole on one line, sized by what it holds (by its fieldname, not its place),
-   Car Name the room left; no comments, likes or "modified" on the rows (the header's count beside the ID). Up to
-   1340px Car Name and No. Customer (the name is shown) are not shown: not enough room for them whole. The ID without
-   its "ACC-" (sales_invoice_list.js). */
+   Customer and Unit / Item sharing the room left (most of it to Unit / Item); no comments, likes or "modified" on the rows (the header's count
+   beside the ID); no sideways scroll (measured at 1280 / 1366 / 1440 / 1680 / 1920). On narrower screens No.
+   Customer (the name is shown), then Unit / Item left out. The ID without its "ACC-" (sales_invoice_list.js). */
 [data-page-route="List/Sales Invoice/List"] {
-	--at-id-width: 164px;
+	--at-id-width: 150px;
 }
 
 [data-page-route="List/Sales Invoice/List"] .list-row .list-assignments {
@@ -2234,59 +2245,61 @@ button.at-gb-item:hover {
 
 	/* No. Customer */
 	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_no"] {
-		flex: 92 1 92px !important;
-		min-width: 92px !important;
-		max-width: none !important;
+		flex: 0 0 96px !important;
+		min-width: 96px !important;
+		max-width: 96px !important;
 	}
-	/* Customer Name */
+	/* Customer */
 	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_name"] {
-		flex: 120 1 120px !important;
-		min-width: 120px !important;
+		flex: 30 1 130px !important;
+		min-width: 130px !important;
 		max-width: none !important;
 	}
-	/* No. Polisi */
-	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="license_plate"] {
-		flex: 82 1 82px !important;
-		min-width: 82px !important;
+	/* Unit / Item */
+	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="items_summary"] {
+		flex: 300 1 160px !important;
+		min-width: 160px !important;
 		max-width: none !important;
 	}
-	/* Car Name */
-	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="item_description"] {
-		flex: 440 1 440px !important;
-		min-width: 440px !important;
-		max-width: none !important;
-	}
-	/* Posting Date */
+	/* Tanggal */
 	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="posting_date"] {
-		flex: 90 1 90px !important;
-		min-width: 90px !important;
-		max-width: none !important;
+		flex: 0 0 84px !important;
+		min-width: 84px !important;
+		max-width: 84px !important;
 	}
-	/* Grand Total */
-	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="grand_total"] {
-		flex: 132 1 132px !important;
-		min-width: 132px !important;
-		max-width: none !important;
+	/* Total, Sisa (whole rupiah, up to billions), right-aligned */
+	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:is([data-fieldname="grand_total"], [data-fieldname="outstanding_amount"]) {
+		flex: 0 0 128px !important;
+		min-width: 128px !important;
+		max-width: 128px !important;
 	}
-	/* Outstanding Amount */
-	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="outstanding_amount"] {
-		flex: 140 1 140px !important;
-		min-width: 140px !important;
+	[data-page-route="List/Sales Invoice/List"] .list-row-head .list-row-col:is([data-fieldname="grand_total"], [data-fieldname="outstanding_amount"]) {
+		justify-content: flex-end;
+		text-align: right;
+	}
+
+	/* the status pill whole (Frappe stops a pill at 150px, its text cut) */
+	[data-page-route="List/Sales Invoice/List"] .list-row-container .indicator-pill {
 		max-width: none !important;
 	}
 
-	/* Status (last) */
+	/* Status (last): "Overdue · Partly Paid · 49 hari" */
 	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
-		flex: 0 0 164px !important;
-		min-width: 164px !important;
-		max-width: 164px !important;
+		flex: 0 0 216px !important;
+		min-width: 216px !important;
+		max-width: 216px !important;
 		padding-left: 12px !important;
 	}
 }
 
-@media (max-width: 1340px) {
-	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="item_description"],
+@media (max-width: 1679px) {
 	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="customer_no"] {
+		display: none !important;
+	}
+}
+
+@media (max-width: 1439px) {
+	[data-page-route="List/Sales Invoice/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="items_summary"] {
 		display: none !important;
 	}
 }
@@ -2953,6 +2966,49 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	gap: 6px;
 }
 
+/* a form's own menu after them (auto_trust.set_tab_bar_menu): at the very end */
+.form-tabs-list .at-tab-menu {
+	flex: none;
+	margin-left: auto;
+	padding: 0 var(--padding-sm, 8px);
+}
+
+.form-tabs-list .at-smart-buttons ~ .at-tab-menu {
+	margin-left: 0;
+	padding-left: 0;
+}
+
+.at-tab-menu .dropdown-item {
+	white-space: nowrap;
+}
+
+/* a form's own actions at the top of its info panel (auto_trust.set_panel_actions) */
+.at-panel-actions {
+	padding: 6px 0;
+}
+
+.at-panel-action,
+.at-panel-action:hover {
+	display: flex;
+	color: var(--text-color);
+	text-decoration: none;
+}
+
+.at-panel-action .form-sidebar-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.at-panel-action .form-sidebar-label {
+	color: var(--text-color);
+}
+
+.at-panel-action:hover .form-sidebar-label {
+	color: var(--at-sidebar-active-text);
+}
+
 /* the ones past the first four, in the "+N" menu: label left, count right */
 .dropdown-item.at-smart-button {
 	display: flex;
@@ -3144,7 +3200,6 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 	:is([data-page-route="Request for Quotation"] .form-section[data-fieldname^="rfq_"]:not([data-fieldname="rfq_items_total_section"], [data-fieldname="rfq_totals_section"]), [data-page-route="Purchase Order"] .form-section:is([data-fieldname^="pur_"], [data-fieldname="taxes_section"]), :is([data-page-route="Request for Quotation"], [data-page-route="Purchase Order"]) .form-section:is([data-fieldname="other_info_section"], [data-fieldname="approval_section"], [data-fieldname^="level_"], [data-fieldname="rejection_section"])) .frappe-control:is(
 			[data-fieldname="purchase_type"],
 			[data-fieldname="vendor_reference"],
-			[data-fieldname="seller_id_no"],
 			[data-fieldname="seller_phone"]
 		)
 		.control-input-wrapper {
@@ -3157,7 +3212,9 @@ body:not(.full-width) .std-form-layout .form-section .section-body {
 			[data-fieldname="operating_unit"],
 			[data-fieldname="set_warehouse"],
 			[data-fieldname="stnk_owner"],
-			[data-fieldname="seller_name"]
+			[data-fieldname="seller_name"],
+			[data-fieldname="seller_id_no"],
+			[data-fieldname="seller_address"]
 		)
 		.control-input-wrapper {
 		max-width: 340px;
@@ -4377,7 +4434,7 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 /* Employee list (employee_list.js): every column at least as wide as its content, so nothing is cut; the room
    left shared out to the text columns in proportion to their widths (flex-grow = the width; they may shrink,
    but not below their min-width), the ID (with the photo) and the Status fixed. Order: ID, tag (hidden), Full Name, Personal Email, Department, Designation,
-   Branch, Status. */
+   Branch, Cost Center, Status. */
 @media (min-width: 768px) {
 	/* the rows as wide as the list (Frappe sizes them to their content, fit-content): the columns grow into it */
 	[data-page-route="List/Employee/List"] .list-row-container {
@@ -4431,27 +4488,39 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 	}
 
 	[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+		flex: 175 1 175px !important;
+		min-width: 175px !important;
+		max-width: none !important;
+	}
+
+	[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
 		flex: 0 0 72px !important;
 		min-width: 72px !important;
 		max-width: 72px !important;
 	}
 
-	/* less room: the Status (the list shows the active ones), then the Designation, then (a laptop) the Personal
-	   Email left out, the others whole */
-	@media (max-width: 1750px) {
-		[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(8) {
+	/* less room: the Status (the list shows the active ones), then the Designation, then the Personal Email, then
+	   (a small laptop) the Branch (the Cost Center names it) left out, the others whole */
+	@media (max-width: 1785px) {
+		[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(9) {
 			display: none !important;
 		}
 	}
 
-	@media (max-width: 1670px) {
+	@media (max-width: 1705px) {
 		[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
 			display: none !important;
 		}
 	}
 
-	@media (max-width: 1510px) {
+	@media (max-width: 1545px) {
 		[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+			display: none !important;
+		}
+	}
+
+	@media (max-width: 1320px) {
+		[data-page-route="List/Employee/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(7) {
 			display: none !important;
 		}
 	}
@@ -5920,40 +5989,15 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 }
 
 
-/* totals in line with a column, on a tinted block (align_totals_under_column with block: true, e.g. the
-   Expense Request's Total / PPN / PPh / PPN Rounding / Grand Total): from the widest label (--at-total-label)
-   to the end of the values, 12px each side and 6px above / below */
-@media (min-width: 768px) {
-	.form-section.at-totals-block .form-column > form {
-		position: relative;
-	}
-
-	.form-section.at-totals-block .form-column > form::before {
-		content: "";
-		position: absolute;
-		top: -6px;
-		bottom: -6px;
-		right: calc(var(--at-total-right, 0px) - 12px);
-		width: calc(var(--at-total-width, 0px) + var(--at-total-label, 120px) + 16px + 24px);
-		border-radius: var(--border-radius-md, 8px);
-		background: var(--at-sidebar-active-bg);
-		pointer-events: none;
-	}
-
-	.form-section.at-totals-block .form-column > form > .frappe-control {
-		z-index: 1;
-	}
-}
-
 /* Purchase Invoice > Items: no Download / Upload buttons under the table (the Total sits on that row, see
    purchase_invoice.js) */
 [data-page-route="Purchase Invoice"] .frappe-control[data-fieldname="items"] .grid-footer :is(.grid-download, .grid-upload) {
 	display: none !important;
 }
 
-/* totals on a tinted block over sections one after another (Purchase Invoice: taxes, Grand Total, Outstanding):
-   one block, without the headings, dividers and gaps between them (first / last marked by
-   align_totals_under_column) */
+/* totals over sections one after another (Purchase Invoice: taxes, Grand Total, Outstanding): one block, without
+   the headings, dividers and gaps between them (first / last marked by align_totals_under_column); each value in
+   its own tinted box as everywhere (user 2026-11-13), no tint behind the block */
 @media (min-width: 768px) {
 	.form-section.at-totals-block:not(.at-totals-block-first) {
 		border-top: 0 !important;
@@ -5976,20 +6020,6 @@ body[data-route="query-report/Profit and Loss per Cost Center"] .datatable .dt-c
 		padding-top: 0 !important;
 		padding-bottom: 0 !important;
 		margin: 0 !important;
-	}
-
-	/* up a little over the previous section's block: no seam between them */
-	.form-section.at-totals-block:not(.at-totals-block-first) .form-column > form::before {
-		top: -6px;
-		border-top-left-radius: 0;
-		border-top-right-radius: 0;
-	}
-
-	/* down over the last total's bottom margin, to the next section's block */
-	.form-section.at-totals-block:not(.at-totals-block-last) .form-column > form::before {
-		bottom: -8px;
-		border-bottom-left-radius: 0;
-		border-bottom-right-radius: 0;
 	}
 }
 
@@ -7604,9 +7634,10 @@ html[data-theme="light"] {
    read-only one too), as the Reconcile dialog's switches: a 40x20 track, its knob grey on the left when off, white on
    the right on the brand blue when on. Frappe draws its checkbox itself (appearance none), so only its look changes.
    Imogi Finance's Control Action table (a budget's / Budget Plan's checks drawn as HTML: .imf-bm-check) and the Export
-   Data dialog's fields and groups (data_exporter_fluent.js) too. Not a
+   Data dialog's fields and groups (data_exporter_fluent.js) too, and every MultiCheck's options (User > Roles,
+   Role Profile, column pickers: user 2026-11-11). Not a
    list's or table's row selection (not a Check field: still a box) */
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"] {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"] {
 	flex: none;
 	width: 40px !important;
 	height: 20px;
@@ -7623,7 +7654,7 @@ html[data-theme="light"] {
 	transition: background-position 0.15s, background-color 0.15s, border-color 0.15s;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:checked {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"]:checked {
 	border: 1px solid var(--at-sidebar-active-bar);
 	background-color: var(--at-sidebar-active-bar);
 	background-image: radial-gradient(circle, #fff 0 6px, transparent 6.5px);
@@ -7631,30 +7662,30 @@ html[data-theme="light"] {
 	background-position: calc(100% - 1px) 50%;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:focus {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"]:focus {
 	box-shadow: none;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:focus-visible {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"]:focus-visible {
 	outline: 2px solid var(--at-sidebar-active-bar);
 	outline-offset: 1px;
 }
 
 /* (read-only: the same switch, faded, not clickable) */
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:is(:disabled, .disabled-deselected, .disabled-selected) {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"]:is(:disabled, .disabled-deselected, .disabled-selected) {
 	opacity: 0.55;
 	box-shadow: none;
 	cursor: default;
 	pointer-events: none;
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:is(:disabled, .disabled-deselected):not(:checked):not(.disabled-selected) {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"]:is(:disabled, .disabled-deselected):not(:checked):not(.disabled-selected) {
 	border: 1px solid var(--gray-500, #8d99a6);
 	background-color: var(--fg-color, #fff);
 	background-image: radial-gradient(circle, var(--gray-500, #8d99a6) 0 6px, transparent 6.5px);
 }
 
-:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"]:is(:disabled:checked, .disabled-selected) {
+:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"]:is(:disabled:checked, .disabled-selected) {
 	border: 1px solid var(--at-sidebar-active-bar);
 	background-color: var(--at-sidebar-active-bar);
 	background-image: radial-gradient(circle, #fff 0 6px, transparent 6.5px);
@@ -7663,9 +7694,23 @@ html[data-theme="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head) input[type="checkbox"] {
+	:is(.frappe-control[data-fieldtype="Check"], .imf-bm-check, .at-export-field, .at-export-group-head, .frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox) input[type="checkbox"] {
 		transition: none;
 	}
+}
+
+/* at-check-switch-hit: a switch turns on / off by a click on the switch itself only (user, 2026-11-10: "harus tepat
+   klik di switch togglenya"), not anywhere on its row: Frappe wraps the checkbox in its <label>, which toggles it from
+   its text and the empty space beside it. The label lets clicks through; the switch, a description's info icon and
+   links in the label take them. Every Check field (forms, dialogs, filters). */
+.frappe-control[data-fieldtype="Check"] .checkbox > label {
+	pointer-events: none;
+}
+.frappe-control[data-fieldtype="Check"] .checkbox > label :is(input[type="checkbox"], .info-trigger, .info-card, a) {
+	pointer-events: auto;
+}
+.frappe-control[data-fieldtype="Check"] .checkbox > label input[type="checkbox"]:not(:disabled) {
+	cursor: pointer;
 }
 
 /* at-check-switch-row: a Check field in a label-left form (user, 2026-10-28, global): its label in the column's label
@@ -8102,6 +8147,98 @@ html[data-theme="light"] {
 	max-width: 100%;
 }
 
+/* Company > Accounts (user, 2026-11-09): sections side by side, each of them one column:
+     Default Accounts         | Exchange Gain / Loss, Round Off, Deferred Accounting (one under the other)
+     Advance Payments         | Exchange Rate Revaluation Settings
+     Fixed Asset Defaults     | Budget Detail
+   Each side its own label column and input width (company_form.js), the left as wide as it needs; when the right
+   one would be too narrow, one under the other. */
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side {
+	display: grid;
+	grid-template-columns: var(--at-company-left) minmax(0, 1fr);
+	/* Chart of Accounts, Exchange Gain / Loss, Round Off, Deferred Accounting, then the room left by Default
+	   Accounts' height */
+	grid-template-rows: auto auto auto auto 1fr;
+	grid-auto-rows: auto;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section {
+	grid-column: 1 / -1;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="section_break_28"] {
+	grid-column: 1 / -1;
+	grid-row: 1;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="default_settings"] {
+	grid-column: 1;
+	grid-row: 2 / 6;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="exchange_gain__loss_section"] {
+	grid-column: 2;
+	grid-row: 2;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="round_off_section"] {
+	grid-column: 2;
+	grid-row: 3;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="deferred_accounting_section"] {
+	grid-column: 2;
+	grid-row: 4;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="advance_payments_section"] {
+	grid-column: 1;
+	grid-row: 6;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="exchange_rate_revaluation_settings_section"] {
+	grid-column: 2;
+	grid-row: 6;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="fixed_asset_defaults"] {
+	grid-column: 1;
+	grid-row: 7;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section[data-fieldname="budget_detail"] {
+	grid-column: 2;
+	grid-row: 7;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section:is([data-fieldname="default_settings"], [data-fieldname="advance_payments_section"], [data-fieldname="fixed_asset_defaults"], [data-fieldname="exchange_gain__loss_section"], [data-fieldname="round_off_section"], [data-fieldname="deferred_accounting_section"], [data-fieldname="exchange_rate_revaluation_settings_section"], [data-fieldname="budget_detail"]) .section-body > .form-column {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+/* the gutter between the sides: 10px each */
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section:is([data-fieldname="default_settings"], [data-fieldname="advance_payments_section"], [data-fieldname="fixed_asset_defaults"]) {
+	padding-right: 0 !important;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section:is([data-fieldname="default_settings"], [data-fieldname="advance_payments_section"], [data-fieldname="fixed_asset_defaults"]) .section-body > .form-column {
+	padding-right: 10px;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section:is([data-fieldname="exchange_gain__loss_section"], [data-fieldname="round_off_section"], [data-fieldname="deferred_accounting_section"], [data-fieldname="exchange_rate_revaluation_settings_section"], [data-fieldname="budget_detail"]) {
+	padding-left: 0 !important;
+}
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section:is([data-fieldname="exchange_gain__loss_section"], [data-fieldname="round_off_section"], [data-fieldname="deferred_accounting_section"], [data-fieldname="exchange_rate_revaluation_settings_section"], [data-fieldname="budget_detail"]) .section-body > .form-column {
+	padding-left: 10px;
+}
+/* (the right ones' titles at their labels' x, as on the left) */
+[data-page-route="Company"] .tab-pane.active.at-company-side-by-side > .form-section:is([data-fieldname="exchange_gain__loss_section"], [data-fieldname="round_off_section"], [data-fieldname="deferred_accounting_section"], [data-fieldname="exchange_rate_revaluation_settings_section"], [data-fieldname="budget_detail"]) > .section-head {
+	margin-left: -5px;
+}
+
+/* a tab of a long-valued column beside a short-valued one (company_form.js): two columns, the left one as wide as its
+   values, each column's inputs one width */
+[data-page-route="Company"] .tab-pane.at-company-split .form-section .section-body > .form-column:first-child:not(:last-child) {
+	flex: 0 0 var(--at-company-column-0);
+	max-width: var(--at-company-column-0);
+}
+[data-page-route="Company"] .tab-pane.at-company-split .form-section .section-body > .form-column:first-child:not(:last-child) + .form-column {
+	flex: 1 1 0;
+	max-width: none;
+}
+[data-page-route="Company"] .tab-pane.at-company-split .form-section .section-body > .form-column:first-child > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="Code"]) .control-input-wrapper {
+	max-width: var(--at-company-input-0) !important;
+}
+[data-page-route="Company"] .tab-pane.at-company-split .form-section .section-body > .form-column + .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="Code"]) .control-input-wrapper {
+	max-width: var(--at-company-input-1) !important;
+}
+
 /* Item > Pricing (ERPNext's item_prices.html): without its note ("All active prices for this item across buying
    and selling price lists."); its table's header on the tinted block of the other tables */
 [data-page-route="Item"] .frappe-control[data-fieldname="prices_html"] div:has(> .text-extra-muted) {
@@ -8218,4 +8355,1609 @@ html[data-theme="light"] {
 	[data-page-route="List/Asset Depreciation Schedule/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="asset_category"] {
 		display: none !important;
 	}
+}
+
+/* Asset Capitalization list (asset_capitalization_list.js): every column whole on one line, sized by what it holds,
+   the asset's name the room left; no sideways scroll. Aset, Kategori, Cabang, Komponen, Tanggal, Nilai, Status; on
+   narrower screens Kategori left out (it is in the Filter / Group By). */
+[data-page-route="List/Asset Capitalization/List"] {
+	--at-id-width: 204px;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Asset Capitalization/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Asset Capitalization/List"] .list-row-container > .list-row,
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 2px !important;
+	}
+
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Aset */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="title"] {
+		flex: 240 1 200px !important;
+		min-width: 200px !important;
+		max-width: none !important;
+	}
+	/* Kategori */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="asset_category"] {
+		flex: 0 0 200px !important;
+		min-width: 200px !important;
+		max-width: 200px !important;
+	}
+	/* Cabang */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="location"] {
+		flex: 0 0 84px !important;
+		min-width: 84px !important;
+		max-width: 84px !important;
+	}
+	/* Komponen ("4 stok · 1 jasa") */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="components"] {
+		flex: 0 0 96px !important;
+		min-width: 96px !important;
+		max-width: 96px !important;
+	}
+	/* Tanggal */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="posting_date"] {
+		flex: 0 0 84px !important;
+		min-width: 84px !important;
+		max-width: 84px !important;
+	}
+	/* Nilai (whole rupiahs, up to billions), right-aligned */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="total_value"] {
+		flex: 0 0 128px !important;
+		min-width: 128px !important;
+		max-width: 128px !important;
+	}
+	[data-page-route="List/Asset Capitalization/List"] .list-row-head .list-row-col[data-fieldname="total_value"] {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	/* Status (last) */
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 96px !important;
+		min-width: 96px !important;
+		max-width: 96px !important;
+		padding-left: 12px !important;
+	}
+}
+
+@media (max-width: 1499px) {
+	[data-page-route="List/Asset Capitalization/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="asset_category"] {
+		display: none !important;
+	}
+}
+
+/* Asset Depreciation Schedule > Depreciation Schedule (the table): read, not searched, so no filter row under the
+   header; every column in one weight (Frappe bolds the required ones); no required asterisks once the schedule is
+   submitted (Frappe's submitted-form, on the page itself); widths by what they hold: the date narrow, the two
+   amounts one width, Journal Entry the rest. 119px = check 31 + No. 48 + edit 40. Header "Accumulated Depreciation"
+   (property setter). */
+[data-page-route="Asset Depreciation Schedule"] [data-fieldname="depreciation_schedule"] .grid-heading-row .filter-row {
+	display: none !important;
+}
+
+[data-page-route="Asset Depreciation Schedule"] [data-fieldname="depreciation_schedule"] .grid-heading-row.with-filter {
+	height: 32px;
+}
+
+[data-page-route="Asset Depreciation Schedule"] [data-fieldname="depreciation_schedule"] .grid-static-col.bold {
+	font-weight: inherit !important;
+}
+
+[data-page-route="Asset Depreciation Schedule"].submitted-form [data-fieldname="depreciation_schedule"] .grid-heading-row .static-area.reqd::after {
+	content: none !important;
+}
+
+[data-page-route="Asset Depreciation Schedule"] [data-fieldname="depreciation_schedule"] .grid-row > .data-row > [data-fieldname="schedule_date"] {
+	flex: 0 0 calc((100% - 119px) * 0.18);
+	max-width: calc((100% - 119px) * 0.18);
+}
+
+[data-page-route="Asset Depreciation Schedule"] [data-fieldname="depreciation_schedule"] .grid-row > .data-row > :is([data-fieldname="depreciation_amount"], [data-fieldname="accumulated_depreciation_amount"]) {
+	flex: 0 0 calc((100% - 119px) * 0.26);
+	max-width: calc((100% - 119px) * 0.26);
+}
+
+[data-page-route="Asset Depreciation Schedule"] [data-fieldname="depreciation_schedule"] .grid-row > .data-row > [data-fieldname="journal_entry"] {
+	flex: 0 0 calc((100% - 119px) * 0.3);
+	max-width: calc((100% - 119px) * 0.3);
+}
+
+/* Stock Entry list (stock_entry_list.js): every column whole on one line, no sideways scroll. Jenis, Dari, Ke share
+   the room left (the warehouses without " - AT", the full name on hover); Tanggal, Nilai, Status sized by what they
+   hold (Status fits "In Transit" / "Submitted"). Under 1440px Jenis left out (Dari / Ke tell it: a receipt has no
+   Dari, an issue no Ke; it is in the Filter / Group By). */
+[data-page-route="List/Stock Entry/List"] {
+	--at-id-width: 212px;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Stock Entry/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Stock Entry/List"] .list-row-container > .list-row,
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 2px !important;
+	}
+
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Jenis */
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="stock_entry_type"] {
+		flex: 130 1 122px !important;
+		min-width: 122px !important;
+		max-width: none !important;
+	}
+	/* Dari, Ke */
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:is([data-fieldname="source_warehouses"], [data-fieldname="target_warehouses"]) {
+		flex: 180 1 176px !important;
+		min-width: 176px !important;
+		max-width: none !important;
+	}
+	/* Tanggal */
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="posting_date"] {
+		flex: 0 0 84px !important;
+		min-width: 84px !important;
+		max-width: 84px !important;
+	}
+	/* Nilai (whole rupiahs, up to billions), right-aligned */
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="total_amount"] {
+		flex: 0 0 128px !important;
+		min-width: 128px !important;
+		max-width: 128px !important;
+	}
+	[data-page-route="List/Stock Entry/List"] .list-row-head .list-row-col[data-fieldname="total_amount"] {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	/* Status (last) */
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 96px !important;
+		min-width: 96px !important;
+		max-width: 96px !important;
+		padding-left: 12px !important;
+	}
+}
+
+@media (max-width: 1439px) {
+	[data-page-route="List/Stock Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="stock_entry_type"] {
+		display: none !important;
+	}
+}
+
+/* Supplier > Settings: "Allow purchase invoice creation without purchase order / receipt" each on one line (user,
+   2026-11-05: "jangan wraptext, bikin 1 baris"), not wrapped at the switch rows' 280px: their column's label track
+   as wide as its longest label, its switches (Is Transporter's too) lined up after it */
+@media (min-width: 768px) {
+	[data-page-route="Supplier"] .form-layout .form-section .form-column:has(> form > .frappe-control[data-fieldname^="allow_purchase_invoice_creation_without_"]) > form {
+		grid-template-columns: max-content minmax(0, 1fr) !important;
+	}
+
+	[data-page-route="Supplier"] .form-layout .form-section .form-column:has(> form > .frappe-control[data-fieldname^="allow_purchase_invoice_creation_without_"]) > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > .label-area {
+		max-width: none !important;
+		white-space: nowrap !important;
+	}
+}
+
+/* Supplier > More Info (user, 2026-11-05: "jarak antar field bikin proporsional"): Supplier Details (right) no taller
+   than Website + Print Language beside it (72px, its two rows), so no empty band under the left column before
+   Customer Numbers; Website as wide as Print Language (form_field_fit.js sizes it to the stored values: 120px) */
+@media (min-width: 768px) {
+	[data-page-route="Supplier"] .frappe-control[data-fieldname="supplier_details"] textarea {
+		height: 72px !important;
+		min-height: 72px !important;
+	}
+
+	[data-page-route="Supplier"] .frappe-control[data-fieldname="website"] .control-input-wrapper {
+		max-width: 266px !important;
+	}
+}
+
+/* Vehicle Log list (vehicle_log_list.js, user 2026-11-09): every column whole on one line, no sideways scroll.
+   Kendaraan, Pengemudi, Keterangan share the room left, Keterangan the most (the whole text on hover); Tanggal, Odometer, Biaya, Status
+   sized by what they hold. Under 1440px Pengemudi left out (in the Filter / Group By). */
+[data-page-route="List/Vehicle Log/List"] {
+	--at-id-width: 208px;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Vehicle Log/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Vehicle Log/List"] .list-row-container > .list-row,
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 2px !important;
+	}
+
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Kendaraan */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="license_plate"] {
+		flex: 120 1 236px !important;
+		min-width: 236px !important;
+		max-width: none !important;
+	}
+	/* Pengemudi */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="employee"] {
+		flex: 150 1 150px !important;
+		min-width: 150px !important;
+		max-width: none !important;
+	}
+	/* Keterangan */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="at_purpose"] {
+		flex: 300 1 260px !important;
+		min-width: 260px !important;
+		max-width: none !important;
+	}
+	/* Tanggal */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="date"] {
+		flex: 0 0 84px !important;
+		min-width: 84px !important;
+		max-width: 84px !important;
+	}
+	/* Odometer ("120.570 km"), right-aligned */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="odometer"] {
+		flex: 0 0 80px !important;
+		min-width: 80px !important;
+		max-width: 80px !important;
+	}
+	/* Biaya (whole rupiahs, up to tens of millions), right-aligned */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="at_total_cost"] {
+		flex: 0 0 100px !important;
+		min-width: 100px !important;
+		max-width: 100px !important;
+	}
+	[data-page-route="List/Vehicle Log/List"] .list-row-head .list-row-col:is([data-fieldname="odometer"], [data-fieldname="at_total_cost"]) {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	/* Status (last) */
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 92px !important;
+		min-width: 92px !important;
+		max-width: 92px !important;
+		padding-left: 12px !important;
+	}
+}
+
+@media (max-width: 1439px) {
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="employee"] {
+		display: none !important;
+	}
+}
+
+/* under 1680px Kendaraan the plate alone (the model on hover): Keterangan, what the user typed, the room */
+@media (min-width: 768px) and (max-width: 1679px) {
+	[data-page-route="List/Vehicle Log/List"] .at-vl-model {
+		display: none;
+	}
+
+	[data-page-route="List/Vehicle Log/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="license_plate"] {
+		flex: 100 1 96px !important;
+		min-width: 96px !important;
+	}
+}
+
+/* Leave Application list (leave_application_list.js, user 2026-11-09): every column whole on one line, no sideways
+   scroll. Keterangan takes the room left (a long reason whole on hover); the others sized by what they hold. Under
+   1440px Keterangan left out (on the form). */
+[data-page-route="List/Leave Application/List"] {
+	--at-id-width: 196px;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Leave Application/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Leave Application/List"] .list-row-container > .list-row,
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 2px !important;
+	}
+
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Karyawan ("Daniel Ritchie Indriyanto Supatra" whole) */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="employee_name"] {
+		flex: 0 0 228px !important;
+		min-width: 228px !important;
+		max-width: 228px !important;
+	}
+	/* Jenis Cuti ("Leave Without Pay") */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="leave_type"] {
+		flex: 0 0 136px !important;
+		min-width: 136px !important;
+		max-width: 136px !important;
+	}
+	/* Periode (across years: "28 Des 2026 – 2 Jan 2027") */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="from_date"] {
+		flex: 0 0 182px !important;
+		min-width: 182px !important;
+		max-width: 182px !important;
+	}
+	/* Hari ("0,5 hari", "90 hari"), right-aligned */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="total_leave_days"] {
+		flex: 0 0 72px !important;
+		min-width: 72px !important;
+		max-width: 72px !important;
+	}
+	/* Keterangan (apart from Hari's right-aligned days) */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="description"] {
+		flex: 200 1 140px !important;
+		min-width: 140px !important;
+		max-width: none !important;
+		padding-left: 16px !important;
+	}
+	[data-page-route="List/Leave Application/List"] .list-row-head .list-row-col[data-fieldname="total_leave_days"] {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	/* Status (last) */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 92px !important;
+		min-width: 92px !important;
+		max-width: 92px !important;
+		padding-left: 12px !important;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1439px) {
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="description"] {
+		display: none !important;
+	}
+	/* (Karyawan the room left instead) */
+	[data-page-route="List/Leave Application/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="employee_name"] {
+		flex: 1 1 228px !important;
+		max-width: none !important;
+	}
+}
+
+/* Leave Application > Allocated Leaves (leave_application_form.js): the balance table without its section's own title
+   and collapse (the tab's label says it), the whole tab wide */
+[data-page-route="Leave Application"] [data-fieldname="at_allocated_leaves_html"] .form-dashboard-section > .section-head {
+	display: none;
+}
+[data-page-route="Leave Application"] [data-fieldname="at_allocated_leaves_html"] .form-dashboard-section {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+/* (its header on the tinted block of the other tables, user 2026-11-09) */
+[data-page-route="Leave Application"] [data-fieldname="at_allocated_leaves_html"] table thead tr {
+	background: var(--at-sidebar-active-bg);
+}
+[data-page-route="Leave Application"] [data-fieldname="at_allocated_leaves_html"] table thead th {
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+/* Leave Control Panel > Select Employees (HRMS's employee datatable, user 2026-11-09): its header on the tinted block
+   of the other tables (Frappe greys the header's content, hence the long selector) */
+[data-page-route="Leave Control Panel"] [data-fieldname="employees_html"] .datatable .dt-header :is(.dt-row-header, .dt-cell--header, .dt-cell--header .dt-cell__content) {
+	background-color: var(--at-sidebar-active-bg, var(--subtle-fg));
+}
+/* (a row under the mouse on the header's block colour, user 2026-11-09) */
+[data-page-route="Leave Control Panel"] [data-fieldname="employees_html"] .datatable .dt-scrollable .dt-row:hover > .dt-cell {
+	background-color: var(--at-sidebar-active-bg, var(--subtle-fg));
+}
+
+/* Leave Policy Assignment list (leave_policy_assignment_list.js, user 2026-11-09): every column whole on one line,
+   no sideways scroll. Karyawan and Kebijakan share the room left; ID, Periode, Status sized by what they hold. */
+[data-page-route="List/Leave Policy Assignment/List"] {
+	--at-id-width: 216px;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Leave Policy Assignment/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Leave Policy Assignment/List"] .list-row-container > .list-row,
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 2px !important;
+	}
+
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Karyawan */
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="employee_name"] {
+		flex: 100 1 200px !important;
+		min-width: 200px !important;
+		max-width: none !important;
+	}
+	/* Kebijakan (its title) */
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="leave_policy"] {
+		flex: 100 1 160px !important;
+		min-width: 160px !important;
+		max-width: none !important;
+	}
+	/* Periode ("1 Jan – 31 Des 2026") */
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="effective_from"] {
+		flex: 0 0 150px !important;
+		min-width: 150px !important;
+		max-width: 150px !important;
+	}
+	/* Status (last) */
+	[data-page-route="List/Leave Policy Assignment/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 92px !important;
+		min-width: 92px !important;
+		max-width: 92px !important;
+		padding-left: 12px !important;
+	}
+}
+
+/* Payroll Entry list (payroll_entry_list.js, user 2026-11-09): every column whole on one line, no sideways scroll.
+   Periode takes the room left; Karyawan, the totals and Tahap sized by what they hold. */
+[data-page-route="List/Payroll Entry/List"] {
+	--at-id-width: 204px;
+}
+
+@media (min-width: 768px) {
+	[data-page-route="List/Payroll Entry/List"] .list-row-container {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Payroll Entry/List"] .list-row-container > .list-row,
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 2px !important;
+	}
+
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 var(--at-id-width) !important;
+		min-width: var(--at-id-width) !important;
+		max-width: var(--at-id-width) !important;
+	}
+
+	/* Periode ("September 2026", apart from the ID) */
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="start_date"] {
+		flex: 1 1 140px !important;
+		min-width: 140px !important;
+		max-width: none !important;
+		padding-left: 12px !important;
+	}
+	/* Karyawan ("120 orang"), right-aligned */
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="number_of_employees"] {
+		flex: 0 0 96px !important;
+		min-width: 96px !important;
+		max-width: 96px !important;
+	}
+	/* Total Gross, Dibayar (up to "Rp 1.234.567.890"), right-aligned */
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:is([data-fieldname="at_gross"], [data-fieldname="at_net"]) {
+		flex: 0 0 160px !important;
+		min-width: 160px !important;
+		max-width: 160px !important;
+	}
+	[data-page-route="List/Payroll Entry/List"] .list-row-head .list-row-col:is([data-fieldname="number_of_employees"], [data-fieldname="at_gross"], [data-fieldname="at_net"]) {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	/* Tahap (last, "Slip Disubmit") */
+	[data-page-route="List/Payroll Entry/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		flex: 0 0 128px !important;
+		min-width: 128px !important;
+		max-width: 128px !important;
+		padding-left: 16px !important;
+	}
+}
+
+/* Payroll Entry form (payroll_entry_form.js, user 2026-11-09 "antar section tidak simetris"): every input on a tab one
+   width (--at-pe-input: the widest it needs), so they end at the same x as they start (the label column: the
+   form-wide rule above); the content-sized widths of form_field_fit.js overridden */
+[data-page-route="Payroll Entry"] .tab-pane .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Text Editor"]) .control-input-wrapper {
+	width: 100%;
+	max-width: var(--at-pe-input, none) !important;
+}
+
+/* Symmetric forms (form_symmetric.js, its FORMS): every input one width (--at-sym-input, the widest it needs), the
+   content-sized widths of form_field_fit.js overridden; a switch's label on one line (the label column is sized to
+   it, not capped at 280px); in one column when label and input don't fit in half the width */
+.at-sym .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Text Editor"], [data-fieldtype="Small Text"]) .control-input-wrapper {
+	width: 100%;
+	max-width: var(--at-sym-input, none) !important;
+}
+[data-page-route] .at-sym .form-column > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > .label-area {
+	max-width: none;
+	white-space: nowrap;
+}
+.at-sym.at-sym-one-column .form-section .section-body > .form-column {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+/* Payroll Settings form (payroll_settings_form.js, user 2026-11-09 "tidak simetris"): every input one width
+   (--at-ps-input: the widest it needs), the content-sized widths of form_field_fit.js overridden; in one column when
+   label and input don't fit in half the width (at-ps-one-column), so every label shows on one line */
+[data-page-route="Payroll Settings"] .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="HTML"], [data-fieldtype="Text Editor"]) .control-input-wrapper {
+	width: 100%;
+	max-width: var(--at-ps-input, none) !important;
+}
+/* (a switch's label on one line: the label column is sized to it, not capped at 280px as on other forms) */
+[data-page-route="Payroll Settings"] .form-column > form > .frappe-control[data-fieldtype="Check"] > .checkbox > label > .label-area {
+	max-width: none;
+	white-space: nowrap;
+}
+[data-page-route="Payroll Settings"] .form-layout.at-ps-one-column .form-section .section-body > .form-column,
+[data-page-route="Payroll Settings"] .at-ps-one-column .form-section .section-body > .form-column {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+/* Vehicle Log form (vehicle_log_form.js, user 2026-11-09 "simetris"): one label column for the whole form
+   (--at-label-width), so every section's inputs start at the same x; every input one width (--at-vl-input), so
+   they end at the same x too (Model / Make no longer the whole column) */
+@media (min-width: 768px) {
+	[data-page-route="Vehicle Log"] .form-layout .form-section:not(.at-totals-under) .form-column > form {
+		grid-template-columns: var(--at-label-width, max-content) minmax(0, 1fr) !important;
+	}
+
+	[data-page-route="Vehicle Log"] .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="Small Text"], [data-fieldtype="Text"]) .control-input-wrapper {
+		width: 100%;
+		max-width: var(--at-vl-input, none) !important;
+	}
+}
+
+/* Payment Entry: Get Outstanding Invoices / Orders picker (payment_entry.js at_outstanding_dialog): the party's
+   outstanding documents in a table, ticked rows tinted like a selected list row; header tinted like the other
+   tables; the table scrolls inside the dialog when long, its header kept in view. */
+.at-outstanding-dialog .modal-dialog {
+	max-width: 860px;
+}
+
+.at-outstanding-dialog .at-ofd-intro,
+.at-outstanding-dialog .at-ofd-selected {
+	margin: 0 0 var(--margin-md);
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	line-height: 1.5;
+}
+
+.at-outstanding-dialog .at-ofd-selected {
+	margin: var(--margin-md) 0 0;
+}
+
+.at-outstanding-dialog .at-ofd-selected .at-ofd-warn,
+.at-outstanding-dialog .at-ofd-selected .at-ofd-warn b {
+	color: var(--orange-700, #b45309);
+}
+
+.at-outstanding-dialog .at-ofd-intro b,
+.at-outstanding-dialog .at-ofd-selected b {
+	color: var(--text-color);
+	font-weight: var(--weight-medium);
+}
+
+.at-outstanding-dialog .at-ofd-table-wrap {
+	max-height: min(52vh, 460px);
+	overflow-y: auto;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+}
+
+.at-outstanding-dialog .at-ofd-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--text-sm);
+}
+
+.at-outstanding-dialog .at-ofd-table th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--at-sidebar-active-bg, var(--subtle-fg));
+	color: var(--text-color);
+	font-weight: var(--weight-medium);
+	white-space: nowrap;
+}
+
+.at-outstanding-dialog .at-ofd-table :is(th, td) {
+	padding: 8px 10px;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--border-color);
+	white-space: nowrap;
+}
+
+.at-outstanding-dialog .at-ofd-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.at-outstanding-dialog .at-ofd-table tbody tr {
+	cursor: pointer;
+}
+
+.at-outstanding-dialog .at-ofd-table tbody tr:hover td {
+	background: var(--subtle-fg);
+}
+
+.at-outstanding-dialog .at-ofd-table tbody tr.at-ofd-on td {
+	background: var(--at-sidebar-active-bg, var(--subtle-accent));
+}
+
+.at-outstanding-dialog .at-ofd-table .at-ofd-check {
+	width: 36px;
+	padding-right: 0;
+}
+
+.at-outstanding-dialog .at-ofd-table .at-ofd-check input {
+	margin: 0;
+	vertical-align: middle;
+}
+
+.at-outstanding-dialog .at-ofd-table .at-ofd-num {
+	text-align: right;
+}
+
+.at-outstanding-dialog .at-ofd-table .at-ofd-sub {
+	color: var(--text-muted);
+	font-size: var(--text-xs);
+}
+
+.at-outstanding-dialog .at-ofd-table .at-ofd-overdue {
+	color: var(--red-600, #c0392b);
+}
+
+/* the date under the number only on a phone (below) */
+.at-outstanding-dialog .at-ofd-table .at-ofd-date-sub {
+	display: none;
+}
+
+/* a phone: the Grand Total and the Due Date left out (the Outstanding is what is paid), the Date under the
+   number; no sideways scroll */
+@media (max-width: 575px) {
+	.at-outstanding-dialog .at-ofd-table :is(.at-ofd-total, .at-ofd-due, .at-ofd-date, .at-ofd-receipt) {
+		display: none;
+	}
+
+	.at-outstanding-dialog .at-ofd-table .at-ofd-date-sub {
+		display: block;
+	}
+
+	.at-outstanding-dialog .at-ofd-table :is(th, td) {
+		padding: 10px 8px;
+	}
+
+	.at-outstanding-dialog .btn-primary,
+	.at-outstanding-dialog .btn-modal-close {
+		min-height: 44px;
+	}
+
+	.at-outstanding-dialog .btn-modal-close {
+		min-width: 44px;
+	}
+}
+
+/* Payment Entry form: its Get Outstanding Invoices / Orders buttons side by side, not stacked (their column is a
+   label-left grid where each takes a whole row: a wrapping flex row instead, the table under them full width) */
+.form-layout form:has(> .frappe-control[data-fieldname="get_outstanding_invoices"]) {
+	display: flex !important;
+	flex-wrap: wrap;
+	column-gap: var(--margin-sm);
+}
+
+.form-layout form:has(> .frappe-control[data-fieldname="get_outstanding_invoices"]) > .frappe-control {
+	flex: 1 0 100%;
+}
+
+.form-layout form:has(> .frappe-control[data-fieldname="get_outstanding_invoices"])
+	> .frappe-control:is([data-fieldname="get_outstanding_invoices"], [data-fieldname="get_outstanding_orders"]) {
+	flex: 0 0 auto;
+	width: auto;
+}
+
+/* Customer Receipt (imogi_finance): its Note a few lines, not a tall box beside the total */
+[data-page-route="Customer Receipt"] .frappe-control[data-fieldname="remarks"] textarea {
+	height: 76px !important;
+	min-height: 76px !important;
+}
+
+/* the picker's Receipt column: the open receipt a document is on (its line goes to it) */
+.at-outstanding-dialog .at-ofd-table .at-ofd-receipt a {
+	color: var(--text-color);
+}
+
+/* Payment Entry > Payment References: fixed check / No. / edit columns, the data columns sharing the rest by what
+   they hold (flex-grow in proportion, basis 0: without the Receipt column, on a supplier's payment, the others
+   take its room), so the receipt number and the amounts show whole */
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > .row-index {
+	flex: 0 0 40px;
+	max-width: 40px;
+}
+
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > .col:last-child {
+	flex: 0 0 30px;
+	max-width: 30px;
+}
+
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > .col[data-fieldname] {
+	min-width: 0;
+	max-width: none;
+}
+
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="reference_doctype"] { flex: 99 1 0; }
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="reference_name"] { flex: 117 1 0; }
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="customer_receipt"] { flex: 130 1 0; }
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > [data-fieldname="due_date"] { flex: 89 1 0; }
+[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > :is([data-fieldname="total_amount"], [data-fieldname="outstanding_amount"], [data-fieldname="allocated_amount"]) { flex: 132 1 0; }
+
+/* (a laptop: the cells' sides narrower, so the seven columns fit whole at 1280) */
+@media (max-width: 1439px) {
+	[data-page-route="Payment Entry"] [data-fieldname="references"] .grid-row > .data-row > .col[data-fieldname] {
+		padding-left: 4px !important;
+		padding-right: 4px !important;
+	}
+}
+
+/* Payment Entry: Paid Amount against the references' Allocated total (payment_entry.js at_render_pay_label), a
+   pill under its input: Lebih Bayar (the rest the customer's advance), Kurang Bayar (can't be saved) */
+.frappe-control[data-fieldname="paid_amount"] .at-pay-label {
+	grid-column: 2;
+	justify-self: start;
+	display: inline-block;
+	margin-top: 6px;
+	padding: 5px 12px;
+	border-radius: var(--border-radius-full, 999px);
+	font-size: 14px;
+	line-height: 18px;
+	font-weight: var(--weight-semibold);
+	white-space: nowrap;
+}
+
+.frappe-control[data-fieldname="paid_amount"] .at-pay-label.at-pay-over {
+	background: var(--bg-orange, #fff1e7);
+	color: var(--text-on-orange, #b54708);
+}
+
+.frappe-control[data-fieldname="paid_amount"] .at-pay-label.at-pay-under {
+	background: var(--bg-red, #fff0f0);
+	color: var(--text-on-red, #c4321b);
+}
+
+/* Payment Entry > Selisih Pembayaran dialog (payment_entry.js at_difference_dialog): the difference left, and hints */
+.at-diff-status {
+	margin: 0 0 var(--margin-sm);
+	font-size: var(--text-md);
+	font-weight: var(--weight-semibold);
+}
+
+.at-diff-status .at-diff-under {
+	color: var(--text-on-red, #c4321b);
+}
+
+.at-diff-status .at-diff-over {
+	color: var(--text-on-orange, #b54708);
+}
+
+.at-diff-hint {
+	margin: var(--margin-sm) 0 0;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+}
+
+/* Payment Difference Type list: the type (ID) and the Proposed Amount whole */
+@media (min-width: 768px) {
+	[data-page-route="List/Payment Difference Type/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 200px !important;
+		min-width: 200px !important;
+		max-width: 200px !important;
+	}
+
+	[data-page-route="List/Payment Difference Type/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col[data-fieldname="calculation"] {
+		flex: 0 0 230px !important;
+		min-width: 230px !important;
+		max-width: 230px !important;
+	}
+}
+
+[data-page-route="List/Payment Difference Type/List"] .list-row-col[data-fieldname="calculation"] .indicator-pill {
+	max-width: none !important;
+}
+
+/* Bukti Potong list (imogi_finance): its number (ID) whole */
+@media (min-width: 768px) {
+	[data-page-route="List/Bukti Potong/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 185px !important;
+		min-width: 185px !important;
+		max-width: 185px !important;
+	}
+}
+
+/* Search (Ctrl+K, the awesomebar dialog): the result under the mouse or picked with the arrow keys on the tinted
+   block the tables' rows use (Frappe's own is a barely visible grey) */
+.navbar-modal-wrapper .awesomplete > ul > li:hover,
+.navbar-modal-wrapper .awesomplete > ul > li[aria-selected="true"] {
+	background: var(--at-sidebar-active-bg) !important;
+	border-radius: var(--border-radius-md);
+}
+
+/* (the mouse over the list: only the row under it, not also the one picked with the keys) */
+.navbar-modal-wrapper .awesomplete > ul:hover > li[aria-selected="true"]:not(:hover) {
+	background: transparent !important;
+}
+
+/* the branch worked in (branch_switcher.js): its chip at the top right of every page, and its menu */
+.at-branch-menu {
+	position: fixed;
+	z-index: 1060;
+	max-height: 60vh;
+	overflow-y: auto;
+	padding: 4px;
+	background: var(--card-bg, #fff);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	box-shadow: var(--shadow-md);
+}
+
+.at-branch-menu .at-branch-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 10px;
+	border-radius: var(--border-radius-sm);
+	color: var(--text-color);
+	font-size: var(--text-sm);
+	white-space: nowrap;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.at-branch-menu .at-branch-option:hover,
+.at-branch-menu .at-branch-option.active {
+	background: var(--at-sidebar-active-bg);
+}
+
+.at-branch-menu .at-branch-code {
+	min-width: 28px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* the chip: in every page's header before its buttons, on the desk's home before the notifications */
+.at-branch-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: var(--margin-sm);
+	padding: 4px 10px;
+	border-radius: var(--border-radius-md);
+	background: var(--at-sidebar-active-bg);
+	color: var(--text-color);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	white-space: nowrap;
+}
+
+.page-head .page-actions > .at-branch-chip {
+	align-self: center;
+	flex: 0 0 auto;
+	margin-left: var(--margin-sm);
+	margin-right: 0;
+}
+
+.at-branch-menu .at-branch-name {
+	flex: 1 1 auto;
+}
+
+/* each option's switch: on (the brand blue, knob right) for the branch worked in */
+.at-branch-menu .at-branch-switch {
+	position: relative;
+	flex: 0 0 auto;
+	width: 30px;
+	height: 16px;
+	margin-left: 12px;
+	border-radius: 999px;
+	background: var(--gray-300, #d1d5db);
+	transition: background 0.15s ease;
+}
+
+.at-branch-menu .at-branch-switch::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+	transition: transform 0.15s ease;
+}
+
+.at-branch-menu .at-branch-option.active .at-branch-switch {
+	/* (the blue of every switch in the forms) */
+	background: rgb(45, 127, 249);
+}
+
+/* (no codes yet: no empty column before the names) */
+.at-branch-menu .at-branch-code:empty {
+	display: none;
+}
+
+.at-branch-menu .at-branch-option.active .at-branch-switch::after {
+	transform: translateX(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.at-branch-menu .at-branch-switch,
+	.at-branch-menu .at-branch-switch::after {
+		transition: none;
+	}
+}
+
+/* impersonating: frappe's red pill is the way back (impersonate_return.js) */
+.page-actions .indicator-pill.at-imp-back {
+	cursor: pointer;
+	white-space: nowrap;
+	gap: 8px;
+}
+.page-actions .indicator-pill.at-imp-back .at-imp-back-link {
+	font-weight: 600;
+	text-decoration: underline;
+}
+.page-actions .indicator-pill.at-imp-back:hover {
+	filter: brightness(0.95);
+}
+
+/* Desk home (user 2026-11-11, every user): the search box in the middle of the top bar, whatever sits on its left
+   (the logo) and right (branch chip, bell, avatar), and a desk with fewer icons than a row (a restricted user's, a few
+   menus: imogi_access) centred instead of packed into the left columns of frappe's 6-column grid */
+@media (min-width: 992px) {
+	header.desktop-navbar > .desktop-search-wrapper {
+		position: absolute;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 300px;
+		flex: none;
+	}
+	.desktop-container > .icons-container > .icons:not(:has(> :nth-child(6))) {
+		/* (one row, a column per icon: the grid as wide as its icons, in the middle of the page) */
+		grid-template-columns: none !important;
+		grid-template-rows: none !important;
+		grid-auto-flow: column;
+		grid-auto-columns: 127px;
+	}
+}
+
+/* MultiCheck options (User > Roles, Role Profile, column pickers...) as switches (see at-check-switch): label left,
+   the switch at its column's right edge, lined up down the column */
+.frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox > label {
+	display: flex;
+	flex-direction: row-reverse;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding-right: 16px;
+}
+.frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox > label > input[type="checkbox"] {
+	margin: 0 !important;
+}
+.frappe-control[data-fieldtype="MultiCheck"] .unit-checkbox > label .label-area {
+	white-space: nowrap;
+}
+
+/* User form > Roles & Permissions (user.js, user 2026-11-11 "simetris"): Branches, Role Profiles and Module Profile
+   on one label column (--at-label-width, measured per tab), their inputs starting and ending at the same x */
+@media (min-width: 768px) {
+	[data-page-route="User"] .form-section:is([data-fieldname="at_branch_section"], [data-fieldname="sb1"], [data-fieldname="sb_allow_modules"]) .form-column > form {
+		grid-template-columns: var(--at-label-width, max-content) minmax(0, 1fr) !important;
+	}
+	[data-page-route="User"] .frappe-control:is([data-fieldname="at_branches"], [data-fieldname="role_profiles"], [data-fieldname="module_profile"]) .control-input-wrapper {
+		width: 320px !important;
+		max-width: 100% !important;
+	}
+}
+
+/* User list (user 2026-11-11 "kolom jabatan dan kolom role"; user_info.py): ID, Full Name, Jabatan, Role, Status; every
+   column at least as wide as its content (the longest e-mail, name, designation, role profile), so nothing is cut,
+   the room left shared out to the text columns (as the Employee list). User Type: off the list (a filter). */
+@media (min-width: 768px) {
+	[data-page-route="List/User/List"] .list-row-container {
+		width: 100% !important;
+	}
+	[data-page-route="List/User/List"] .list-row-container > .list-row,
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 1 0 !important;
+		min-width: 0 !important;
+	}
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 6px !important;
+	}
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left > .list-subject {
+		flex: 0 0 350px !important;
+		min-width: 350px !important;
+		max-width: 350px !important;
+	}
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(3) {
+		flex: 223 1 223px !important;
+		min-width: 223px !important;
+		max-width: none !important;
+	}
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(4) {
+		flex: 148 1 148px !important;
+		min-width: 148px !important;
+		max-width: none !important;
+	}
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(5) {
+		flex: 162 1 162px !important;
+		min-width: 162px !important;
+		max-width: none !important;
+	}
+	[data-page-route="List/User/List"] :is(.list-row, .list-row-head) > .level-left > .list-row-col:nth-child(6) {
+		flex: 0 0 60px !important;
+		min-width: 60px !important;
+		max-width: 60px !important;
+	}
+}
+
+/* Employee Checkin (user 2026-11-11): the Employee Name as wide as the Employee above it, one line (the longest
+   name, "Daniel Ritchie Indriyanto Supatra", wrapped in its 120px) */
+[data-page-route="Employee Checkin"] .frappe-control:is([data-fieldname="employee"], [data-fieldname="employee_name"]) .control-input-wrapper {
+	width: 300px !important;
+	max-width: 100% !important;
+}
+[data-page-route="Employee Checkin"] .frappe-control[data-fieldname="employee_name"] :is(.control-value, input) {
+	white-space: nowrap;
+}
+
+/* a form's first load: its fields out of sight (their room kept) until its refresh handlers are done, then shown
+   once, settled (form_settle.js) */
+.form-layout.at-form-settling {
+	visibility: hidden;
+}
+
+/* Email dialog (frappe.views.CommunicationComposer, every email sent from a form; user 2026-11-16): label left,
+   input right as on the forms, on one label column across its sections (From, To, CC, BCC, Schedule Send At,
+   Email Template, Subject, Message). Frappe lays From | To | the more-options toggle side by side in the first
+   section and Email Template | Add Template in another: here From gets its own row, the toggle and the button
+   stay at the end of their field's row. The dialog is found by the class Frappe gives its first section. */
+@media (min-width: 768px) {
+	.modal:has(.form-section.to_section) {
+		--at-composer-label: 130px;
+	}
+
+	.modal:has(.form-section.to_section) .form-section:not(:has(.form-column.col-sm-6)) .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Button"], [data-fieldtype="HTML"]) > .form-group {
+		display: grid;
+		grid-template-columns: var(--at-composer-label) minmax(0, 1fr);
+		column-gap: 12px;
+		align-items: center;
+	}
+
+	/* level with the input (not the input and its description line, e.g. Schedule Send At's time zone) */
+	.modal:has(.form-section.to_section) .form-section .frappe-control > .form-group > .clearfix {
+		grid-column: 1;
+		align-self: start;
+		display: flex;
+		align-items: center;
+		min-height: var(--input-height, 28px);
+	}
+
+	.modal:has(.form-section.to_section) .form-section .frappe-control > .form-group > .clearfix .control-label {
+		margin-bottom: 0;
+		padding-right: 0 !important;
+		white-space: nowrap;
+	}
+
+	.modal:has(.form-section.to_section) .form-section .frappe-control > .form-group > .control-input-wrapper {
+		grid-column: 2;
+		width: auto !important;
+		min-width: 0;
+	}
+
+	/* the message: its label at the top of the editor */
+	.modal:has(.form-section.to_section) .frappe-control:is([data-fieldtype="Text Editor"], [data-fieldtype="Code"], [data-fieldtype="HTML Editor"]) > .form-group > .clearfix {
+		min-height: 0;
+		padding-top: 8px;
+	}
+
+	/* Add Signature under the editor, in the input column */
+	.modal:has(.form-section.to_section) .frappe-control[data-fieldname="add_signature"] {
+		padding-left: calc(var(--at-composer-label) + 12px);
+	}
+
+	/* From on its own row, To and the toggle on the next; Email Template and Add Template on one row */
+	.modal .to_section form,
+	.modal [data-fieldname="email_template_section_break"] form {
+		flex-wrap: wrap;
+		align-items: flex-start !important;
+	}
+
+	.modal .to_section form > .frappe-control,
+	.modal [data-fieldname="email_template_section_break"] form > .frappe-control {
+		max-width: none !important;
+	}
+
+	.modal .to_section form > .frappe-control[data-fieldname="sender"] {
+		flex: 0 0 100% !important;
+		margin-right: 0 !important;
+	}
+
+	.modal .to_section form > .frappe-control[data-fieldname="recipients"],
+	.modal [data-fieldname="email_template_section_break"] form > .frappe-control[data-fieldname="email_template"] {
+		/* a basis, else it fits beside From (100%) on the first row, 0 wide */
+		flex: 1 1 200px !important;
+		min-width: 0;
+		margin-right: 0 !important;
+	}
+
+	.modal .to_section form > .frappe-control[data-fieldname="option_toggle_button"],
+	.modal [data-fieldname="email_template_section_break"] form > .frappe-control[data-fieldname="clear_and_add_template"] {
+		flex: none;
+		margin: 0 0 0 10px !important;
+	}
+
+	.modal .frappe-control[data-fieldname="option_toggle_button"] .form-group {
+		margin-bottom: 0;
+	}
+}
+
+/* Email dialog, compact (user 2026-11-16): tighter rows and sections, a shorter editor (still resizable, its
+   text scrolls), the switches and the attachment list closer together */
+.modal:has(.form-section.to_section) .modal-body {
+	padding: 10px 15px;
+}
+
+.modal:has(.form-section.to_section) .form-section {
+	padding-top: 4px !important;
+	padding-bottom: 4px !important;
+}
+
+.modal:has(.form-section.to_section) .form-section .section-body {
+	padding-top: 6px !important;
+}
+
+.modal:has(.form-section.to_section) .frappe-control > .form-group,
+.modal:has(.form-section.to_section) .frappe-control[data-fieldtype="Check"] {
+	margin-bottom: 8px;
+}
+
+.modal:has(.form-section.to_section) .frappe-control[data-fieldtype="Check"] > .form-group,
+.modal:has(.form-section.to_section) .frappe-control[data-fieldtype="Check"] .checkbox {
+	margin-bottom: 0;
+}
+
+.modal:has(.form-section.to_section) .frappe-control[data-fieldtype="Text Editor"] .ql-container {
+	height: 240px;
+	min-height: 120px;
+}
+
+.modal:has(.form-section.to_section) .frappe-control[data-fieldtype="Text Editor"] .ql-container {
+	overflow: hidden;
+}
+
+.modal:has(.form-section.to_section) .frappe-control[data-fieldtype="Text Editor"] .ql-editor {
+	height: 100%;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 8px 12px;
+}
+
+.modal:has(.form-section.to_section) .attach-list p.checkbox {
+	margin-bottom: 4px;
+}
+
+.modal:has(.form-section.to_section) .add-more-attachments {
+	margin: 6px 0 0;
+}
+
+.modal:has(.form-section.to_section) .modal-footer {
+	padding: 10px 15px;
+}
+
+/* Email dialog attachments as one framed list (email_attachments.js): type badge, full name, open link; the
+   ticked ones tinted; Add Attachment as a dashed button */
+:is(.at-attachments, .at-email-options) .at-attach-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+:is(.at-attachments, .at-email-options) .at-attach-head .control-label {
+	margin: 0;
+}
+
+.at-attachments .at-attach-count {
+	color: var(--text-muted);
+	font-size: var(--text-xs, 11px);
+	white-space: nowrap;
+}
+
+.at-attachments .at-attach-all {
+	margin-left: auto;
+	padding: 0;
+	font-size: var(--text-sm, 12px);
+	white-space: nowrap;
+}
+
+.at-attachments .attach-list {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+}
+
+.at-attachments .attach-list.at-attach-empty {
+	border-style: dashed;
+}
+
+.at-attachments .attach-list.at-attach-empty::before {
+	content: attr(data-empty);
+	padding: 8px 12px;
+	color: var(--text-muted);
+	font-size: var(--text-sm, 12px);
+}
+
+.at-attachments .at-attach-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 3px 6px 3px 10px;
+	border-top: 1px solid var(--border-color);
+	background: var(--fg-color, #fff);
+	cursor: pointer;
+	font-weight: normal;
+	transition: background 0.12s, border-color 0.12s;
+}
+
+.at-attachments .at-attach-item:first-child {
+	border-top: none;
+}
+
+.at-attachments .at-attach-item:hover {
+	background: var(--control-bg);
+}
+
+.at-attachments .at-attach-item.at-attach-on {
+	background: var(--at-sidebar-active-bg);
+}
+
+/* the divider still seen between two ticked rows */
+.at-attachments .at-attach-item.at-attach-on + .at-attach-item.at-attach-on {
+	border-top-color: color-mix(in srgb, var(--at-sidebar-active-text) 15%, transparent);
+}
+
+.at-attachments .at-attach-item input[type="checkbox"] {
+	flex: none;
+	margin: 0;
+}
+
+.at-attachments .at-attach-type {
+	flex: none;
+	min-width: 34px;
+	padding: 1px 4px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.3px;
+	line-height: 14px;
+	text-align: center;
+	color: #fff;
+	background: var(--gray-500, #8d99a6);
+}
+
+.at-attachments .at-attach-pdf { background: #e03131; }
+.at-attachments .at-attach-sheet { background: #2f9e44; }
+.at-attachments .at-attach-doc { background: #1c7ed6; }
+.at-attachments .at-attach-image { background: #9c36b5; }
+.at-attachments .at-attach-archive { background: #e8590c; }
+
+.at-attachments .at-attach-name {
+	flex: 1;
+	min-width: 0;
+	color: var(--text-color);
+	font-size: var(--text-md, 13px);
+	white-space: nowrap;
+}
+
+.at-attachments .at-attach-open {
+	flex: none;
+	display: inline-flex;
+	padding: 4px;
+	border-radius: 6px;
+	color: var(--text-muted);
+	opacity: 0.6;
+}
+
+.at-attachments .at-attach-item:hover .at-attach-open {
+	opacity: 1;
+}
+
+.at-attachments .at-attach-remove {
+	flex: none;
+	display: inline-flex;
+	margin-left: -6px;
+	padding: 4px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--text-muted);
+	opacity: 0.6;
+	cursor: pointer;
+}
+
+.at-attachments .at-attach-item:hover .at-attach-remove {
+	opacity: 1;
+}
+
+.at-attachments .at-attach-remove:hover {
+	background: var(--red-50, #fff5f5);
+	color: var(--red-600, #c92a2a);
+}
+
+.at-attachments .at-attach-open:hover {
+	background: var(--control-bg);
+	color: var(--text-color);
+}
+
+.at-attachments .add-more-attachments {
+	margin: 6px 0 0 !important;
+}
+
+.at-attachments .at-attach-add {
+	display: flex;
+	align-items: center;
+	justify-content: center !important;
+	gap: 6px;
+	width: 100%;
+	padding: 4px 10px;
+	border: 1px dashed var(--gray-400, #c0c6cc);
+	border-radius: var(--border-radius-md, 8px);
+	background: transparent;
+	color: var(--text-muted);
+	box-shadow: none;
+}
+
+.at-attachments .at-attach-add > * {
+	flex: none;
+	margin: 0 !important;
+}
+
+.at-attachments .at-attach-add:hover {
+	border-color: var(--at-sidebar-active-text);
+	background: var(--at-sidebar-active-bg);
+	color: var(--at-sidebar-active-text);
+}
+
+/* ...and the email options beside them (email_attachments.js): the same frame and rows, each label left and its
+   switch at the right end; Attach Document Print's print format and language as rows too, label above / select full width */
+.at-email-options > form {
+	overflow: hidden;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+}
+
+.at-email-options > form > .frappe-control {
+	display: flex;
+	align-items: center;
+	min-height: 31px;
+	margin: 0 !important;
+	padding: 3px 10px;
+	border-top: 1px solid var(--border-color);
+}
+
+.at-email-options > form > .frappe-control:first-child {
+	border-top: none;
+}
+
+.at-email-options > form > .frappe-control.hide-control {
+	display: none !important;
+}
+
+.at-email-options .frappe-control[data-fieldtype="Check"] .checkbox {
+	width: 100%;
+	margin: 0;
+}
+
+.at-email-options .frappe-control[data-fieldtype="Check"] .checkbox > label {
+	display: flex !important;
+	flex-direction: row-reverse;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	margin: 0;
+}
+
+.at-email-options .frappe-control[data-fieldtype="Check"] .checkbox > label > :is(.input-area, .disp-area) {
+	line-height: 0;
+}
+
+.at-email-options .frappe-control[data-fieldtype="Check"] .checkbox > label input[type="checkbox"] {
+	margin: 0 !important;
+}
+
+.at-email-options .frappe-control[data-fieldtype="Check"] .label-area {
+	margin: 0 !important;
+	color: var(--text-color);
+	font-size: var(--text-md, 13px);
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+.at-email-options .frappe-control[data-fieldtype="Check"] :is(.help:empty, .help-box:empty) {
+	display: none;
+}
+
+/* (the print format and language: label above, the select the row's full width, never cut short in a narrow dialog) */
+.at-email-options > form > .frappe-control:not([data-fieldtype="Check"]) {
+	display: block;
+	padding: 6px 10px 8px;
+}
+
+.at-email-options > form > .frappe-control:not([data-fieldtype="Check"]) > .form-group {
+	display: block !important;
+	margin: 0 !important;
+}
+
+.at-email-options > form > .frappe-control:not([data-fieldtype="Check"]) .clearfix .control-label {
+	margin: 0 0 4px;
+	padding: 0 !important;
+	color: var(--text-muted);
+	font-size: var(--text-sm, 12px);
+	white-space: nowrap;
+}
+
+.at-email-options > form > .frappe-control:not([data-fieldtype="Check"]) .control-input-wrapper {
+	width: 100% !important;
+}
+
+.at-email-options > form > .frappe-control:not([data-fieldtype="Check"]) .help-box:empty {
+	display: none;
+}
+
+/* Item > Description (user 2026-11-16): the editor half its height (300 -> 150px, still resizable, its text
+   scrolls) and its toolbar a tinted block */
+[data-page-route="Item"] .frappe-control[data-fieldname="description"] .ql-container {
+	height: 150px;
+	min-height: 80px;
+	overflow: hidden;
+}
+
+[data-page-route="Item"] .frappe-control[data-fieldname="description"] .ql-editor {
+	height: 100%;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+[data-page-route="Item"] .frappe-control[data-fieldname="description"] .ql-toolbar {
+	background: var(--at-sidebar-active-bg);
+	border-color: var(--at-sidebar-active-bg) !important;
+	border-radius: var(--border-radius-md, 8px) var(--border-radius-md, 8px) 0 0;
+}
+
+/* Lists: the selection bar's "baru N yang dimuat" hint (list_meta_topbar.js) */
+.at-list-select-hint {
+	margin-left: 6px;
+	color: var(--text-muted);
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+/* Lists: the pager at the right end of the toolbar, "1-20 / 46 ‹ ›" (list_pager.js); grouped lists load per group,
+   no pages */
+.at-pager {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	margin-left: 8px;
+	white-space: nowrap;
+}
+
+.at-pager-range {
+	padding: 0 6px;
+	color: var(--text-muted);
+	font-size: var(--text-md, 13px);
+	font-variant-numeric: tabular-nums;
+}
+
+.at-pager .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	padding: 0;
+}
+
+.at-pager .btn:disabled {
+	opacity: 0.4;
+}
+
+.at-pager.at-pager-single .btn {
+	display: none;
+}
+
+.page-container:has(.frappe-list.at-grouped) .at-pager {
+	display: none;
+}
+
+.at-pager-range {
+	cursor: pointer;
+	border-radius: 4px;
+}
+
+.at-pager-range:hover {
+	background: var(--control-bg);
+	color: var(--text-color);
+}
+
+.at-pager .at-pager-input {
+	height: 28px;
+	padding: 0 6px;
+	font-size: var(--text-md, 13px);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+/* a column of switches as two columns (auto_trust.switch_columns) */
+@media (min-width: 768px) {
+	.form-column > form.at-switch-cols {
+		column-gap: 12px;
+	}
+
 }

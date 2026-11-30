@@ -2,7 +2,7 @@
 // Date | Status, Posting / Due Date, Cost Center; order in the field_order property setter, widths in the CSS),
 // each row kept also empty; a label column (one per tab: the Terms / Address tabs' long labels would narrow the
 // header's inputs), the items' total in line with their Amount column and the taxes' totals (and Grand Total,
-// Outstanding) in line with the taxes' Total column, on a tinted block.
+// Outstanding) in line with the taxes' Total column, each value in a tinted box.
 const AT_PI_HEADER = [
 	"company", "supplier", "tax_id", "bill_no", "bill_date", "status", "posting_date", "due_date", "cost_center",
 	"taxes_and_charges", "tax_invoice", "pph_category",

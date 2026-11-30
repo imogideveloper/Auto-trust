@@ -1,11 +1,11 @@
 // Imogi Finance's Administrative Payment Voucher at Auto Trust, as the Expense Request: a new line's cost center
 // is the one of the user's branch (their Employee's branch, Branch.cost_center) unless the line above has one;
-// one label column for the form; the total under the lines in line with their Amount column, on a tinted block
+// one label column for the form; the total under the lines in line with their Amount column, in a tinted box (as the Purchase Order's)
 frappe.ui.form.on("Administrative Payment Voucher", {
 	refresh(frm) {
 		auto_trust.align_label_column(frm);
 		auto_trust.align_totals_under_column(frm, [
-			{ grid: "items", column: "amount", sections: ["summary_section"], raise_beside_footer: true, block: true },
+			{ grid: "items", column: "amount", sections: ["summary_section"], raise_beside_footer: true },
 		]);
 	},
 	async onload(frm) {

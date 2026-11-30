@@ -15,13 +15,21 @@
 		// set by the Sales Order's "Invoice" smart button: only for that visit (see list_transient_filters.js)
 		transient_filters: ["sales_order"],
 
-		// ID first, then whose invoice and for which car, then the amounts and the payment status (last); the
-		// columns are set by custom fields / property setters (customer_name is the title, kept after the ID by
-		// list_view_columns.js) and sized in auto_trust.bundle.css. Sales Type / Sales Order / Due Date are
-		// left to the filters and Group By: with them the status column was pushed out of the row.
+		// ID first, then whose invoice and what for (Unit / Item: the car "D 1277 ABC · Mitsubishi ...", else the
+		// first item "+N", kept on the invoice by auto_trust/sales_invoice.py; its plate searchable there), then the
+		// amounts and the payment status (last); the columns are set by custom fields / property setters
+		// (customer_name is the title, kept after the ID by list_view_columns.js) and sized in auto_trust.bundle.css.
+		// Sales Type / Sales Order / Due Date are left to the filters and Group By (the days overdue in the status).
 		subject_field: "name",
-		after_subject: ["customer_no", "customer_name", "license_plate", "item_description"],
+		after_subject: ["customer_no", "customer_name", "items_summary"],
 		column_order: ["posting_date", "grand_total", "outstanding_amount"],
+		column_labels: {
+			customer_name: __("Customer"),
+			items_summary: __("Unit / Item"),
+			posting_date: __("Tanggal"),
+			grand_total: __("Total"),
+			outstanding_amount: __("Sisa"),
+		},
 
 		// Filter popover (list_quick_filters.js): what is still owed / late / settled
 		quick_filters: [
@@ -41,12 +49,25 @@
 			sum_field: "outstanding_amount",
 		},
 
-		add_fields: [...new Set([...(settings.add_fields || []), "grand_total", "rounded_total", "outstanding_amount", "license_plate"])],
+		add_fields: [
+			...new Set([
+				...(settings.add_fields || []),
+				"grand_total",
+				"rounded_total",
+				"outstanding_amount",
+				"license_plate",
+				"item_description",
+				"due_date",
+			]),
+		],
 
-		// ERPNext shows an overdue invoice as plain "Overdue" even when part of it was paid
+		// an overdue invoice says how late it is ("Overdue · 12 hari"); ERPNext shows plain "Overdue" even when part
+		// of it was paid ("Overdue · Partly Paid · 12 hari")
 		get_indicator(doc) {
-			if (is_underpaid(doc) && doc.status === "Overdue") {
-				return [`${__("Overdue")} · ${__("Partly Paid")}`, "red", "status,=,Overdue"];
+			if (doc.status === "Overdue") {
+				const days = doc.due_date ? frappe.datetime.get_day_diff(frappe.datetime.get_today(), doc.due_date) : 0;
+				const parts = [__("Overdue"), is_underpaid(doc) ? __("Partly Paid") : null, days > 0 ? __("{0} hari", [days]) : null];
+				return [parts.filter(Boolean).join(" · "), "red", "status,=,Overdue"];
 			}
 			return get_indicator ? get_indicator(doc) : null;
 		},
@@ -57,10 +78,19 @@
 			name: (value, df, doc) => String(doc.name || value || "").replace(/^ACC-/, ""),
 			// the car's name without its plate (its own column)
 			item_description: auto_trust.item_description_formatter,
-			// what is left to pay, in red when the invoice was underpaid
+			// what it is for, the whole on hover (the car's full name, or the summary)
+			items_summary(value, df, doc) {
+				const esc = frappe.utils.escape_html;
+				const tip = doc.item_description || value || "";
+				return `<span title="${esc(tip)}">${esc(value || "")}</span>`;
+			},
+			// whole rupiah, as the other lists
+			grand_total: (value, df, doc) => `<div style="text-align: right">${format_currency(value, doc.currency, 0)}</div>`,
+			// what is left to pay, whole rupiah: none for a paid or cancelled invoice (empty), red when underpaid
 			outstanding_amount(value, df, doc) {
-				const html = format_currency(value, doc.currency);
-				return is_underpaid(doc) ? `<span class="at-underpaid-amount">${html}</span>` : html;
+				if (doc.docstatus === 2 || !flt(value)) return "";
+				const html = format_currency(value, doc.currency, 0);
+				return `<div style="text-align: right">${is_underpaid(doc) ? `<span class="at-underpaid-amount">${html}</span>` : html}</div>`;
 			},
 		},
 	});

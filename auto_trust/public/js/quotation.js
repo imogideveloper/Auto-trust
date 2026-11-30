@@ -1,5 +1,5 @@
-// Shown on the Details tab even when empty on a submitted quotation.
-const ALWAYS_SHOWN_FIELDS = ["sales_type", "shipping_address_name", "payment_option", "salesperson"];
+// Shown on the Details tab even when empty (a submitted quotation; No. Customer, read-only, before a customer is chosen).
+const ALWAYS_SHOWN_FIELDS = ["customer_no", "sales_type", "shipping_address_name", "payment_option", "salesperson"];
 
 frappe.ui.form.on("Quotation", {
 	...auto_trust.selling.operating_unit_events,

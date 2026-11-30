@@ -12,7 +12,8 @@ frappe.ui.form.on("Sales Invoice", {
 		// More Info: one label column for all its sections (their inputs in line; auto_trust.bundle.css)
 		auto_trust.align_label_column(frm, { per_tab: true });
 		// read-only, so hidden while empty unless told otherwise
-		auto_trust.show_when_empty(frm, ["sales_order", ...auto_trust.selling.TAX_FIELDS]);
+		// (No. Customer, from the customer: shown before one is chosen too)
+		auto_trust.show_when_empty(frm, ["customer_no", "sales_order", ...auto_trust.selling.TAX_FIELDS]);
 		if (frm.doc.docstatus === 0) set_sales_order(frm);
 		lock_taxes(frm);
 	},

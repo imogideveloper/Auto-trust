@@ -6,7 +6,7 @@ frappe.ui.form.on("Expense Request", {
 		// one label column for the whole form (header, Taxes, ...), so every section's inputs start at the same x
 		auto_trust.align_label_column(frm);
 		auto_trust.align_totals_under_column(frm, [
-			{ grid: "items", column: "amount", sections: ["summary_section"], raise_beside_footer: true, block: true },
+			{ grid: "items", column: "amount", sections: ["summary_section"], raise_beside_footer: true },
 		]);
 	},
 	async onload(frm) {

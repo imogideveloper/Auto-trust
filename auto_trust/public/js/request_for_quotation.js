@@ -24,9 +24,9 @@ frappe.ui.form.on("Request for Quotation", {
 		// the PPN shows the taxes (as the Expense Request's totals): no Total Taxes and Charges, which ERPNext shows
 		auto_trust.force_display(frm, { total_taxes_and_charges: false, advance_paid: false });
 		auto_trust.align_label_column(frm);
-		// the totals in one tinted block under the taxes, in line with their Total column, as the Expense Request's /
-		// Purchase Invoice's: Total (DPP), PPN, PPN Rounding, Grand Total
-		auto_trust.align_totals_under_column(frm, [{ grid: "taxes", column: "total", sections: ["rfq_totals_section"], block: true }]);
+		// the totals under the taxes, in line with their Total column, each value in its own tinted box as the
+		// Purchase Order's (user 2026-11-13): Total (DPP), PPN, PPN Rounding, Grand Total
+		auto_trust.align_totals_under_column(frm, [{ grid: "taxes", column: "total", sections: ["rfq_totals_section"] }]);
 	},
 	setup(frm) {
 		// Auto Trust goes from the RFQ straight to the Purchase Order: no Supplier Quotation (ERPNext adds its
@@ -39,6 +39,8 @@ frappe.ui.form.on("Request for Quotation", {
 		frm.set_query("purchase_type", () => ({ filters: { disabled: 0 } }));
 		auto_trust.purchase_grid_formatters(frm, "Request for Quotation Item", "expected_rate");
 		frm.set_query("purchase_team", () => ({ filters: { disabled: 0 } }));
+		// Appraiser: active employees with the Appraiser designation only (checked on save too, purchase_order.py)
+		frm.set_query("appraiser", () => ({ filters: { designation: "Appraiser", status: "Active" } }));
 		frm.set_query("deliver_to", () => ({ filters: { operation: "Receipts", disabled: 0 } }));
 		// the chosen vendor's addresses only
 		frm.set_query("vendor_address", () => ({

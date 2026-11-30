@@ -1,0 +1,21 @@
+{%- import "auto_trust/templates/print/handover/_macros.html" as h -%}
+{%- set p = handover_data(doc) -%}
+{{ h.style() }}
+<div class="ho" style="font-size: 12px;">
+	<div class="ho-title ho-title-plain" style="font-size: 13px;">SURAT KUASA HANDOVER KENDARAAN</div>
+	{{ h.rows([("Nama", p.seller), ("NIK", p.seller_id), ("Alamat", p.seller_address)], line=True, label_width="55px") }}
+	<p style="margin-top: 16px;">- untuk selanjutnya disebut dengan <b>"Pemberi Kuasa"</b> ,</p>
+	<p style="margin-top: 16px;">dengan ini memberi kuasa kepada :</p>
+	{{ h.rows([("Nama", ""), ("NIK", ""), ("Alamat", "")], line=True, label_width="55px") }}
+	<p style="margin-top: 16px;">- untuk selanjutnya disebut dengan <b>"Penerima Kuasa".</b></p>
+	{{ h.special() }}
+	<p style="margin-bottom: 2px;">Sebagai pihak yang berwenang atas nama pemberi kuasa.</p>
+	<p>Untuk hal-hal tersebut Penerima Kuasa diberi hak melakukan tindakan-tindakan termasuk tetapi tidak terbatas pada menghadap instansi atau pejabat yang berwenang, membuat, menandatangani dan menyerahkan dokumen-dokumen kendaraan serta menerima surat keterangan serah terima kendaraan dari instansi yang berwenang serta melakukan dan mengerjakan tindakan lainnya atau perbuatan berupa apapun yang mungkin diperlukan untuk keperluan tersebut di atas.</p>
+	<p>Demikian surat kuasa ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>
+	<table style="margin-top: 14px;">
+		<tr><td style="width: 55%;"></td><td style="padding-left: 18px !important;">{{ p.city }},...............................</td></tr>
+		<tr><td style="text-align: center !important;">Pemberi Kuasa</td><td style="text-align: center !important;">Penerima Kuasa</td></tr>
+		<tr><td style="padding-top: 26px !important;">MATERAI 10.000</td><td></td></tr>
+		<tr><td style="padding-top: 18px !important;"><span class="ho-sign-blank" style="width: 240px;"></span></td><td style="padding-top: 18px !important; text-align: right !important;"><span class="ho-sign-blank" style="width: 240px;"></span></td></tr>
+	</table>
+</div>

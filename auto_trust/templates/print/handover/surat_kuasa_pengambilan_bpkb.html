@@ -1,0 +1,36 @@
+{%- import "auto_trust/templates/print/handover/_macros.html" as h -%}
+{%- set p = handover_data(doc) -%}
+{{ h.style() }}
+<div class="ho">
+	<div class="ho-title">SURAT KUASA PENGAMBILAN BPKB</div>
+	<p>Yang bertandatangan di bawah ini :</p>
+	<table>
+		<tr><td style="width: 24px;">1.</td><td>{{ h.rows([("Nama", ""), ("Pemegang KTP No.", ""), ("Alamat", ""), ("No. HP", ""), ("No. Perjanjian", "")], line=True, label_width="190px") }}
+			Selanjutnya disebut &ldquo;PEMBERI KUASA&rdquo;</td></tr>
+		<tr><td style="padding-top: 14px !important;">2.</td><td style="padding-top: 14px !important;">{{ h.rows([("Nama", ""), ("Pemegang KTP No.", ""), ("Alamat", "")], line=True, label_width="190px") }}
+			Selanjutnya disebut &ldquo;PENERIMA KUASA&rdquo;</td></tr>
+	</table>
+	{{ h.special() }}
+	<p>Untuk mewakili serta bertindak untuk dan atas nama PEMBERI KUASA dalam hal:</p>
+	<ol>
+		<li style="margin-bottom: 2px;">Pengurusan (Memberikan Buku Kepemilikan Kendaraan Bermotor (BPKB) / Mengajukan penjualan kendaraan / ................................................)<br>
+			&lt; pilih sesuai dengan kebutuhan yang diajukan, coret yang tidak perlu &gt; atas kendaraan dengan No. Polisi : {{ p.plate }}</li>
+		<li>Melakukan dan mengerjakan semua dan setiap tindakan berupa apapun juga yang diperlukan atau diwajibkan sehubungan dengan yang diurasikan pada butir 1 di atas ini.</li>
+	</ol>
+	<p>Demikian surat kuasa ini saya buat dengan sebenar-benarnya, segala permasalahan yang timbul di kemudian hari sebagai akibat dari pemberian kuasa ini menjadi tanggung jawab PEMBERI KUASA dan/atau PENERIMA KUASA sepenuhnya. Dengan ini PEMBERI KUASA dan/atau PENERIMA KUASA melepaskan ................................................... dari segala tuntutan hukum, yang timbul sebagai akibat dari pemerbian kuasa ini.</p>
+	<div style="margin-top: 14px;">.................., .....................................</div>
+	<table class="ho-sign">
+		<tr><td style="width: 50%; text-align: left; padding-left: 24px !important; font-weight: normal;">PEMBERI KUASA</td><td style="text-align: right; padding-right: 24px !important; font-weight: normal;">PENERIMA KUASA</td></tr>
+		<tr><td style="text-align: left; padding: 30px 0 30px 24px !important; font-weight: normal;">MATERAI 10.000</td><td></td></tr>
+		<tr><td style="text-align: left; font-weight: normal;">(_________________)</td><td style="text-align: right; font-weight: normal;">(_________________)</td></tr>
+	</table>
+	<div class="ho-note">
+		<b>&lt; Note: Mohon untuk diperhatikan :</b>
+		<ol>
+			<li>Lampirkan KTP Asli pemberi &amp; penerima kuasa yang masih berlaku</li>
+			<li>Tandatangan disesuaikan dengan KTP yang valid</li>
+			<li>Jika pemberikan kuasa tidak berhasil dihubungi/hasil verifikasi negatif maka proses tidak dapat diteruskan</li>
+			<li>Untuk perusahaan, surat ini wajib dicetak di atas kop surat dan stempel perusahaan &gt;</li>
+		</ol>
+	</div>
+</div>

@@ -1,10 +1,10 @@
 // Payment Order at Auto Trust: one label column for the form; the Total Transfer under the lines in line with
-// their Amount column, on a tinted block
+// their Amount column, each value in a tinted box
 frappe.ui.form.on("Payment Order", {
 	refresh(frm) {
 		auto_trust.align_label_column(frm);
 		auto_trust.align_totals_under_column(frm, [
-			{ grid: "references", column: "amount", sections: ["totals_section"], raise_beside_footer: true, block: true },
+			{ grid: "references", column: "amount", sections: ["totals_section"], raise_beside_footer: true },
 		]);
 	},
 });

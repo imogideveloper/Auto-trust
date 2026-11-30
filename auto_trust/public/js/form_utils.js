@@ -43,7 +43,11 @@ auto_trust.set_smart_buttons = function (frm, buttons, { menu = false } = {}) {
 
 	// as the Connections tab shows them: "?" when too slow to count, at most 99+
 	const format_count = (count) => (count === "?" ? "?" : cint(count) > 99 ? "99+" : cint(count));
-	const $group = $(`<div class="at-smart-buttons"></div>`).appendTo($bar);
+	// before the form's own menus (set_tab_bar_menu), which stay at the very end
+	const $group = $(`<div class="at-smart-buttons"></div>`);
+	const $menus = $bar.children(".at-tab-menu");
+	if ($menus.length) $group.insertBefore($menus.first());
+	else $group.appendTo($bar);
 	const menu_item = (button) =>
 		$(`<a class="dropdown-item at-smart-button" href="#">
 			<span class="at-smart-button-label">${frappe.utils.escape_html(__(button.label))}</span>
@@ -93,6 +97,123 @@ auto_trust.set_smart_buttons = function (frm, buttons, { menu = false } = {}) {
 	for (const button of rest) menu_item(button).appendTo($more.find(".dropdown-menu"));
 };
 
+// A form's own dropdown at the right end of its tab bar, after the smart buttons (e.g. the Purchase Order's
+// Handover Documents). Call on every refresh; no items removes it.
+//   items: [{ label, click }]
+auto_trust.set_tab_bar_menu = function (frm, key, { label, icon, items = [] }) {
+	const $bar = frm.layout?.wrapper?.find(".form-tabs-list").first();
+	if (!$bar?.length) return;
+	$bar.children(`.at-tab-menu[data-key="${key}"]`).remove();
+	if (!items.length) return;
+	const $menu = $(`<div class="dropdown at-tab-menu" data-key="${frappe.utils.escape_html(key)}">
+		<button type="button" class="btn btn-default btn-sm at-smart-button" data-toggle="dropdown"
+			aria-haspopup="true" aria-expanded="false">
+			${icon ? frappe.utils.icon(icon, "sm") : ""}
+			<span class="at-smart-button-label">${frappe.utils.escape_html(label)}</span>
+			${frappe.utils.icon("down", "xs")}
+		</button>
+		<div class="dropdown-menu dropdown-menu-right"></div>
+	</div>`).appendTo($bar);
+	for (const item of items) {
+		$(`<a class="dropdown-item" href="#"></a>`)
+			.text(item.label)
+			.on("click", (e) => {
+				e.preventDefault();
+				item.click();
+			})
+			.appendTo($menu.find(".dropdown-menu"));
+	}
+};
+
+// A form's own actions in its info panel (the top bar's sidebar button, form_sidebar_menu.js),
+// e.g. the Purchase Order's Send Handover Docs by Email. Call on every refresh; no actions removes them.
+//   actions: [{ label, icon, click }]
+auto_trust.set_panel_actions = function (frm, key, actions = []) {
+	const $sidebar = frm.sidebar?.sidebar;
+	if (!$sidebar?.length) return;
+	$sidebar.children(`.at-panel-actions[data-key="${key}"]`).remove();
+	if (!actions.length) return;
+	const $section = $(`<div class="sidebar-section at-panel-actions border-bottom" data-key="${frappe.utils.escape_html(key)}"></div>`);
+	for (const action of actions) {
+		$(`<a class="form-sidebar-items at-panel-action" href="#">
+			<span class="form-sidebar-label">
+				${frappe.utils.icon(action.icon || "es-line-arrow-up-right", "sm")}
+				<span>${frappe.utils.escape_html(action.label)}</span>
+			</span>
+		</a>`)
+			.on("click", (e) => {
+				e.preventDefault();
+				frm.sidebar.at_toggle?.(false);
+				action.click();
+			})
+			.appendTo($section);
+	}
+	// under the record's name, above Links / Assign
+	const $before = $sidebar.children(".user-actions, .form-assignments").first();
+	if ($before.length) $section.insertBefore($before);
+	else $section.prependTo($sidebar);
+};
+
+// A form column of switches (Check fields) as two columns side by side (user 2026-11-16, Salary Component): the
+// shown ones split in half, the first half on the left, each label | switch pair lined up in its own column. Split
+// again whenever one is shown or hidden (depends_on). Inline !important: the shared label column rules are very
+// specific. The column gets 60% of its section (the other 40%) for the two pairs. fieldname: any switch of it.
+auto_trust.switch_columns = function (frm, fieldname) {
+	const form = $(frm.fields_dict[fieldname]?.wrapper).closest("form").get(0);
+	if (!form) return;
+	const wide = () => window.matchMedia("(min-width: 768px)").matches;
+	const split = () => {
+		const shown = [...form.children].filter((el) => el.classList.contains("frappe-control") && !el.classList.contains("hide-control"));
+		if (!wide()) {
+			form.classList.remove("at-switch-cols");
+			form.style.removeProperty("grid-template-columns");
+			const column = form.closest(".form-column");
+			for (const c of column?.parentElement?.children || []) c.style.removeProperty("flex"), c.style.removeProperty("max-width");
+			for (const el of shown) el.style.removeProperty("grid-column"), el.style.removeProperty("grid-row");
+			return;
+		}
+		form.classList.add("at-switch-cols");
+		// two pairs need the room: this column 60% of the section, the other 40%
+		const column = form.closest(".form-column");
+		const columns = column?.parentElement ? [...column.parentElement.children].filter((c) => c.classList.contains("form-column")) : [];
+		if (columns.length === 2) {
+			for (const c of columns) {
+				const share = c === column ? "60%" : "40%";
+				c.style.setProperty("flex", `0 0 ${share}`, "important");
+				c.style.setProperty("max-width", share, "important");
+			}
+		}
+		const half = Math.ceil(shown.length / 2);
+		shown.forEach((el, i) => {
+			el.dataset.atSwitchCol = i < half ? "1" : "2";
+			el.style.setProperty("grid-column", i < half ? "1 / 3" : "4 / 6", "important");
+			el.style.setProperty("grid-row", String((i % half) + 1), "important");
+		});
+		// each switch near its label (the longest label of its column, then the switch: user 2026-11-16, not far
+		// apart), the right pair starting at the column's middle: label | switch | gap | label | switch | rest.
+		// The labels measured at their own width first.
+		const tracks = (w1, mid, w2) => `${w1} 40px ${mid} ${w2} 40px minmax(0, 1fr)`;
+		form.style.setProperty("grid-template-columns", tracks("max-content", "0px", "max-content"), "important");
+		const label_width = (col) =>
+			Math.max(0, ...shown.filter((el) => el.dataset.atSwitchCol === col).map((el) => el.querySelector(".checkbox > label > .label-area")?.offsetWidth || 0));
+		const width = form.clientWidth;
+		if (!width) return; // on a tab not shown: measured when it is (resize)
+		const w1 = label_width("1");
+		const w2 = label_width("2");
+		const gap = parseFloat(getComputedStyle(form).columnGap) || 12;
+		const mid = Math.max(16, width / 2 - (w1 + gap + 40 + gap) - gap);
+		form.style.setProperty("grid-template-columns", tracks(`${w1}px`, `${Math.floor(mid)}px`, `${w2}px`), "important");
+	};
+	split();
+	if (form._at_switch_columns) return;
+	form._at_switch_columns = true;
+	new MutationObserver((records) => {
+		if (records.some((r) => r.target.parentElement === form)) split();
+	}).observe(form, { subtree: true, attributes: true, attributeFilter: ["class"] });
+	// (a resize, or the tab shown: the form's width)
+	new ResizeObserver(frappe.utils.debounce(split, 100)).observe(form);
+};
+
 // One label column for the whole form: label | input layouts size the label column per form column (the
 // longest label in it), so each section's inputs start at a different x. Measure the longest label text
 // across the form (also on a tab not shown) and share it (--at-label-width, used by the form's CSS) so every
@@ -127,12 +248,26 @@ auto_trust.align_label_column = function (frm, { per_tab = false, sections = nul
 					// the text's own width: the label box itself is stretched to the current column width
 					range.selectNodeContents(label);
 					width = range.getBoundingClientRect().width;
+					// a label with a description's info icon (show_description_on_click): its text and the icon on one
+					// line, not the column it is wrapped in now
+					if (label.querySelector(":scope > .info-trigger")) {
+						const text = [...label.childNodes]
+							.filter((node) => node.nodeType === Node.TEXT_NODE)
+							.map((node) => node.textContent)
+							.join("")
+							.trim();
+						const style = getComputedStyle(label);
+						context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+						const own = context.measureText(text).width + (parseFloat(style.letterSpacing) || 0) * text.length;
+						width = Math.max(width, own + 24);
+					}
 				} else {
 					// on a tab not shown or in a collapsed section (nothing to measure in the page): the text in the
 					// label's font, so those share the column too. Not what is hidden otherwise (by CSS), nor
 					// checkboxes (settings worded as sentences, e.g. Supplier's "Allow purchase invoice creation
 					// without ...", which would stretch the column for every field).
-					if (label.closest(".frappe-control")?.dataset.fieldtype === "Check") return;
+					// (a checkbox with a description's info icon counts: a short label, its explanation behind the icon)
+					if (label.closest(".frappe-control")?.dataset.fieldtype === "Check" && !label.querySelector(":scope > .info-trigger")) return;
 					for (let el = label.parentElement; el && el !== wrapper; el = el.parentElement) {
 						if (el.matches(".tab-pane, .section-body")) continue;
 						if (getComputedStyle(el).display === "none") return;
@@ -379,10 +514,23 @@ auto_trust.OTHER_INFO_FIELDS = [
 // where it ends, its label on the left. The column is measured (its width follows the table and the screen),
 // again when the table is resized. layout: [{ grid: "items", column: "rate", sections: ["sb_last_purchase"] }];
 // raise_beside_footer: the first section's first total on the row of the table's Add row buttons;
-// block: the totals (labels and values) on a tinted block, as wide as the widest label (--at-total-label)
+// block: the sections as one block (no headings, dividers or gaps between them)
 auto_trust.align_totals_under_column = function (frm, layout) {
 	const wrapper = frm.layout?.wrapper?.get(0);
 	if (!wrapper) return;
+	// the width the longest amount of these sections needs (its text, its box's padding and border)
+	const widest_value = (sections) => {
+		const values = sections.flatMap((fieldname) => [
+			...wrapper.querySelectorAll(`.form-section[data-fieldname="${fieldname}"] .frappe-control:not(.hide-control) .control-value`),
+		]).filter((el) => el.offsetParent && el.textContent.trim());
+		return Math.ceil(Math.max(0, ...values.map((el) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			const style = getComputedStyle(el);
+			const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((sum, key) => sum + parseFloat(style[key] || 0), 0);
+			return range.getBoundingClientRect().width + edges + 1;
+		})));
+	};
 	const measure = () => {
 		for (const { grid, column, sections, raise_beside_footer, block } of layout) {
 			// a block over several sections: one block, as wide as the widest label of them all; the sections
@@ -404,6 +552,9 @@ auto_trust.align_totals_under_column = function (frm, layout) {
 			);
 			if (!cell?.offsetParent) continue;
 			const col = cell.getBoundingClientRect();
+			// the boxes as wide as the column, or as the longest amount when wider (a bold Grand Total of hundreds
+			// of millions at 1280): the same width for all, their labels moved left with them, nothing cut
+			const width = Math.max(Math.round(col.width), widest_value(sections));
 			for (const fieldname of sections) {
 				const section = wrapper.querySelector(`.form-section[data-fieldname="${fieldname}"]`);
 				if (!section) continue;
@@ -412,7 +563,7 @@ auto_trust.align_totals_under_column = function (frm, layout) {
 				const form = [...section.querySelectorAll(".form-column > form")].find((f) => f.offsetParent);
 				if (!form) continue;
 
-				section.style.setProperty("--at-total-width", `${Math.round(col.width)}px`);
+				section.style.setProperty("--at-total-width", `${width}px`);
 				section.style.setProperty(
 					"--at-total-right",
 					`${Math.max(0, Math.round(form.getBoundingClientRect().right - col.right))}px`
@@ -457,8 +608,8 @@ auto_trust.align_totals_under_column = function (frm, layout) {
 		if (!node || frm._at_totals_observed.has(node)) continue;
 		frm._at_totals_observed.add(node);
 		new ResizeObserver(schedule).observe(node);
-		// a label renamed (PPN 11%, PPh 23 2%): the block as wide as the widest again
-		if (node.classList?.contains("form-section") && layout.some((entry) => entry.block)) {
+		// an amount changed (the boxes as wide as the longest) or a label renamed (PPN 11%, PPh 23 2%): again
+		if (node.classList?.contains("form-section")) {
 			new MutationObserver(schedule).observe(node, { subtree: true, childList: true, characterData: true });
 		}
 	}
@@ -582,6 +733,7 @@ auto_trust.MASTER_SIDEBARS = {
 	"Purchase Type": "Buying",
 	"Purchase Team": "Buying",
 	"Purchase Commission Rate": "Buying",
+	"Incentive Rate": "Buying",
 	"Sales Type": "Selling",
 	"Sales Channel": "Selling",
 };

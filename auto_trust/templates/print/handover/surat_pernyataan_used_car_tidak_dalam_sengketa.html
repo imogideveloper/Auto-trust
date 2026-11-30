@@ -1,0 +1,31 @@
+{%- import "auto_trust/templates/print/handover/_macros.html" as h -%}
+{%- set p = handover_data(doc) -%}
+{{ h.style() }}
+<div class="ho">
+	<div class="ho-title">SURAT PERNYATAAN</div>
+	<p>Yang bertanda tangan di bawah ini :</p>
+	{{ h.rows([("Nama", p.seller), ("No. Identitas (KTP)", p.seller_id), ("Alamat", p.seller_address)], line=True, label_width="140px") }}
+	<p style="margin-top: 14px;">Selanjutnya disebut &ldquo;Pembuat Pernyataan&rdquo;, menyatakan :</p>
+	<ol>
+		<li>Bahwa benar Pembuat Pernyataan adalah penerima kuasa untuk menjual kendaraan bermotor dengan data sebagai berikut :
+			<div style="margin: 8px 0;">
+			{{ h.rows([
+				("Merek/Jenis/Tipe", p.brand_model_type),
+				("No. Rangka", p.chassis),
+				("No. Mesin", p.engine),
+				("No. Polisi", p.plate),
+				("A.n. STNK/BPKB", p.stnk_owner),
+			], line=True, label_width="140px") }}
+			</div>
+			(selanjutnya disebut &ldquo;Used Car&rdquo;), berdasarkan Surat Kuasa tertanggal ......................................... dari pemilik Used Car bernama {{ p.vendor }}
+		</li>
+		<li>Bahwa benar Used Car yang akan dijual kepada PT. Astra Auto Trust adalah milik Pemberi Kuasa sendiri, yang perolehannya dilakukan secara sah berdasarkan ketentuan hukum negara Republik Indonesia, oleh karenanya Pembuat Pernyataan pun menjamin bahwa Used Car tersebut bukan merupakan hasil tindak pidana dan tidak berada dalam keadaan sengketa.</li>
+		<li>Bahwa dalam hal timbul tuntutan/gugatan baik hukum maupun non-hukum di kemudian hari sehubungan dengan penjualan Used Car kepada PT. Astra Auto Trust, baik dari Pemberi Kuasa maupun pihak lainnya, maka Pembuat Pernyataan akan bertanggung jawab secara penuh dan melepaskan PT. Astra Auto Trust dari segala tuntutan/gugatan tersebut.</li>
+		<li>Pembuat Pernyataan bersedia membatalkan proses jual-beli Used Car dengan PT. Astra Auto Trust secara sukarela, apabila diketahui berdasarkan hasil pengecekan di Polda Metro Jaya bahwa dokumen Surat Tanda Nomor Kendaraan (STNK) dan Buku Pemilik Kendaraan Bermotor (BPKB) Used Car yang Pembuat Pernyataan serahkan kepada PT. Astra Auto Trust tidak sesuai ketentuan yang ditetapkan PT. Astra Auto Trust, termasuk namun tidak terbatas apabila STNK dan BPKB tidak asli/diduga palsu, sedang dalam penjaminan, sedang dalam sengketa, dsb.</li>
+	</ol>
+	<p style="margin-top: 16px;">Demikian pernyataan ini dibuat dengan sebenarnya, tanpa paksaan dari pihak manapun, serta untuk digunakan dan dilaksanakan sebagaimana mestinya.</p>
+	<div>{{ p.city }},.................................................</div>
+	<div>Pembuat Pernyataan,</div>
+	<div class="ho-stamp">Materai Rp 10.000</div>
+	<div>(...........................................................)</div>
+</div>

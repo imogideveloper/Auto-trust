@@ -17,6 +17,10 @@ frappe.ui.form.on("Item", {
 	// The stored value is set on save (see item.py); recount it for today without dirtying the form.
 	refresh(frm) {
 		frm.toggle_enable(["item_name", "item_code"], !frm.doc.is_car);
+		// no Standard Selling Rate (user 2026-11-16: shown on a new item only, gone once saved; prices are kept in
+		// Item Price, from the Connections tab). Hidden by a property setter too, but ERPNext's refresh shows it again
+		// to whoever can create an Item Price.
+		frm.toggle_display("standard_rate", false);
 		show_stnk_days(frm);
 		show_unit_history(frm);
 		auto_trust.show_when_empty(frm, [

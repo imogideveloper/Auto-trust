@@ -2,6 +2,7 @@
 Other Information status of both (purchase_status)."""
 
 import frappe
+from frappe import _
 from frappe.utils import flt, get_datetime, getdate, nowdate
 
 NO_BILL, WAITING, FULLY_BILLED = "No Bill to Receive", "Waiting Bills", "Fully Billed"
@@ -119,3 +120,31 @@ def set_scheduled_date(doc, method=None):
 def set_item_summary(doc, method=None):
 	"""The ordered items' codes, for the list: the first, the others on hover"""
 	doc.item_summary = ", ".join(dict.fromkeys(row.item_code for row in doc.get("items") or [] if row.item_code))
+
+
+# (user 2026-11-12) the Appraiser field (PO / RFQ): an active Employee whose Designation is Appraiser, nobody else
+APPRAISER_DESIGNATION = "Appraiser"
+APPRAISER_FILTERS = {"designation": APPRAISER_DESIGNATION, "status": "Active"}
+
+
+def check_appraiser(doc, method=None):
+	"""(PO / RFQ validate) the Appraiser: an active employee with the Appraiser designation."""
+	if doc.get("appraiser") and not frappe.db.exists("Employee", {"name": doc.appraiser, **APPRAISER_FILTERS}):
+		frappe.throw(
+			_("Appraiser {0} is not an active employee with the {1} designation.").format(
+				frappe.bold(doc.appraiser), frappe.bold(APPRAISER_DESIGNATION)
+			),
+			title=_("Not an Appraiser"),
+		)
+
+
+# (user 2026-11-12) buying a used car (Purchase Type Acquisition): from a person mostly, so no PPN unless chosen
+ACQUISITION_TAX_CATEGORY = {"Acquisition": "Non PPN"}
+
+
+def set_acquisition_tax_category(doc, method=None):
+	"""(RFQ / PO / Purchase Invoice before_validate) a Tax Category for an acquisition left without one: Non PPN
+	(PPN Mobil Bekas is picked by hand for a PKP seller)."""
+	category = ACQUISITION_TAX_CATEGORY.get(doc.get("purchase_type") or "")
+	if category and not doc.get("tax_category") and frappe.db.exists("Tax Category", category):
+		doc.tax_category = category

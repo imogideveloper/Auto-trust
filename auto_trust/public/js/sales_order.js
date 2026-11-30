@@ -26,6 +26,8 @@ frappe.ui.form.on("Sales Order", {
 		// Series and the customer's section on one label column (their inputs in line)
 		auto_trust.align_label_column(frm, { sections: ["series_status_section", "customer_section"] });
 		auto_trust.show_when_empty(frm, [
+			// No. Customer (read-only, from the customer): shown before one is chosen too
+			"customer_no",
 			// Address & Contact: the customer's billing and shipping addresses side by side, also when not set
 			"address_display",
 			"shipping_address",

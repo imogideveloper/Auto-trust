@@ -59,11 +59,51 @@
 		// (their summaries the same, user 2026-10-29)
 		"Accounts Receivable Summary": ["cost_center", "finance_book", "project", "sales_person", "payment_terms_template", "territory"],
 		"Accounts Payable Summary": ["cost_center", "finance_book", "project", "payment_terms_template"],
+		// (no batch / serial items, one stock UOM each, the valuation shown as Currency: user 2026-11-05)
+		"Stock Ledger": ["batch_no", "include_uom", "valuation_field_type", "segregate_serial_batch_bundle"],
 	};
 	const LONG_SWITCH_LABEL = 180; // the right-hand column (240px) less its switch
 
 	// reports whose few switches go under the filters all the same, as their detailed reports' (AR / AP)
 	const CHECKS_BELOW = ["Accounts Receivable Summary", "Accounts Payable Summary"];
+
+	// reports whose switches under the filters go in so many columns (fewer only where their labels would not fit
+	// whole): the General Ledger's eleven in four (user, 2026-11-06), not a tall column on the right
+	const CHECK_COLUMNS = { "General Ledger": 4 };
+	// reports whose switches sit under the filters on the filters' own columns, each switch at the start of a filter
+	// column (user, 2026-11-06: Trial Balance for Party's two, "simetris dengan field diatasnya")
+	const CHECKS_ON_FIELD_COLUMNS = ["Trial Balance for Party"];
+
+	// a report's filter labels shortened here (the report's own wording too long to sit in its columns), and the
+	// words a Select's options repeat from their filter's label dropped ("Categorize by" · "Voucher (Consolidated)")
+	// (user, 2026-11-06: the General Ledger's switches in four columns, its Categorize by not cut)
+	const REPORT_LABELS = {
+		"General Ledger": {
+			ignore_err: "Ignore Exchange Gain / Loss Journals",
+			ignore_cr_dr_notes: "Ignore System Credit / Debit Notes",
+			show_amount_in_company_currency: "Credit / Debit in Company Currency",
+		},
+	};
+	const OPTION_PREFIXES = { "General Ledger": { categorize_by: "Categorize by " } };
+
+	function relabel_filters(report) {
+		const filters = report.report_settings?.filters;
+		if (!Array.isArray(filters) || report.report_settings._at_relabelled) return;
+		report.report_settings._at_relabelled = true;
+		const labels = REPORT_LABELS[report.report_name] || {};
+		const prefixes = OPTION_PREFIXES[report.report_name] || {};
+		for (const df of filters) {
+			if (labels[df.fieldname]) df.label = __(labels[df.fieldname]);
+			const prefix = prefixes[df.fieldname];
+			if (prefix && Array.isArray(df.options)) {
+				df.options = df.options.map((option) =>
+					option && typeof option === "object" && String(option.label || "").startsWith(__(prefix.trim()))
+						? { ...option, label: String(option.label).slice(__(prefix.trim()).length).trim() }
+						: option
+				);
+			}
+		}
+	}
 
 	// a report's own order of its filters, before the general ORDER (the AR summary as Accounts Receivable)
 	const REPORT_ORDER = {
@@ -81,7 +121,19 @@
 
 	const setup_filters = QueryReport.prototype.setup_filters;
 	QueryReport.prototype.setup_filters = function () {
+		relabel_filters(this);
 		const result = setup_filters.apply(this, arguments);
+		// a report whose filters Frappe opens collapsed (collapsible_filters: the General Ledger's, all but its first
+		// row hidden): opened at once, every filter and switch shown, and no chevron to fold them (user, 2026-11-06:
+		// the chevron's view as the default, its icon dropped); the filter it sat in (Voucher No) laid out as the
+		// others again, its input as wide as theirs (Frappe's filters_hidden: false while they are folded)
+		if (this.report_settings?.collapsible_filters && this.$collapse_button) {
+			if (this.filters_hidden === false) this.toggle_filter_visiblity();
+			const $holder = this.$collapse_button.parent();
+			this.$collapse_button.remove();
+			this.$collapse_button = $();
+			$holder.css({ display: "", "align-items": "", gap: "" });
+		}
 		// (the filters' form: every query report, user 2026-10-29 "perbaikannya global"; the table's statement
 		// look stays the financial statements')
 		const $form = this.page.page_form;
@@ -91,15 +143,20 @@
 			arrange_filters(this, $form);
 			// many switches (the Trial Balance's seven): a row of their own under the filters, each label on one line,
 			// instead of a tall narrow column beside them
-			const $checks = $form.find(".at-filter-checks > .frappe-control").not(".hide-control, .hidden");
+			// (those of collapsed filters too, .hidden until the filters are opened: the General Ledger's are all there)
+			const $checks = $form.find(".at-filter-checks > .frappe-control").not(".hide-control");
 			// (a label too long for the right-hand column, Gross Profit's "Include Returned Invoices (Stand-alone)":
 			// under the filters too, rather than a wide column squeezing the filters into one)
 			const long = $checks.get().some((el) => (el.querySelector(".label-area")?.scrollWidth || 0) > LONG_SWITCH_LABEL);
 			const few = $checks.length <= 4;
-			const below = $checks.length > 4 || long || CHECKS_BELOW.includes(this.report_name);
+			const columns = CHECK_COLUMNS[this.report_name];
+			const below = $checks.length > 4 || long || CHECKS_BELOW.includes(this.report_name) || !!columns;
 			$form.toggleClass("at-fin-checks-below", below);
-			// (a few switches on one line, the summaries' too, user 2026-10-29; many in two)
-			if (below) rows_of_switches($form.children(".at-filter-checks").get(0), few ? 1 : 2);
+			// (a few switches on one line, the summaries' too, user 2026-10-29; many in two; a report's own columns)
+			if (below && CHECKS_ON_FIELD_COLUMNS.includes(this.report_name))
+				switches_on_field_columns($form.children(".at-filter-checks").get(0), $form.children(".at-filter-fields").get(0));
+			else if (below)
+				rows_of_switches($form.children(".at-filter-checks").get(0), columns ? Math.ceil($checks.length / columns) : few ? 1 : 2, !!columns);
 			// (the switches' column leaving the filters a single column, Profitability Analysis at 1280: under them)
 			else
 				requestAnimationFrame(() => {
@@ -113,25 +170,62 @@
 		return result;
 	};
 
+	// the switches under the filters on the filters' columns (the same widths, gap and left edge), in reading order
+	function switches_on_field_columns(box, fields) {
+		if (!box || !fields) return;
+		const arrange = () => {
+			const style = getComputedStyle(fields);
+			if (window.innerWidth < 992 || style.display !== "grid") {
+				box.style.gridTemplateColumns = box.style.columnGap = box.style.paddingLeft = box.style.paddingRight = "";
+				return;
+			}
+			box.style.gridTemplateRows = "";
+			box.style.gridAutoFlow = "row";
+			box.style.gridTemplateColumns = style.gridTemplateColumns;
+			box.style.columnGap = style.columnGap;
+			// (the switches' left edge the fields' one)
+			const first = fields.querySelector(".frappe-control:not(.hide-control)");
+			const control = box.querySelector(".frappe-control:not(.hide-control)");
+			if (!first || !control) return;
+			const shift = first.getBoundingClientRect().left - control.getBoundingClientRect().left;
+			box.style.paddingLeft = `${(parseFloat(box.style.paddingLeft) || parseFloat(getComputedStyle(box).paddingLeft) || 0) + shift}px`;
+			box.style.paddingRight = style.paddingRight;
+		};
+		requestAnimationFrame(arrange);
+		if (!box._at_columns_observer) {
+			box._at_columns_observer = new ResizeObserver(frappe.utils.debounce(arrange, 100));
+			box._at_columns_observer.observe(fields);
+		}
+	}
+
 	// the switches under the filters in two rows (user, 2026-10-29), filled column by column, each column at least
 	// as wide as its longest label and the columns spread over the width; when two rows don't fit the width (a narrow screen, many long labels), the fewest rows
 	// that do (labels never cut)
 	const SWITCH_GAP = 20;
-	function rows_of_switches(box, fewest = 2) {
+	// by_width: the switches ordered longest label first, so the long ones share a column and more columns fit (a
+	// report with its own column count, CHECK_COLUMNS)
+	function rows_of_switches(box, fewest = 2, by_width = false) {
 		if (!box) return;
 		const arrange = () => {
-			const items = [...box.children].filter((el) => el.offsetParent && el.matches(".frappe-control"));
+			let items = [...box.children].filter((el) => el.offsetParent && el.matches(".frappe-control"));
 			if (!items.length) return;
 			box.style.gridTemplateRows = "";
 			box.style.gridAutoFlow = "";
 			// (each switch at its own width, margins and all, measured as it would sit: max-content)
-			const widths = items.map((el) => {
+			const width_of = (el) => {
 				const before = el.style.width;
 				el.style.width = "max-content";
 				const width = Math.ceil(el.getBoundingClientRect().width) + 4;
 				el.style.width = before;
 				return width;
-			});
+			};
+			let widths = items.map(width_of);
+			if (by_width) {
+				const order = items.map((el, i) => [el, widths[i]]).sort((a, b) => b[1] - a[1]);
+				order.forEach(([el]) => box.appendChild(el));
+				items = order.map(([el]) => el);
+				widths = order.map(([, width]) => width);
+			}
 			// (the filters' width, not the box's own: laid out by its content, it grows past the page)
 			const form = box.parentElement;
 			const pad = parseFloat(getComputedStyle(form).paddingLeft) + parseFloat(getComputedStyle(form).paddingRight);
@@ -229,6 +323,13 @@
 		return result;
 	};
 
+	// the rows the datatable shows: as Frappe's render_datatable gives them, without the report's own total row (the
+	// last one: the datatable draws its total in its footer), else drawn again it shows the total twice
+	function rows_shown(report) {
+		const data = report.data || [];
+		return report.raw_data?.add_total_row && !report.report_settings?.tree ? data.slice(0, -1) : data;
+	}
+
 	// measured again once the page has laid out (on a render the loading message is still above the table), and
 	// whenever what is above it changes height (the filters, the cards, the chart shown): drawn again if it changed
 	function refit(report) {
@@ -243,7 +344,7 @@
 			box.style.setProperty("--at-fin-rows", `${Math.max(200, Math.floor(now - over - 1))}px`);
 			changed = true;
 		}
-		if (changed) report.datatable.refresh(report.data, report.columns.filter((c) => !c.hidden));
+		if (changed) report.datatable.refresh(rows_shown(report), report.columns.filter((c) => !c.hidden));
 	}
 
 	function watch_height(report) {
@@ -344,7 +445,8 @@
 				if (value === null || value === undefined || value === "") continue;
 				let text;
 				try {
-					text = plain(frappe.format(value, column, { only_value: true }, row));
+					// (a report that shows its own text in a column says what, at_plain: report_stock_ledger.js)
+					text = column.at_plain ? column.at_plain(value, row) : plain(frappe.format(value, column, { only_value: true }, row));
 				} catch (e) {
 					text = String(value);
 				}
@@ -356,11 +458,12 @@
 			}
 			// (the total row under the table: the column's sum, in bold)
 			if (report.raw_data?.add_total_row && ["Currency", "Float", "Int", "Percent"].includes(column.fieldtype)) {
-				const total = (report.data || []).reduce((sum, row) => sum + flt(row[column.fieldname]), 0);
+				// (the rows shown: not the report's own total row, else summed twice)
+				const total = rows_shown(report).reduce((sum, row) => sum + flt(row[column.fieldname]), 0);
 				canvas.font = `600 14px ${family}`;
 				let text;
 				try {
-					text = plain(frappe.format(total, column, { only_value: true }));
+					text = column.at_plain ? column.at_plain(total, {}) : plain(frappe.format(total, column, { only_value: true }));
 				} catch (e) {
 					text = String(total);
 				}
@@ -406,7 +509,7 @@
 				changed = true;
 			}
 		});
-		if (changed) datatable.refresh(report.data, columns);
+		if (changed) datatable.refresh(rows_shown(report), columns);
 	}
 
 	// the rows' box as tall as the screen left under it (its header, the filters, the cards above stay)

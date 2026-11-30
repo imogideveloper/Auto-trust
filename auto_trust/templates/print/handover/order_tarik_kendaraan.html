@@ -1,0 +1,28 @@
+{%- import "auto_trust/templates/print/handover/_macros.html" as h -%}
+{%- set p = handover_data(doc) -%}
+{{ h.style(landscape=True) }}
+<div class="ho">
+	<table>
+		<tr>
+			<td style="width: 52%;">
+				<div class="ho-brand">{{ p.company }}</div>
+				<div class="ho-tagline">member of <b>ASTRA</b></div>
+			</td>
+			<td>
+				<div class="ho-head-title" style="font-weight: bold;">ORDER TARIK KENDARAAN</div>
+				{{ h.rows([("No", p.number), ("Tanggal", p.date), ("Lokasi Tujuan", "")], label_width="110px") }}
+			</td>
+		</tr>
+	</table>
+	<table style="margin: 12px 0 8px;">
+		<tr><td style="width: 34px;">Dari</td><td class="ho-colon">:</td><td>{{ p.seller }}<br>{{ p.seller_address }}</td></tr>
+	</table>
+	<table>
+		<tr>
+			<td style="width: 52%;">{{ h.rows([("Nomor Polisi", p.plate), ("Merk-Tipe", p.model_type), ("No. Rangka", p.chassis), ("Alamat Penarikan", p.seller_address), ("Rute", "")]) }}</td>
+			<td>{{ h.rows([("Tahun", p.year), ("Warna", p.color), ("No. Mesin", p.engine)], label_width="110px") }}</td>
+		</tr>
+	</table>
+	{{ h.checklist("Perlengkapan", p.equipment, first_width="230px") }}
+	{{ h.signatures(["Dibuat Oleh:", "Diserahkan Oleh:", "Diterima Oleh:", "Di Setujui:"]) }}
+</div>

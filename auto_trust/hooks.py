@@ -28,7 +28,7 @@ app_license = "mit"
 app_include_css = "auto_trust.bundle.css"
 app_include_js = "auto_trust.bundle.js"
 
-# the Reset Data button (System Manager): shown when on, see reset_data.py
+# the Reset Data button (Administrator + imogi only): shown when on, see reset_data.py
 boot_session = "auto_trust.reset_data.boot_session"
 
 # include js, css files in header of web template
@@ -53,10 +53,12 @@ doctype_js = {
 	"Designation": "public/js/designation.js",
 	"Employee": "public/js/employee.js",
 	"Expense Request": "public/js/expense_request.js",
+	"Holiday List": "public/js/holiday_list.js",
 	"Tax Invoice OCR Upload": "public/js/tax_invoice_ocr_upload.js",
 	"Item": "public/js/item.js",
 	"Item Price": "public/js/item_price.js",
 	"Administrative Payment Voucher": "public/js/administrative_payment_voucher.js",
+	"Customer Receipt": "public/js/customer_receipt.js",
 	"Payment Entry": "public/js/payment_entry.js",
 	"Purchase Invoice": "public/js/purchase_invoice.js",
 	"Purchase Order": "public/js/purchase_order.js",
@@ -68,9 +70,12 @@ doctype_js = {
 	"Unreconcile Payment": "public/js/unreconcile_payment.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Sales Order": "public/js/sales_order.js",
+	"Salary Component": "public/js/salary_component.js",
 	"Supplier": "public/js/supplier.js",
+	"User": "public/js/user.js",
 }
 doctype_list_js = {
+	"Asset Capitalization": "public/js/asset_capitalization_list.js",
 	"Asset Depreciation Schedule": "public/js/asset_depreciation_schedule_list.js",
 	"Customer": "public/js/customer_list.js",
 	"Delivery Note": "public/js/delivery_note_list.js",
@@ -82,9 +87,12 @@ doctype_list_js = {
 	"Payment Request": "public/js/payment_request_list.js",
 	"Repost Accounting Ledger": "public/js/repost_accounting_ledger_list.js",
 	"Process Payment Reconciliation": "public/js/process_payment_reconciliation_list.js",
+	"Stock Entry": "public/js/stock_entry_list.js",
 	"Stock Reconciliation": "public/js/stock_reconciliation_list.js",
 	"Unreconcile Payment": "public/js/unreconcile_payment_list.js",
 	"Purchase Commission Rate": "public/js/purchase_commission_rate_list.js",
+	"Incentive Rate": "public/js/incentive_rate_list.js",
+	"Purpose of Travel": "public/js/purpose_of_travel_list.js",
 	"Purchase Invoice": "public/js/purchase_invoice_list.js",
 	"Pick List": "public/js/pick_list_list.js",
 	"Purchase Order": "public/js/purchase_order_list.js",
@@ -93,6 +101,10 @@ doctype_list_js = {
 	"Request for Quotation": "public/js/request_for_quotation_list.js",
 	"Sales Invoice": "public/js/sales_invoice_list.js",
 	"Sales Order": "public/js/sales_order_list.js",
+	"Vehicle Log": "public/js/vehicle_log_list.js",
+	"Leave Application": "public/js/leave_application_list.js",
+	"Leave Policy Assignment": "public/js/leave_policy_assignment_list.js",
+	"Payroll Entry": "public/js/payroll_entry_list.js",
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -135,6 +147,7 @@ jinja = {
 		"auto_trust.jinja.company_info",
 		"auto_trust.jinja.address_parts",
 		"auto_trust.jinja.payment_purpose",
+		"auto_trust.handover.handover_data",
 	],
 }
 # jinja = {
@@ -148,7 +161,7 @@ jinja = {
 # before_install = "auto_trust.install.before_install"
 # after_install = "auto_trust.install.after_install"
 after_migrate = "auto_trust.sidebar.add_sidebar_links"
-extend_bootinfo = "auto_trust.sidebar.shorten_boot_sidebar_labels"
+extend_bootinfo = ["auto_trust.sidebar.shorten_boot_sidebar_labels", "auto_trust.sidebar.hide_boot_features", "auto_trust.branch_access.branch_context"]
 
 # Uninstallation
 # ------------
@@ -254,6 +267,11 @@ extend_bootinfo = "auto_trust.sidebar.shorten_boot_sidebar_labels"
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "auto_trust.event.get_events"
 # }
+# the ledger-based financial reports by the user's branches / the branch they work in (branch_reports.py)
+override_whitelisted_methods = {
+	"frappe.desk.query_report.run": "auto_trust.branch_reports.run",
+	"frappe.desk.query_report.export_query": "auto_trust.branch_reports.export_query",
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
@@ -278,12 +296,13 @@ override_doctype_dashboards = {
 
 # Request Events
 # ----------------
-# before_request = ["auto_trust.utils.before_request"]
+# ERPNext report patches (report_patches.py: the Customer Name column in Accounts Receivable)
+before_request = ["auto_trust.report_patches.apply", "auto_trust.payment_entry.apply_patches"]
 # after_request = ["auto_trust.utils.after_request"]
 
 # Job Events
 # ----------
-# before_job = ["auto_trust.utils.before_job"]
+before_job = ["auto_trust.report_patches.apply", "auto_trust.payment_entry.apply_patches"]
 # after_job = ["auto_trust.utils.after_job"]
 
 # User Data Protection
@@ -341,12 +360,42 @@ fixtures = [
 ]
 
 doc_events = {
+	# every transaction's Branch filled in when empty, and users' branches following their Employee / Access All
+	# Branches (branch_access.py)
+	"*": {
+		"before_validate": "auto_trust.branch_access.set_branch",
+		# (a transaction's number starts with its branch's code: 101-SINV-2026-00001)
+		"autoname": "auto_trust.branch_access.autoname",
+	},
+	"User": {
+		"validate": ["auto_trust.branch_access.user_validate", "auto_trust.user_info.user_validate"],
+		"on_update": "auto_trust.branch_access.user_changed",
+	},
 	"Address": {
 		"before_naming": "auto_trust.address.set_address_title",
 	},
 	"Asset": {
 		"on_update": "auto_trust.asset_depreciation_schedule.refresh_of_asset",
 		"on_update_after_submit": "auto_trust.asset_depreciation_schedule.refresh_of_asset",
+	},
+	"Asset Capitalization": {
+		"validate": "auto_trust.asset_capitalization.set_summary",
+	},
+	"Vehicle Log": {
+		"validate": "auto_trust.vehicle_log.set_summary",
+		"on_update": "auto_trust.purpose_of_travel.refresh_of_request",
+		"on_submit": "auto_trust.purpose_of_travel.refresh_of_request",
+		"on_cancel": "auto_trust.purpose_of_travel.refresh_of_request",
+		"on_trash": "auto_trust.purpose_of_travel.refresh_of_request",
+	},
+	"Travel Request": {
+		"on_update": "auto_trust.purpose_of_travel.refresh_of_request",
+		"on_submit": "auto_trust.purpose_of_travel.refresh_of_request",
+		"on_cancel": "auto_trust.purpose_of_travel.refresh_of_request",
+		"on_trash": "auto_trust.purpose_of_travel.refresh_of_request",
+	},
+	"Stock Entry": {
+		"validate": "auto_trust.stock_entry.set_summary",
 	},
 	"Asset Depreciation Schedule": {
 		"validate": "auto_trust.asset_depreciation_schedule.set_summary",
@@ -367,6 +416,7 @@ doc_events = {
 	},
 	"Employee": {
 		"validate": "auto_trust.employee.validate_identity_numbers",
+		"on_update": ["auto_trust.branch_access.employee_changed", "auto_trust.user_info.employee_changed"],
 	},
 	"Shift Assignment": {
 		"before_validate": "auto_trust.branch.set_shift_location",
@@ -388,6 +438,7 @@ doc_events = {
 			"auto_trust.cost_center.set_tax_cost_center",
 			"auto_trust.purchase_invoice.set_purchase_details",
 			"auto_trust.purchase_invoice.set_purchase_orders",
+			"auto_trust.purchase_order.set_acquisition_tax_category",
 		],
 	},
 	"Purchase Order": {
@@ -400,6 +451,8 @@ doc_events = {
 			"auto_trust.purchase_order.set_deliver_to",
 			"auto_trust.purchase_order.set_scheduled_date",
 			"auto_trust.purchase_order.set_item_summary",
+			"auto_trust.purchase_order.check_appraiser",
+			"auto_trust.purchase_order.set_acquisition_tax_category",
 		],
 		"on_submit": [
 			"auto_trust.purchase_order.set_approval_date",
@@ -426,6 +479,8 @@ doc_events = {
 			"auto_trust.request_for_quotation.set_list_fields",
 			"auto_trust.request_for_quotation.calculate_taxes",
 			"auto_trust.request_for_quotation.set_received_billed_qty",
+			"auto_trust.purchase_order.check_appraiser",
+			"auto_trust.purchase_order.set_acquisition_tax_category",
 		],
 		"onload": [
 			"auto_trust.request_for_quotation.set_received_billed_qty",
@@ -442,6 +497,7 @@ doc_events = {
 			"auto_trust.sales_invoice.set_sales_order",
 			"auto_trust.cost_center.set_from_branch",
 			"auto_trust.sales_order.set_car_fields",
+			"auto_trust.sales_invoice.set_items_summary",
 		],
 	},
 	"Item": {
@@ -498,11 +554,25 @@ doc_events = {
 		"on_submit": [
 			"auto_trust.payment_order.update_payment_status",
 			"auto_trust.asset_depreciation_schedule.refresh_of_journal_entry",
+			"auto_trust.payroll_entry.refresh_of_journal_entry",
 		],
 		"on_cancel": [
 			"auto_trust.payment_order.update_payment_status",
 			"auto_trust.asset_depreciation_schedule.refresh_of_journal_entry",
+			"auto_trust.payroll_entry.refresh_of_journal_entry",
 		],
+	},
+	# the Payroll Entry list's totals and stage (auto_trust/payroll_entry.py)
+	"Payroll Entry": {
+		"on_update": "auto_trust.payroll_entry.refresh_of_payroll_entry",
+		"on_submit": "auto_trust.payroll_entry.refresh_of_payroll_entry",
+		"on_cancel": "auto_trust.payroll_entry.refresh_of_payroll_entry",
+	},
+	"Salary Slip": {
+		"after_insert": "auto_trust.payroll_entry.refresh_of_salary_slip",
+		"on_submit": "auto_trust.payroll_entry.refresh_of_salary_slip",
+		"on_cancel": "auto_trust.payroll_entry.refresh_of_salary_slip",
+		"after_delete": "auto_trust.payroll_entry.refresh_of_salary_slip",
 	},
 	"Payment Request": {
 		"before_validate": [
@@ -515,8 +585,11 @@ doc_events = {
 			"auto_trust.payment_entry.set_transaction_reference",
 			"auto_trust.payment_entry.set_customer_no",
 		],
-		"on_submit": "auto_trust.payment_order.update_payment_status",
-		"on_cancel": "auto_trust.payment_order.update_payment_status",
+		# a customer's payment settles its differences only through the Payment Difference Types
+		"validate": "auto_trust.payment_entry.validate_differences",
+		# (its PPh 23 deductions in imogi_finance's Bukti Potong register, In)
+		"on_submit": ["auto_trust.payment_order.update_payment_status", "auto_trust.payment_entry.sync_bupot"],
+		"on_cancel": ["auto_trust.payment_order.update_payment_status", "auto_trust.payment_entry.sync_bupot"],
 	},
 	"Sales Order": {
 		"before_validate": "auto_trust.sales_order.set_item_delivery_dates",

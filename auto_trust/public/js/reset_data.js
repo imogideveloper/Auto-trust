@@ -1,4 +1,4 @@
-// Reset Data: a red button at the bottom right of every screen, for the Administrator user only (frappe.boot
+// Reset Data: a red button at the bottom right of every screen, for the Administrator and imogi users only (frappe.boot
 // .auto_trust_reset_data, see reset_data.py). It opens a dialog with the number of transactions per category;
 // the ones ticked are deleted in the background (a backup first) once RESET is typed. Masters stay.
 (() => {

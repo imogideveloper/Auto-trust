@@ -1,0 +1,33 @@
+{%- import "auto_trust/templates/print/handover/_macros.html" as h -%}
+{%- set p = handover_data(doc) -%}
+{%- macro transfer(extra=[]) -%}
+<div style="padding-left: 14px; margin-bottom: 12px;">
+{{ h.rows([("Jumlah", "RP. _______________________-(___________)"), ("Nama Bank", ""), ("No. Rekening", ""), ("Atas nama", "")] + extra, line=True, label_width="90px") }}
+</div>
+{%- endmacro -%}
+{{ h.style() }}
+<div class="ho">
+	<div class="ho-title">SURAT PERNYATAAN ALOKASI PEMBAYARAN KENDARAAN</div>
+	<div>Yang bertanda tangan di bawah ini :</div>
+	{{ h.rows([("Nama", p.seller), ("Alamat", p.seller_address), ("No. KTP", p.seller_id)], line=True) }}
+	<div style="margin-top: 14px;">Selaku pemilik unit mobil dengan data sebagai berikut :</div>
+	{{ h.rows([
+		("Merek/Jenis/Tipe", p.brand_model_type),
+		("Nomor Rangka", p.chassis),
+		("Nomor Mesin", p.engine),
+		("Nomor Polisi", p.plate),
+		("Nomor BPKB", p.bpkb_number),
+	], line=True) }}
+	<div style="margin-bottom: 14px;">(selanjutnya disebut &ldquo;Used Car&rdquo;).</div>
+	<p style="text-indent: 24px;">Menyatakan setuju menjual unit Used Car tersebut di atas seharga {{ frappe.utils.fmt_money(p.price, precision=0, currency="IDR") }} ({{ terbilang(p.price) }}) kepada PT. Astra Auto Trust dan memberikan kuasa kepada PT. Astra Auto Trust, untuk mengalokasikan dana dari hasil penjualan Used Car untuk pembelian unit mobil baru ..................................................... di Auto2000 cabang ......................................... dengan rincian pengalokasian sebagai berikut :</p>
+	<div style="margin-top: 14px;">1. Transfer ke Auto 2000 cabang ..........................................</div>
+	{{ transfer() }}
+	<div>2. Transfer ke Leasing ...............</div>
+	{{ transfer([("Nomor Kontrak", "")]) }}
+	<div>3. Transfer sisa hasil penjualan Used Car :</div>
+	{{ transfer() }}
+	<p>Demikian pernyataan ini dibuat dengan sebenarnya dan tanpa paksaan dari pihak manapun, serta untuk dilaksanakan sebagaimana mestinya.</p>
+	<div style="margin-top: 14px;">{{ p.city }}, .................</div>
+	<div class="ho-stamp">MATERAI 10.000</div>
+	<span class="ho-sign-blank"></span>
+</div>

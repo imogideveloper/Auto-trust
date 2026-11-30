@@ -62,3 +62,36 @@ def tax_row(tax):
 			"dont_recompute_tax",
 		)
 	} | ({"tax_amount": tax.tax_amount} if tax.charge_type == "Actual" else {})
+
+
+def items_summary(doc) -> str | None:
+	"""What an invoice is for, in one line for its list (sales_invoice_list.js, "Unit / Item"): its first line, a car as
+	"D 1277 ABC · Mitsubishi Xpander" (its plate and its Vehicle Model; its full name on hover from item_description),
+	else the item's name; "+2" when more items follow."""
+	from auto_trust.sales_order import car_values
+
+	rows = [row for row in doc.get("items") or [] if row.item_code]
+	if not rows:
+		return None
+	first = rows[0]
+	name = (first.item_name or first.item_code or "").strip()
+	plate = car_values([first.item_code], "license_plate")
+	if plate:
+		model = frappe.db.get_value("Item", first.item_code, "vehicle_model")
+		if model:
+			name = model
+		elif name.startswith(plate):
+			name = name[len(plate) :].strip()
+		name = f"{plate} · {name}" if name else plate
+	others = len({row.item_code for row in rows[1:]} - {first.item_code})
+	return (f"{name} +{others}" if others else name)[:140]
+
+
+def set_items_summary(doc, method=None):
+	doc.items_summary = items_summary(doc)
+
+
+def refresh_items_summary():
+	for name in frappe.get_all("Sales Invoice", pluck="name"):
+		doc = frappe.get_doc("Sales Invoice", name)
+		frappe.db.set_value("Sales Invoice", name, "items_summary", items_summary(doc), update_modified=False)

@@ -1,0 +1,149 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:type_name",
+ "creation": "2026-11-10 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "description": "A kind of difference a customer's payment is settled with (Payment Entry > Selisih Pembayaran): its account, how its amount is proposed and its limits",
+ "field_order": [
+  "type_name",
+  "enabled",
+  "company",
+  "account",
+  "column_break_main",
+  "calculation",
+  "rate",
+  "max_amount",
+  "allow_negative",
+  "requires_bupot",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "type_name",
+   "fieldtype": "Data",
+   "in_list_view": 0,
+   "label": "Type",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 0,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Account",
+   "options": "Account",
+   "reqd": 1,
+   "description": "Where the difference is booked (debit; a negative amount, credit)"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Remaining Difference",
+   "fieldname": "calculation",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Proposed Amount",
+   "options": "Remaining Difference\nPercent of DPP",
+   "reqd": 1,
+   "description": "Remaining Difference: what is still unsettled. Percent of DPP: the rate on the invoices' Net Total (e.g. PPh 23)"
+  },
+  {
+   "depends_on": "eval:doc.calculation=='Percent of DPP'",
+   "fieldname": "rate",
+   "fieldtype": "Percent",
+   "label": "Rate",
+   "mandatory_depends_on": "eval:doc.calculation=='Percent of DPP'"
+  },
+  {
+   "fieldname": "max_amount",
+   "fieldtype": "Currency",
+   "label": "Maximum Amount",
+   "non_negative": 1,
+   "options": "Company:company:default_currency",
+   "description": "At most this much (either way); 0: no limit",
+   "in_list_view": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_negative",
+   "fieldtype": "Check",
+   "label": "Also for an Overpayment",
+   "description": "Can settle a payment that is more than owed (a negative amount, e.g. rounding)"
+  },
+  {
+   "default": "0",
+   "fieldname": "requires_bupot",
+   "fieldtype": "Check",
+   "label": "Requires Bukti Potong",
+   "description": "Asks for the Bukti Potong's number and date"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-10 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Auto Trust",
+ "name": "Payment Difference Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "quick_entry": 0,
+ "sort_field": "type_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "type_name",
+ "track_changes": 1
+}

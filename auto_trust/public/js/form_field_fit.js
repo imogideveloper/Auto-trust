@@ -2,7 +2,7 @@
 // sesuai kebutuhan"). A choice (Select): its longest option; a link to a small master (Sales Type, Branch, Price List,
 // Payment Terms...): that master's longest name; free text and links to big masters (customers, addresses): the
 // longest value stored in that field so far, a quarter more for what comes (auto_trust.form_field_fit); the value
-// shown now always fits. Dates, times and numbers by CSS (auto_trust.bundle.css). Never under 120px nor past the
+// shown now always fits; a list of choices (Autocomplete): its longest. Dates, times and numbers by CSS (auto_trust.bundle.css). Never under 120px nor past the
 // column; form fields only, not table cells nor the totals under a table.
 (() => {
 	frappe.provide("auto_trust");
@@ -12,10 +12,12 @@
 		"section_break_39", "sb_last_purchase", "totals", "totals_section", "section_break_tnkm", "rfq_items_total_section",
 		"rfq_totals_section"].map((f) => `.form-section[data-fieldname="${f}"]`)].join(", ");
 	// the input's own padding and, for a link, its open / clear buttons; for a choice, its arrow
-	const EXTRA = { Select: 44, Link: 44, "Dynamic Link": 44, Data: 24 };
+	const EXTRA = { Select: 44, Link: 44, "Dynamic Link": 44, Data: 24, Autocomplete: 24 };
 	const GROWTH = 1.25; // room for longer values than stored so far
 	// masters whose links are always narrowed to one kind (by type): sized by what the field has held
 	const FILTERED_MASTERS = ["Account"];
+	// names typed in full, kept at the column's width (user 2026-11-12, RFQ / PO: STNK Atas Nama, Nama Penjual, KTP Penjual, Alamat Penjual)
+	const COLUMN_WIDE = ["stnk_owner", "seller_name", "seller_id_no", "seller_address"];
 	// forms that must look the same (user, 2026-11-04: the Quotation as its Sales Order): their inputs sized by the
 	// values stored in all of them, {doctype: {its field: the twin's field}} where the names differ
 	const TWINS = [{ Quotation: { party_name: "customer" }, "Sales Order": {} }];
@@ -44,8 +46,9 @@
 			return (
 				el &&
 				// (a Dynamic Link only on a twin form, the Quotation's Customer: elsewhere it keeps the column's width)
-				(["Select", "Link", "Data"].includes(field.df.fieldtype) || (field.df.fieldtype === "Dynamic Link" && twins_of(frm.doctype))) &&
+				(["Select", "Link", "Data", "Autocomplete"].includes(field.df.fieldtype) || (field.df.fieldtype === "Dynamic Link" && twins_of(frm.doctype))) &&
 				!field.df.options?.match?.(/^(Email|URL|Phone|Barcode|IBAN)$/) &&
+				!COLUMN_WIDE.includes(field.df.fieldname) &&
 				el.matches(".form-column > form > .frappe-control") &&
 				!el.closest(TOTALS) &&
 				wrapper.contains(el)
@@ -67,6 +70,12 @@
 					for (const digit of "0123456789")
 						now.push(frm.doc.name.replace(/^[^-]+/, TWIN_SERIES[doctype]).replace(/\d/g, digit));
 			}
+		}
+		// a list of choices (Payroll Indonesia's Provinsi / Kabupaten-Kota): its longest choice; none set yet, the column's width
+		if (field.df.fieldtype === "Autocomplete") {
+			const choices = Array.isArray(field.df.options) ? field.df.options : String(field.df.options || "").split("\n").filter(Boolean);
+			if (!choices.length) return null;
+			return [[...choices.map((o) => String(o?.label ?? o?.value ?? o ?? "")), ...now], false];
 		}
 		if (field.df.fieldtype === "Select") {
 			const options = Array.isArray(field.df.options)

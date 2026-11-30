@@ -1,0 +1,288 @@
+{#- Shared pieces of the handover documents (auto_trust/handover.py). Plain tables: wkhtmltopdf has no flex. -#}
+
+{%- macro style(landscape=False) -%}
+<style>
+	.print-format {
+		page-size: A4;
+		{%- if landscape %}
+		orientation: Landscape;
+		{%- endif %}
+		margin-top: 15mm;
+		margin-bottom: 12mm;
+		margin-left: 18mm;
+		margin-right: 18mm;
+	}
+
+	@media screen {
+		.print-format {
+			width: {{ "297mm" if landscape else "210mm" }} !important;
+			max-width: {{ "297mm" if landscape else "210mm" }} !important;
+			min-height: {{ "210mm" if landscape else "297mm" }} !important;
+			margin-left: auto !important;
+			margin-right: auto !important;
+			padding: 15mm 18mm 12mm !important;
+		}
+	}
+
+	@media print {
+		.print-format {
+			margin: 0 !important;
+			padding: 0 !important;
+		}
+	}
+
+	/* the documents carry their own header */
+	.letter-head,
+	.letter-head-footer {
+		display: none !important;
+	}
+
+	.ho {
+		font-family: "DejaVu Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+		font-size: 11px;
+		color: #111827;
+		line-height: 1.4;
+	}
+
+	.ho table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	/* !important: Frappe's print styles pad table cells */
+	.ho td,
+	.ho th {
+		padding: 2px 0 !important;
+		vertical-align: top;
+		text-align: left;
+	}
+
+	.ho-brand {
+		font-size: 15px;
+		letter-spacing: 1px;
+		color: #111827;
+	}
+
+	.ho-tagline {
+		font-size: 7px;
+		color: #1d4ed8;
+		padding-left: 120px;
+	}
+
+	.ho-head-title {
+		font-size: 12px;
+	}
+
+	.ho .ho-meta td {
+		padding: 1px 0 !important;
+	}
+
+	.ho-title {
+		text-align: center;
+		font-size: 15px;
+		font-weight: bold;
+		text-decoration: underline;
+		margin: 6px 0 14px;
+	}
+
+	.ho-title-plain {
+		text-decoration: none;
+	}
+
+	.ho-heading {
+		font-weight: bold;
+		margin: 14px 0 6px;
+	}
+
+	.ho .ho-label {
+		width: 120px;
+	}
+
+	.ho .ho-colon {
+		width: 14px;
+		text-align: center;
+	}
+
+	/* a value written on a line (statements, letters of attorney) */
+	.ho .ho-line {
+		border-bottom: 1px solid #111827;
+	}
+
+	/* its row: the text just above the line, as written on it */
+	.ho .ho-line-row > td {
+		padding: 5px 0 1px !important;
+		vertical-align: bottom;
+	}
+
+	.ho .ho-check {
+		margin-top: 8px;
+	}
+
+	.ho .ho-check th,
+	.ho .ho-check td {
+		border: 1px solid #111827;
+		padding: 4px 4px !important;
+	}
+
+	/* !important: Frappe's print styles grey the table headers */
+	.ho th {
+		color: #111827 !important;
+	}
+
+	.ho .ho-check th {
+		font-weight: bold;
+	}
+
+	.ho .ho-check .ho-check-colon {
+		width: 22px;
+		text-align: center;
+	}
+
+	.ho .ho-check .ho-check-cond {
+		width: 75px;
+	}
+
+	.ho .ho-sign td {
+		text-align: center;
+		font-weight: bold;
+	}
+
+	.ho .ho-sign .ho-sign-line td {
+		padding-top: 70px !important;
+		font-weight: normal;
+	}
+
+	.ho-sign-blank {
+		display: inline-block;
+		width: 160px;
+		border-bottom: 1px solid #111827;
+	}
+
+	.ho p {
+		margin: 0 0 8px;
+		text-align: justify;
+	}
+
+	.ho ol {
+		margin: 0 0 8px;
+		padding-left: 18px;
+	}
+
+	.ho ol > li {
+		margin-bottom: 10px;
+		text-align: justify;
+	}
+
+	.ho-special {
+		text-align: center;
+		margin: 14px 0;
+		letter-spacing: 0;
+		white-space: nowrap;
+		overflow: hidden;
+	}
+
+	.ho-stamp {
+		margin: 26px 0 30px;
+	}
+
+	.ho-note {
+		margin-top: 14px;
+	}
+
+	.ho-note ol {
+		padding-left: 34px;
+	}
+
+	.ho-note ol > li {
+		margin-bottom: 2px;
+	}
+</style>
+{%- endmacro -%}
+
+{#- the company on the left, the document's title, number and date on the right -#}
+{%- macro header(p, title, extra=None) -%}
+<table>
+	<tr>
+		<td style="width: 50%;">
+			<div class="ho-brand">{{ p.company }}</div>
+			<div class="ho-tagline">member of <b>ASTRA</b></div>
+		</td>
+		<td>
+			<div class="ho-head-title">{{ title }}</div>
+			<table class="ho-meta">
+				<tr><td style="width: 70px;">No</td><td class="ho-colon">:</td><td>{{ p.number }}</td></tr>
+				<tr><td>Tanggal</td><td class="ho-colon">:</td><td>{{ p.date }}</td></tr>
+				{%- if extra %}{{ extra }}{% endif %}
+			</table>
+		</td>
+	</tr>
+</table>
+{%- endmacro -%}
+
+{%- macro rows(items, line=False, label_width=None) -%}
+<table>
+	{%- for label, value in items %}
+	<tr{% if line %} class="ho-line-row"{% endif %}>
+		<td class="ho-label"{% if label_width %} style="width: {{ label_width }};"{% endif %}>{{ label }}</td>
+		<td class="ho-colon">:</td>
+		<td{% if line %} class="ho-line"{% endif %}>{{ value }}</td>
+	</tr>
+	{%- endfor %}
+</table>
+{%- endmacro -%}
+
+{#- Tanda Terima Kendaraan / Surat Kendaraan: the seller and the car -#}
+{%- macro receipt_parties(p) -%}
+<div class="ho-heading">Sudah diterima 1(Satu) Unit Kendaraan dengan data sebagai berikut :</div>
+{{ rows([
+	("Nama", p.seller),
+	("Alamat Pengambilan Berkas", p.seller_address),
+	("Alamat Pengambilan Unit", p.seller_address),
+	("No. Telp Penjual", p.seller_phone),
+	("Tanggal Penarikan Unit", p.pickup_date),
+]) }}
+<div class="ho-heading">Data Kendaraan :</div>
+{{ rows([
+	("Nomor Polisi", p.plate),
+	("Merk-Tipe", p.model_type),
+	("Tahun", p.year),
+	("Warna", p.color),
+	("No. Rangka", p.chassis),
+	("No. Mesin", p.engine),
+]) }}
+{%- endmacro -%}
+
+{#- the checklist: each item, its condition and remarks, filled in by hand -#}
+{%- macro checklist(caption, items, first_width="130px") -%}
+<table class="ho-check">
+	<tr>
+		<th style="width: {{ first_width }};">{{ caption }}</th>
+		<th class="ho-check-colon"></th>
+		<th class="ho-check-cond">Kondisi</th>
+		<th>Keterangan</th>
+	</tr>
+	{%- for item in items %}
+	<tr>
+		<td>{{ item }}</td>
+		<td class="ho-check-colon">:</td>
+		<td></td>
+		<td></td>
+	</tr>
+	{%- endfor %}
+</table>
+{%- endmacro -%}
+
+{%- macro signatures(roles) -%}
+<table class="ho-sign" style="margin-top: 10px;">
+	<tr>
+		{%- for role in roles %}<td style="width: {{ (100 / roles | length) | round(2) }}%;">{{ role }}</td>{% endfor %}
+	</tr>
+	<tr class="ho-sign-line">
+		{%- for role in roles %}<td><span class="ho-sign-blank"></span></td>{% endfor %}
+	</tr>
+</table>
+{%- endmacro -%}
+
+{%- macro special() -%}
+<div class="ho-special">{{ "-" * 54 }}KHUSUS{{ "-" * 54 }}</div>
+{%- endmacro -%}

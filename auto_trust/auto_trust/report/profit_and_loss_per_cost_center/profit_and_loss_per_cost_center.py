@@ -34,7 +34,17 @@ def execute(filters=None):
 
 
 def get_cost_center_columns(filters):
-	selected = filters.cost_center or frappe.db.get_value(
+	"""The columns: the cost centers under the one picked; several given (a user's branches, branch_reports.py),
+	a column each (its cost centers summed)."""
+	given = filters.cost_center
+	if isinstance(given, str) and given.startswith("["):
+		given = frappe.parse_json(given)
+	if isinstance(given, (list, tuple)):
+		given = [cc for cc in given if cc]
+		if len(given) > 1:
+			return several_columns(filters, given)
+		given = given[0] if given else None
+	selected = given or frappe.db.get_value(
 		"Cost Center", {"company": filters.company, "is_group": 1, "parent_cost_center": ("in", ("", None))}
 	)
 	selected = frappe.db.get_value(
@@ -63,6 +73,25 @@ def get_cost_center_columns(filters):
 	for i, cc in enumerate(cost_centers):
 		cc.fieldname = f"cost_center_{i}"
 	filters.lft, filters.rgt = selected.lft, selected.rgt
+	return cost_centers
+
+
+def several_columns(filters, names):
+	cost_centers = frappe.get_all(
+		"Cost Center",
+		filters={"name": ("in", names)},
+		fields=["name", "cost_center_name", "lft", "rgt"],
+		order_by="lft",
+	)
+	# one inside another: the outer one only (its entries counted once)
+	cost_centers = [
+		cc for cc in cost_centers if not any(o is not cc and o.lft < cc.lft and cc.rgt < o.rgt for o in cost_centers)
+	]
+	for i, cc in enumerate(cost_centers):
+		cc.fieldname = f"cost_center_{i}"
+	if cost_centers:
+		filters.lft = min(cc.lft for cc in cost_centers)
+		filters.rgt = max(cc.rgt for cc in cost_centers)
 	return cost_centers
 
 
@@ -221,7 +250,7 @@ def account_width(data):
 		bold = row.get("is_group") or str(row.get("account", "")).startswith("'") or not row.get("indent")
 		return len(row.get("account_name") or "") * (8 if bold else 7.7) + 20 * (row.get("indent") or 0) + 46
 
-	return int(max(220, *(width(row) for row in data if row)))
+	return int(max([220, *(width(row) for row in data if row)]))
 
 
 def set_widths(columns, data):

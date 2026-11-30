@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "creation": "2026-11-19 16:00:00.000000",
+ "modified": "2026-11-19 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified_by": "Administrator",
+ "module": "Auto Trust",
+ "owner": "Administrator",
+ "states": [],
+ "name": "Incentive Rate",
+ "description": "Incentive of the team preparing a unit for resale (QC, repair, detailing...), per Job Title: a fixed amount (Rp) or a percentage.",
+ "autoname": "field:job_title",
+ "naming_rule": "By fieldname",
+ "allow_rename": 1,
+ "fields": [
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Link",
+   "options": "Designation",
+   "label": "Job Title",
+   "reqd": 1,
+   "unique": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "rate_type",
+   "fieldtype": "Select",
+   "options": "Amount\nPercentage",
+   "default": "Amount",
+   "reqd": 1,
+   "label": "Rate Type",
+   "in_standard_filter": 1,
+   "description": "Amount: a fixed Rupiah per unit prepared. Percentage: a percent of the basis (set when the incentive is calculated)."
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate (Rp)",
+   "non_negative": 1,
+   "depends_on": "eval:doc.rate_type=='Amount'",
+   "mandatory_depends_on": "eval:doc.rate_type=='Amount'"
+  },
+  {
+   "fieldname": "rate_percentage",
+   "fieldtype": "Percent",
+   "label": "Rate (%)",
+   "non_negative": 1,
+   "precision": "2",
+   "depends_on": "eval:doc.rate_type=='Percentage'",
+   "mandatory_depends_on": "eval:doc.rate_type=='Percentage'"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "default": "0",
+   "label": "Disabled",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "rate_display",
+   "fieldtype": "Data",
+   "label": "Rate",
+   "hidden": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  }
+ ],
+ "field_order": [
+  "job_title",
+  "rate_type",
+  "rate",
+  "rate_percentage",
+  "column_break_main",
+  "effective_from",
+  "disabled",
+  "description",
+  "rate_display"
+ ],
+ "permissions": [
+  {"create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "System Manager", "share": 1, "write": 1},
+  {"create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "Purchase Manager", "share": 1, "write": 1},
+  {"create": 1, "delete": 1, "export": 1, "read": 1, "report": 1, "role": "HR Manager", "write": 1},
+  {"read": 1, "role": "Purchase User"},
+  {"read": 1, "role": "HR User"}
+ ],
+ "quick_entry": 0,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "title_field": "job_title"
+}

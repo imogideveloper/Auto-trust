@@ -1,0 +1,9 @@
+{%- import "auto_trust/templates/print/handover/_macros.html" as h -%}
+{%- set p = handover_data(doc) -%}
+{{ h.style() }}
+<div class="ho">
+	{{ h.header(p, "TANDA TERIMA SURAT KENDARAAN") }}
+	{{ h.receipt_parties(p) }}
+	{{ h.checklist("Dokumen", p.papers) }}
+	{{ h.signatures(["Yang Menyerahkan", "Yang Menerima"]) }}
+</div>
