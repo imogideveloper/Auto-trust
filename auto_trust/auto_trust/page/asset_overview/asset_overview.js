@@ -60,6 +60,20 @@ class AssetOverview {
 		const toggle = (e) => this.toggle_asset($(e.currentTarget).attr("data-asset"));
 		this.$root.on("click", "tr[data-asset]", toggle);
 		this.$root.on("keydown", "tr[data-asset]", (e) => e.key === "Enter" && toggle(e));
+		// a condition tile: the Asset list of those (the location chosen too); the others are in "Perlu tindakan":
+		// its list scrolled to the first of that kind
+		this.$root.on("click", ".ato-cond[data-cond]", (e) => {
+			const filters = JSON.parse(e.currentTarget.getAttribute("data-cond"));
+			if (this.location) filters.location = this.location;
+			frappe.route_options = filters;
+			frappe.set_route("List", "Asset");
+		});
+		this.$root.on("click", ".ato-cond:not([data-cond])", (e) => {
+			const kind = [...e.currentTarget.classList].find((c) => c.startsWith("ato-cond-"))?.slice(9);
+			const item = this.$root.find(`.ato-acts .ato-kind-${kind}`).first().closest("li").get(0);
+			const list = item?.parentElement;
+			if (list) list.scrollTo({ top: item.offsetTop - list.offsetTop, behavior: "smooth" });
+		});
 	}
 
 	async toggle_asset(asset) {
@@ -83,7 +97,10 @@ class AssetOverview {
 		this.$root.html(`
 			${this.head(d)}
 			<div class="ato-top">
-				${this.value(d.totals, d.months)}
+				<div class="ato-stack">
+					${this.value(d.totals, d.months)}
+					${this.condition(d)}
+				</div>
 				${this.attention(d.attention)}
 			</div>
 			${this.months(d.months, d.totals)}
@@ -137,6 +154,33 @@ class AssetOverview {
 		</section>`;
 	}
 
+	// the assets' condition at a glance (user 2026-12-01: the column under the value not empty): how many are in
+	// use, under repair, broken, near the end of their life, not submitted yet; a tile opens the list of them
+	condition(d) {
+		const count = (kind) => d.attention.filter((i) => i.kind === kind).length;
+		const repair = count("repair");
+		const broken = count("broken");
+		const tiles = [
+			["ok", __("Dipakai"), Math.max(d.totals.count - repair - broken, 0), { status: ["not in", ["Out of Order", "Draft", "Scrapped", "Sold"]] }],
+			["repair", __("Diperbaiki"), repair, null],
+			["broken", __("Rusak"), broken, null],
+			["ending", __("Umur ≤ 6 bln"), count("ending"), null],
+			["draft", __("Draft"), d.totals.drafts, { docstatus: 0 }],
+		];
+		const html = tiles
+			.map(
+				([kind, label, n, filters]) => `<button class="ato-cond ato-cond-${kind}" ${filters ? `data-cond='${esc(JSON.stringify(filters))}'` : ""} ${n ? "" : "disabled"}>
+					<span class="ato-cond-label">${label}</span>
+					<span class="ato-cond-num">${n}</span>
+				</button>`
+			)
+			.join("");
+		return `<section class="ato-card ato-condition">
+			<div class="ato-label">${__("Kondisi aset")}</div>
+			<div class="ato-conds">${html}</div>
+		</section>`;
+	}
+
 	// what needs someone: a repair pending, out of order, its life ending, not submitted
 	attention(items) {
 		const KIND = {
@@ -145,6 +189,10 @@ class AssetOverview {
 			ending: [__("Umur habis"), (i) => `${__("penyusutan terakhir")} ${day(i.since)}`],
 			draft: [__("Belum diajukan"), (i) => `${rupiah_short(i.amount)} · ${__("dibeli")} ${day(i.since)}`],
 		};
+		// every one, in a list that scrolls inside the card (user 2026-12-01: "langsung scroll, gausah lainnya"), the
+		// most pressing first: broken, under repair, its life ending, not submitted (each kind in the server's order)
+		const RANK = { broken: 0, repair: 1, ending: 2, draft: 3 };
+		items = items.map((i, n) => [i, n]).sort((a, b) => (RANK[a[0].kind] ?? 9) - (RANK[b[0].kind] ?? 9) || a[1] - b[1]).map(([i]) => i);
 		const rows = items.length
 			? items
 					.map((i) => {

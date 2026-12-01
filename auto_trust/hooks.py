@@ -72,7 +72,7 @@ doctype_js = {
 	"Sales Order": "public/js/sales_order.js",
 	"Salary Component": "public/js/salary_component.js",
 	"Supplier": "public/js/supplier.js",
-	"User": "public/js/user.js",
+	"User": ["public/js/user.js", "public/js/user_module_access.js"],
 }
 doctype_list_js = {
 	"Asset Capitalization": "public/js/asset_capitalization_list.js",
@@ -162,7 +162,7 @@ jinja = {
 after_install = "auto_trust.install.after_install"
 setup_wizard_complete = "auto_trust.install.after_setup_wizard"
 after_migrate = "auto_trust.sidebar.add_sidebar_links"
-extend_bootinfo = ["auto_trust.sidebar.shorten_boot_sidebar_labels", "auto_trust.sidebar.hide_boot_features", "auto_trust.branch_access.branch_context"]
+extend_bootinfo = ["auto_trust.sidebar.shorten_boot_sidebar_labels", "auto_trust.sidebar.hide_boot_features", "auto_trust.branch_access.branch_context", "auto_trust.module_access.extend_bootinfo"]
 
 # Uninstallation
 # ------------
@@ -215,6 +215,10 @@ extend_bootinfo = ["auto_trust.sidebar.shorten_boot_sidebar_labels", "auto_trust
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
 # }
+
+# Module Access: a menu switched off for one user lists nothing and opens nothing for them (module_access.py)
+permission_query_conditions = {"*": "auto_trust.module_access.permission_query_conditions"}
+has_permission = {"*": "auto_trust.module_access.has_permission"}
 
 # Document Events
 # ---------------
@@ -369,8 +373,12 @@ doc_events = {
 		"autoname": "auto_trust.branch_access.autoname",
 	},
 	"User": {
-		"validate": ["auto_trust.branch_access.user_validate", "auto_trust.user_info.user_validate"],
-		"on_update": "auto_trust.branch_access.user_changed",
+		"validate": [
+			"auto_trust.branch_access.user_validate",
+			"auto_trust.user_info.user_validate",
+			"auto_trust.module_access.user_validate",
+		],
+		"on_update": ["auto_trust.branch_access.user_changed", "auto_trust.module_access.user_changed"],
 	},
 	"Address": {
 		"before_naming": "auto_trust.address.set_address_title",
