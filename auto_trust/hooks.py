@@ -159,7 +159,8 @@ jinja = {
 # ------------
 
 # before_install = "auto_trust.install.before_install"
-# after_install = "auto_trust.install.after_install"
+after_install = "auto_trust.install.after_install"
+setup_wizard_complete = "auto_trust.install.after_setup_wizard"
 after_migrate = "auto_trust.sidebar.add_sidebar_links"
 extend_bootinfo = ["auto_trust.sidebar.shorten_boot_sidebar_labels", "auto_trust.sidebar.hide_boot_features", "auto_trust.branch_access.branch_context"]
 
