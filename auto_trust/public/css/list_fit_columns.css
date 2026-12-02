@@ -1,6 +1,6 @@
 /* List views, every doctype (list_fit_columns.js; user 2026-12-02, as otoexpert): each column as wide as its longest
-   value, the room left shared by width; more than the screen holds, the list scrolls sideways inside itself with its
-   head, the bar always on screen, no column clipped. Overrides the per-doctype widths in auto_trust.bundle.css (their
+   value, the room left shared by width; more than the screen holds, long values wrap (never "..."); a list that still
+   doesn't fit scrolls sideways inside itself with its head, the bar always on screen. Overrides the per-doctype widths in auto_trust.bundle.css (their
    fixed px), not what they hide. Loaded outside the bundle (hooks: app_include_css). */
 @media (min-width: 768px) {
 	/* measuring: every column at its content's width */
@@ -9,6 +9,37 @@
 		width: max-content !important;
 		min-width: 0 !important;
 		max-width: none !important;
+	}
+
+	/* measuring the longest word: every column as narrow as its content can wrap */
+	.frappe-list .result.at-fit-measure-min :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		flex: 0 0 auto !important;
+		width: min-content !important;
+		min-width: 0 !important;
+		max-width: none !important;
+	}
+	.frappe-list .result.at-fit-measure-min :is(.list-row, .list-row-head) > .level-left > .list-row-col,
+	.frappe-list .result.at-fit-measure-min :is(.list-row, .list-row-head) > .level-left > .list-row-col * {
+		white-space: normal !important;
+	}
+
+	/* never "...": a value longer than its column wraps onto the next line (user 2026-12-02: "gamau ada data elipsis") */
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit :is(.list-row, .list-row-head) > .level-left > .list-row-col,
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit :is(.list-row, .list-row-head) > .level-left > .list-row-col * {
+		white-space: normal !important;
+		text-overflow: clip !important;
+		overflow: visible !important;
+		overflow-wrap: break-word !important;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit .list-row {
+		height: auto !important;
+		min-height: 40px !important;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit .list-row > .level-left > .list-row-col {
+		height: auto !important;
+		line-height: 1.35 !important;
+		padding-top: 4px;
+		padding-bottom: 4px;
 	}
 
 	/* the list (not .result, as tall as all its rows) owns both scrollbars */
