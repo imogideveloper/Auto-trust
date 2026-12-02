@@ -31,7 +31,7 @@
 		overflow: visible !important;
 		overflow-wrap: break-word !important;
 	}
-	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit .list-row {
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit :is(.list-row, .list-row-head) {
 		height: auto !important;
 		min-height: 40px !important;
 	}

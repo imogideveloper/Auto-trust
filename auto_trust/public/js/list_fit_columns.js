@@ -3,9 +3,9 @@
 //   - each column as wide as its longest value (its head or any row shown) plus room, 8px between columns;
 //   - the room left shared by the text columns (name, branch, item...) in proportion to their widths (flex-grow =
 //     width); the ID, numbers, dates and the status keep their own width;
-//   - more than the screen holds: the list fits the screen, not a sideways scroll - the widest text columns give way
-//     first and their long values wrap onto a second line, never cut with "..." (none narrower than its longest
-//     word); only a list that still doesn't fit scrolls sideways.
+//   - more than the screen holds: the list fits the screen, not a sideways scroll - first a head wider than its
+//     values wraps onto two lines, then the room between columns narrows, then the widest text values wrap (never
+//     cut with "...", none narrower than its longest word); only a list that still doesn't fit scrolls sideways.
 // Measured again whenever rows are drawn (a page, a filter, a Group By group opened) and whenever the list's width
 // changes (window, sidebar). Desktop only (>= 768px), the List view only (not Report / Kanban / Image), and not a
 // doctype whose listview_settings say fit_columns: false.
@@ -85,19 +85,31 @@
 		}
 	}
 
-	// each column's widest cell, measured in one of the measure modes (list_fit_columns.css)
+	// each column's widest head and widest value, measured in one of the measure modes (list_fit_columns.css)
 	function measure(root, rows, mode, fixed) {
 		root.classList.add(mode);
-		const widths = [];
+		const head = [];
+		const value = [];
 		for (const row of rows) {
+			const into = row.classList.contains("list-row-head") ? head : value;
 			cells(row).forEach((cell, i) => {
 				const width = cell.getBoundingClientRect().width;
-				if (width) widths[i] = Math.max(widths[i] || MIN, Math.ceil(width));
-				if (fixed && is_fixed(cell)) fixed.add(i);
+				if (width) into[i] = Math.max(into[i] || 0, Math.ceil(width));
+				if (fixed && into === value && is_fixed(cell)) fixed.add(i);
 			});
 		}
 		root.classList.remove(mode);
-		return widths;
+		return { head, value };
+	}
+
+	// columns in `which` brought down toward `floor`, each by its share of what they can give, until `excess` is
+	// made up (or they're all at their floor)
+	function give(final, floor, which, excess) {
+		const room = which.map((i) => Math.max(0, final[i] - floor[i]));
+		const total = room.reduce((a, b) => a + b, 0);
+		if (!total) return;
+		const share = Math.min(1, excess / total);
+		which.forEach((i, k) => (final[i] -= Math.ceil(room[k] * share)));
 	}
 
 	function fit(listview) {
@@ -114,35 +126,50 @@
 		root.classList.remove("at-fit");
 		rows.forEach((row) => cells(row).forEach((cell) => PROPS.forEach((p) => cell.style.removeProperty(p))));
 		const fixed = new Set([0]); // (the ID / subject)
-		const widths = measure(root, rows, "at-fit-measure", fixed); // one line each
-		const words = measure(root, rows, "at-fit-measure-min"); // the longest word each
+		const line = measure(root, rows, "at-fit-measure", fixed); // each on one line
+		const word = measure(root, rows, "at-fit-measure-min"); // each down to its longest word
+		const n = Math.max(line.head.length, line.value.length);
+		const all = [...Array(n).keys()].filter((i) => line.head[i] || line.value[i]);
 
 		const pad = (i) => (i ? GAP : 0);
-		const final = widths.map((w, i) => Math.min(w || MIN, MAX) + pad(i));
+		const final = [];
+		for (let i = 0; i < n; i++) final[i] = Math.max(MIN, Math.min(Math.max(line.head[i] || 0, line.value[i] || 0), MAX)) + pad(i);
 		root.classList.add("at-fit");
 		apply(rows, final, fixed);
 
-		// more than the screen holds: the widest text columns give way first, down to their longest word (the value
-		// wraps); then the room between columns narrows (down to 4px); only then does the list scroll sideways
-		// (a data row can be wider than the head: its right side - comments, time - counts too)
-		const excess = container.scrollWidth - container.clientWidth;
-		if (excess > 0) {
-			const floor = final.map((w, i) => Math.min(w, Math.max(MIN, words[i] || 0) + pad(i)));
-			const text = final.map((w, i) => i).filter((i) => !fixed.has(i) && final[i] > floor[i]);
-			let cap = Math.max(...text.map((i) => final[i]), 0);
-			const freed = (c) => text.reduce((sum, i) => sum + Math.max(0, final[i] - Math.max(c, floor[i])), 0);
-			while (cap > 0 && freed(cap) < excess) cap -= 2;
-			text.forEach((i) => (final[i] = Math.max(Math.min(final[i], cap), floor[i])));
+		// more than the screen holds - the list fits the screen, in this order, each step only as far as needed
+		// (a data row can be wider than the head: its right side - comments, time - counts too):
+		const over = () => container.scrollWidth - container.clientWidth;
+		if (over() > 0) {
+			// 1. a head wider than its values wraps onto two lines ("Sales / Person"); the values stay whole
+			const by_head = all.filter((i) => i);
+			const values_floor = final.map((w, i) =>
+				Math.min(w, Math.max(MIN, line.value[i] || 0, word.head[i] || 0) + pad(i))
+			);
+			give(final, values_floor, by_head, over());
 			apply(rows, final, fixed, true);
-
-			const left = container.scrollWidth - container.clientWidth;
-			const spaced = final.map((w, i) => i).filter((i) => i && final[i]);
-			if (left > 0 && spaced.length) {
-				const cut = Math.min(GAP - 4, Math.ceil(left / spaced.length));
-				spaced.forEach((i) => (final[i] -= cut));
-				apply(rows, final, fixed, true);
-			}
 		}
+		if (over() > 0) {
+			// 2. the room between columns narrows (down to 4px)
+			const spaced = all.filter((i) => i);
+			const cut = Math.min(GAP - 4, Math.ceil(over() / Math.max(spaced.length, 1)));
+			spaced.forEach((i) => (final[i] -= cut));
+			apply(rows, final, fixed, true);
+		}
+		if (over() > 0) {
+			// 3. the widest text values wrap (name, item), never below their longest word - not cut with "..."
+			const text = all.filter((i) => !fixed.has(i));
+			const words_floor = final.map((w, i) =>
+				Math.min(w, Math.max(MIN - 4, word.value[i] || 0, word.head[i] || 0) + 4)
+			);
+			let cap = Math.max(0, ...text.map((i) => final[i]));
+			const freed = (c) => text.reduce((sum, i) => sum + Math.max(0, final[i] - Math.max(c, words_floor[i])), 0);
+			const need = over();
+			while (cap > 0 && freed(cap) < need) cap -= 2;
+			text.forEach((i) => (final[i] = Math.max(Math.min(final[i], cap), words_floor[i])));
+			apply(rows, final, fixed, true);
+		}
+		// 4. still too wide: the list scrolls sideways
 		listview.$result.trigger("at-list-fit");
 	}
 })();
