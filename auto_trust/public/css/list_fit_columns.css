@@ -1,0 +1,60 @@
+/* List views, every doctype (list_fit_columns.js; user 2026-12-02, as otoexpert): each column as wide as its longest
+   value, the room left shared by width; more than the screen holds, the list scrolls sideways inside itself with its
+   head, the bar always on screen, no column clipped. Overrides the per-doctype widths in auto_trust.bundle.css (their
+   fixed px), not what they hide. Loaded outside the bundle (hooks: app_include_css). */
+@media (min-width: 768px) {
+	/* measuring: every column at its content's width */
+	.frappe-list .result.at-fit-measure :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		flex: 0 0 auto !important;
+		width: max-content !important;
+		min-width: 0 !important;
+		max-width: none !important;
+	}
+
+	/* the list (not .result, as tall as all its rows) owns both scrollbars */
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container {
+		overflow-x: auto !important;
+		overflow-y: auto !important;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container .result.at-fit {
+		overflow-x: visible !important;
+		overflow-y: visible !important;
+	}
+
+	/* a row (and the head) as wide as its columns, at least the list's width */
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container .result.at-fit :is(.list-row-container, .list-row-head) {
+		width: fit-content !important;
+		min-width: 100% !important;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container .result.at-fit :is(.list-row, .list-row-head) > .level-left {
+		flex: 1 0 auto !important;
+		min-width: min-content !important;
+		max-width: none !important;
+		overflow: visible !important;
+	}
+
+	/* 8px between columns, as otoexpert's lists (none after the last) */
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit :is(.list-row, .list-row-head) > .level-left > .list-row-col {
+		margin-right: 8px !important;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result.at-fit :is(.list-row, .list-row-head) > .level-left > .list-row-col:last-child {
+		margin-right: 0 !important;
+	}
+
+	/* a bar that can be grabbed (Windows' default is a thin one) */
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container::-webkit-scrollbar {
+		height: 12px;
+		width: 12px;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container::-webkit-scrollbar-track {
+		background: #eef1f5;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container::-webkit-scrollbar-thumb {
+		background: #b4bfcb;
+		border-radius: 6px;
+		border: 2px solid #eef1f5;
+	}
+	[data-page-route^="List/"][data-page-route$="/List"] .frappe-list .result-container::-webkit-scrollbar-thumb:hover {
+		background: #8d99a6;
+	}
+}

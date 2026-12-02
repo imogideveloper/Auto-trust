@@ -39,8 +39,6 @@ SIDEBAR_HIDDEN = [
 	("Buying", "Supplier Quotation Comparison"),
 	# no Point of Sale (see SIDEBAR_HIDDEN_SECTIONS)
 	("ERPNext Settings", "POS Settings"),
-	# (see SIDEBAR_HIDDEN_SECTIONS: Payroll's setup)
-	("Payroll", "Payroll Settings"),
 ]
 
 # (workspace sidebar, section label): a whole section dropped, its heading and every link under it. Auto Trust
@@ -48,9 +46,6 @@ SIDEBAR_HIDDEN = [
 # entries / settings, and the loyalty program that goes with it).
 SIDEBAR_HIDDEN_SECTIONS = [
 	("Selling", "POS"),
-	# HRMS's payroll setup (Salary Component, Salary Structure): with the rest of the first-time configuration in the
-	# Payroll Indonesia sidebar (its "Konfigurasi Awal"), not in two places (user, 2026-11-09)
-	("Payroll", "Setup"),
 ]
 
 
@@ -66,22 +61,18 @@ SIDEBAR_RELINKS = [
 
 # Desktop icons (modules) Auto Trust doesn't use, hidden from the desktop / app switcher: a used-car dealer
 # makes nothing, runs no projects and subcontracts nothing. The doctypes stay (a link to them still opens).
-# HRMS's Payroll too: its payroll is run from the Payroll Indonesia icon (the same doctypes, in the order of the
-# process; user, 2026-11-09) — its doctypes stay in use, so it is not in HIDDEN_FEATURE_SIDEBARS
 HIDDEN_DESKTOP_ICONS = [
 	"Projects",
 	"Manufacturing",
 	"Subcontracting",
-	"Performance",
-	"Recruitment",
-	"Tenure",
-	"Payroll",
-	"Tax & Benefits",
 ]
 
-# HRMS modules Auto Trust doesn't use (user, 2026-11-09: "performance, recruitment sembunyikan termasuk fitur2 dan
-# laporanya"; Tenure too, its onboarding / separation / grievance / training and employee reports): besides their
-# desktop icons, every DocType and Report of these sidebars left out of the desk at boot
+# HRMS's Performance, Recruitment, Tenure and Tax & Benefits were hidden (user, 2026-11-09), now shown as on otoexpert
+# (user, 2026-12-02 "show all, like otoexpert"): their icons shown again on a site that had them hidden.
+SHOWN_DESKTOP_ICONS = ["Performance", "Recruitment", "Tenure", "Tax & Benefits"]
+
+# HRMS modules Auto Trust doesn't use (none now, see SHOWN_DESKTOP_ICONS): besides their desktop icons, every DocType
+# and Report of these sidebars left out of the desk at boot
 # (hide_boot_features): the search bar, the "new" menu, the other sidebars (HR's built from its module) and the
 # Connections of other forms (Employee: Appraisal, Job Applicant...). The doctypes stay: a link or URL still opens.
 # {sidebar Frappe would pick: the one shown instead}: a doctype of a hidden icon's sidebar opened (Payroll Entry,
@@ -89,8 +80,19 @@ HIDDEN_DESKTOP_ICONS = [
 # Payroll); sidebar_redirects.js swaps it (boot: at_sidebar_redirects, set by hide_boot_features).
 SIDEBAR_REDIRECTS = {"Payroll": "Payroll Indonesia"}
 
-# (Tax & Benefits: India's income tax exemptions and benefits; PPh 21 is worked out by payroll_indonesia)
-HIDDEN_FEATURE_SIDEBARS = ["Performance", "Recruitment", "Tenure", "Tax & Benefits"]
+# With payroll_indonesia (user, 2026-11-09), HRMS's Payroll icon is hidden and its payroll run from the Payroll
+# Indonesia icon (the same doctypes, in the order of the process), with HRMS's payroll setup (Payroll Settings, the
+# Setup section: Salary Component, Salary Structure) in its "Konfigurasi Awal", not in two places. Without it (a site
+# on imogi_payroll, as otoexpert; user 2026-12-02 "menu payroll ilang"), HRMS's Payroll icon and sidebar as they come.
+PAYROLL_INDONESIA_ICONS = ["Payroll"]
+PAYROLL_INDONESIA_SIDEBAR_HIDDEN = [("Payroll", "Payroll Settings")]
+PAYROLL_INDONESIA_SIDEBAR_HIDDEN_SECTIONS = [("Payroll", "Setup")]
+
+
+def with_payroll_indonesia():
+	return "payroll_indonesia" in frappe.get_installed_apps()
+
+HIDDEN_FEATURE_SIDEBARS = []
 HIDDEN_FEATURES_KEPT = {"HR Settings"}  # (shared with the modules in use)
 
 
@@ -231,9 +233,17 @@ def relink_sidebar_links():
 def hide_desktop_icons():
 	"""HIDDEN_DESKTOP_ICONS hidden (again after every migrate: ERPNext's icons are re-synced from its JSON). On
 	the rows directly: saving an icon exports it to its app's files."""
-	icons = frappe.get_all("Desktop Icon", filters={"name": ("in", HIDDEN_DESKTOP_ICONS), "hidden": 0}, pluck="name")
+	hidden = HIDDEN_DESKTOP_ICONS + (PAYROLL_INDONESIA_ICONS if with_payroll_indonesia() else [])
+	icons = frappe.get_all("Desktop Icon", filters={"name": ("in", hidden), "hidden": 0}, pluck="name")
 	for icon in icons:
 		frappe.db.set_value("Desktop Icon", icon, "hidden", 1, update_modified=False)
+	shown_icons = SHOWN_DESKTOP_ICONS + ([] if with_payroll_indonesia() else PAYROLL_INDONESIA_ICONS)
+	if shown_icons:
+		# (hidden before, or while payroll_indonesia was installed: shown again)
+		shown = frappe.get_all("Desktop Icon", filters={"name": ("in", shown_icons), "hidden": 1}, pluck="name")
+		for icon in shown:
+			frappe.db.set_value("Desktop Icon", icon, "hidden", 0, update_modified=False)
+		icons += shown
 	if icons:
 		frappe.cache.delete_key("desktop_icons")
 		frappe.cache.delete_key("bootinfo")
@@ -243,9 +253,10 @@ def remove_sidebar_links():
 	"""Drop SIDEBAR_HIDDEN and SIDEBAR_HIDDEN_SECTIONS from ERPNext's sidebars (again after every migrate, as
 	they are re-synced)."""
 	hidden = {}
-	for sidebar, link_to in SIDEBAR_HIDDEN:
+	extra = with_payroll_indonesia()
+	for sidebar, link_to in SIDEBAR_HIDDEN + (PAYROLL_INDONESIA_SIDEBAR_HIDDEN if extra else []):
 		hidden.setdefault(sidebar, {"links": set(), "sections": set()})["links"].add(link_to)
-	for sidebar, section in SIDEBAR_HIDDEN_SECTIONS:
+	for sidebar, section in SIDEBAR_HIDDEN_SECTIONS + (PAYROLL_INDONESIA_SIDEBAR_HIDDEN_SECTIONS if extra else []):
 		hidden.setdefault(sidebar, {"links": set(), "sections": set()})["sections"].add(section)
 
 	for sidebar, drop in hidden.items():
@@ -296,6 +307,8 @@ def shorten_boot_sidebar_labels(bootinfo):
 
 def hidden_features():
 	"""(doctypes, reports) of HIDDEN_FEATURE_SIDEBARS, from their sidebar rows."""
+	if not HIDDEN_FEATURE_SIDEBARS:
+		return set(), set()
 	rows = frappe.get_all(
 		"Workspace Sidebar Item",
 		filters={"parenttype": "Workspace Sidebar", "parent": ("in", HIDDEN_FEATURE_SIDEBARS), "link_type": ("in", ["DocType", "Report"])},
@@ -308,7 +321,7 @@ def hidden_features():
 
 def hide_boot_features(bootinfo):
 	"""extend_bootinfo: HIDDEN_FEATURE_SIDEBARS' doctypes and reports out of the user's desk (see above)."""
-	bootinfo["at_sidebar_redirects"] = SIDEBAR_REDIRECTS
+	bootinfo["at_sidebar_redirects"] = SIDEBAR_REDIRECTS if with_payroll_indonesia() else {}
 	# our doctypes placed in a standard sidebar (SIDEBAR_SECTIONS): opened in it, not in their own app's
 	bootinfo["at_entity_sidebars"] = {link_to: sidebar for sidebar, _s, _i, links in SIDEBAR_SECTIONS for _t, link_to, _l in links}
 	doctypes, reports = hidden_features()

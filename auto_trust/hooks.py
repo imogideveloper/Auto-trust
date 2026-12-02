@@ -25,8 +25,9 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "auto_trust.bundle.css"
-app_include_js = "auto_trust.bundle.js"
+# (list_fit_columns: every list's columns sized to their content, as otoexpert; plain files, served without a build)
+app_include_css = ["auto_trust.bundle.css", "/assets/auto_trust/css/list_fit_columns.css"]
+app_include_js = ["auto_trust.bundle.js", "/assets/auto_trust/js/list_fit_columns.js"]
 
 # the Reset Data button (Administrator + imogi only): shown when on, see reset_data.py
 boot_session = "auto_trust.reset_data.boot_session"

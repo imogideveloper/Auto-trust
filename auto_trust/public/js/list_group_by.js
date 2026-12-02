@@ -365,6 +365,8 @@
 		if (!listview._at_resize) {
 			listview._at_resize = new ResizeObserver(frappe.utils.debounce(() => place_sums(listview), 60));
 			listview._at_resize.observe(listview.$result.get(0));
+			// (and once the columns are sized to their content: list_fit_columns.js)
+			listview.$result.on("at-list-fit", () => place_sums(listview));
 		}
 
 		const token = (listview._at_token = {});
