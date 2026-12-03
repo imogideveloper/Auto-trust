@@ -1,0 +1,10 @@
+/* Employee form (user 2026-12-03: "kotaknya diratain, gaada yang gede kecil, panjangnya kayak First Name dan
+   Nationality"): every box the same width, not each sized to what it holds (form_field_fit.js and the Date / number
+   widths in auto_trust.bundle.css, which this overrides - !important beats the inline width form_field_fit sets).
+   Switches (Check) and tables keep their own. Loaded outside the bundle (hooks: app_include_css), no build needed. */
+@media (min-width: 768px) {
+	[data-page-route="Employee"] .form-column > form > .frappe-control:not([data-fieldtype="Check"], [data-fieldtype="Table"], [data-fieldtype="Table MultiSelect"], [data-fieldtype="HTML"], [data-fieldtype="Button"], [data-fieldtype="Small Text"], [data-fieldtype="Text"], [data-fieldtype="Long Text"], [data-fieldtype="Text Editor"], [data-fieldtype="Attach"], [data-fieldtype="Attach Image"]) .control-input-wrapper {
+		width: 100% !important;
+		max-width: var(--at-uniform-input, 280px) !important;
+	}
+}
