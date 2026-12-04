@@ -44,6 +44,8 @@ frappe.ui.form.on("Employee", {
 	refresh(frm) {
 		// one label column for the whole form, so every section's (and tab's) inputs start at the same x
 		auto_trust.align_label_column(frm);
+		// Kategori TER: its empty box shown too, as the boss's form (Tax Status starts empty on a new employee)
+		auto_trust.show_when_empty(frm, ["at_ter_category"]);
 		at_show_minimum_wage(frm);
 	},
 	async branch(frm) {
