@@ -49,9 +49,12 @@ frappe.ui.form.on("Employee", {
 		at_show_minimum_wage(frm);
 	},
 	async branch(frm) {
-		if (frm.doc.branch && !frm.doc.ump_region && frm.fields_dict.ump_region) {
+		// UMP Region follows the Branch (user 2026-12-04: "berdasarkan branch"): choosing / changing the branch sets the
+		// branch's region; a branch without one leaves the current region as it is
+		if (frm.doc.branch && frm.fields_dict.ump_region) {
 			const { message } = await frappe.db.get_value("Branch", frm.doc.branch, "ump_region");
-			if (message?.ump_region) await frm.set_value("ump_region", message.ump_region);
+			if (message?.ump_region && message.ump_region !== frm.doc.ump_region)
+				await frm.set_value("ump_region", message.ump_region);
 		}
 		at_show_minimum_wage(frm);
 	},
