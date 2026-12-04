@@ -304,12 +304,12 @@ override_doctype_dashboards = {
 # Request Events
 # ----------------
 # ERPNext report patches (report_patches.py: the Customer Name column in Accounts Receivable)
-before_request = ["auto_trust.report_patches.apply", "auto_trust.payment_entry.apply_patches"]
+before_request = ["auto_trust.report_patches.apply", "auto_trust.payment_entry.apply_patches", "auto_trust.hrms_patches.apply"]
 # after_request = ["auto_trust.utils.after_request"]
 
 # Job Events
 # ----------
-before_job = ["auto_trust.report_patches.apply", "auto_trust.payment_entry.apply_patches"]
+before_job = ["auto_trust.report_patches.apply", "auto_trust.payment_entry.apply_patches", "auto_trust.hrms_patches.apply"]
 # after_job = ["auto_trust.utils.after_job"]
 
 # User Data Protection
