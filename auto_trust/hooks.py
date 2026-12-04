@@ -27,8 +27,8 @@ app_license = "mit"
 # include js, css files in header of desk.html
 # (list_fit_columns: every list's columns sized to their content, as otoexpert; plain files, served without a build -
 # ?v= raised with every change to them, or a browser keeps its cached copy)
-app_include_css = ["auto_trust.bundle.css", "/assets/auto_trust/css/list_fit_columns.css?v=20261202c", "/assets/auto_trust/css/form_uniform_width.css?v=20261203a"]
-app_include_js = ["auto_trust.bundle.js", "/assets/auto_trust/js/list_fit_columns.js?v=20261202c", "/assets/auto_trust/js/form_uniform_width.js?v=20261203a"]
+app_include_css = ["auto_trust.bundle.css", "/assets/auto_trust/css/list_fit_columns.css?v=20261202c"]
+app_include_js = ["auto_trust.bundle.js", "/assets/auto_trust/js/list_fit_columns.js?v=20261202c"]
 
 # the Reset Data button (Administrator + imogi only): shown when on, see reset_data.py
 boot_session = "auto_trust.reset_data.boot_session"
@@ -426,7 +426,7 @@ doc_events = {
 		"validate": "auto_trust.branch.validate_checkin_location",
 	},
 	"Employee": {
-		"validate": "auto_trust.employee.validate_identity_numbers",
+		"validate": ["auto_trust.employee.validate_identity_numbers", "auto_trust.employee.set_ter_category"],
 		"on_update": ["auto_trust.branch_access.employee_changed", "auto_trust.user_info.employee_changed"],
 	},
 	"Shift Assignment": {
