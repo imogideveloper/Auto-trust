@@ -28,7 +28,7 @@ app_license = "mit"
 # (list_fit_columns: every list's columns sized to their content, as otoexpert; plain files, served without a build -
 # ?v= raised with every change to them, or a browser keeps its cached copy)
 app_include_css = ["auto_trust.bundle.css", "/assets/auto_trust/css/list_fit_columns.css?v=20261202c"]
-app_include_js = ["auto_trust.bundle.js", "/assets/auto_trust/js/list_fit_columns.js?v=20261202c"]
+app_include_js = ["auto_trust.bundle.js", "/assets/auto_trust/js/list_fit_columns.js?v=20261202c", "/assets/auto_trust/js/datepicker_edge.js?v=20261204a"]
 
 # the Reset Data button (Administrator + imogi only): shown when on, see reset_data.py
 boot_session = "auto_trust.reset_data.boot_session"
